@@ -1,6 +1,6 @@
 {
-  "step": "M16: read final ablation (stage/final-P4-on, final-P4-local), post journal entry 4, mark M16 done",
-  "at": "2026-12-12T08:46:18.216818+00:00",
+  "step": "M16 done; owner picks next: A wire cleanup into extension + speed + browser timing, B offline rule-level fixes, C M17 live re-capture (needs OK)",
+  "at": "2026-12-12T09:13:00.051921+00:00",
   "decision_digest": "f2d920c644f3c8e8e01083ac2385090150e39140fc709dd2041de2c04919c5e8",
   "done": false
 }

@@ -31,7 +31,7 @@
     else root.CleanupV1 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    const VERSION = 'cleanup-v1-2026-12-12b';
+    const VERSION = 'cleanup-v1-2026-12-12c';
     const PARTS = Object.freeze(['hidden', 'placeholders', 'widgets', 'marked', 'related', 'duplicates']);
     const norm = value => (value || '').normalize('NFKC').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
     const textOf = node => norm(node.textContent);
@@ -250,6 +250,7 @@
     function duplicates(ctx) {
         const seen = new Map();
         const KEEP = 'h1,h2,h3,h4,h5,h6,blockquote,q,table,thead,tbody,tfoot,tr,th,td,caption,colgroup';
+        const INLINE = 'a,abbr,b,cite,em,i,mark,small,span,strong,sub,sup,time,u';
         for (const node of elements(ctx)) {
             // Never split code; never remove a heading (an in-page list of questions repeats the
             // headings, eval-20), a quotation (forum replies quote earlier posts, eval-28) or a table
@@ -259,6 +260,10 @@
             if (node.matches(KEEP) || node.closest('blockquote,q,table') || node.querySelector(KEEP) || insideHidden(node)) continue;
             const text = textOf(node);
             if (text.length < 60) continue;
+            // An inline element inside running text is part of a sentence, not a copy of a block: a
+            // forum post's "Have your say here: <a>title</a>" repeats a link title listed earlier
+            // (eval-28-p4); removing it would cut the sentence.
+            if (node.matches(INLINE) && node.parentElement && textOf(node.parentElement).length > text.length) continue;
             const first = seen.get(text);
             if (!first || !first.isConnected) { seen.set(text, node); continue; }
             if (first.contains(node) || node.contains(first)) continue;

@@ -180,3 +180,12 @@ test('unknown parts are rejected; default runs every part', () => {
     const r = run('<h1>T</h1><p>' + article + '</p><div hidden>' + article + '</div><button>Add to cart</button>');
     assert.deepEqual(r.removed.map(x => x.part).sort(), ['hidden', 'widgets']);
 });
+
+test('final ablation: a link inside a sentence stays even when its title is listed earlier (forum eval-28-p4)', () => {
+    const title = 'Community perspectives on the JIT: experiences, expectations, and concerns';
+    const r = run('<h1>JIT</h1><ul><li><a class="track-link">' + title + '</a></li></ul><p>' + article + '</p>'
+        + '<p>Have your say here: <a class="inline-onebox">' + title + '</a></p>'
+        + '<div class="card"><p>' + title + '</p></div>', ['duplicates']);
+    assert.match(r.text, new RegExp('Have your say here: ' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.equal(r.text.split(title).length - 1, 2); // the stand-alone card copy is still removed
+});

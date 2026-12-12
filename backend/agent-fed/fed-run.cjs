@@ -76,8 +76,10 @@ function prompt() {
 
 // A scripted runner for --dry: previews the P0-container rule once, then submits it. No network.
 class DryRunner {
-    constructor() { this.provider = 'scripted'; this.model = 'scripted'; this.turn = 0; }
+    constructor(record) { this.provider = 'scripted'; this.model = 'scripted'; this.turn = 0; this.record = record; }
     async generate(messages) {
+        // Keep what the agent would have seen after its preview (the last message), for checking the feed.
+        if (this.record && this.turn === 1) fs.writeFileSync(this.record, JSON.stringify({ systemHasCleanupGuidance: messages[0].content.includes('CLEANUP CHECK'), lastMessage: messages[messages.length - 1].content }));
         const first = JSON.parse(messages[1].content), page = first.pages[0];
         const container = page.baselines?.P0?.sourceContainers?.[0] || 'main';
         const rule = { schemaVersion: 3, name: 'dry', applicability: { hostname: first.hostname, anchors: [{ selector: container, min: 1, max: 1 }] },
@@ -97,7 +99,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     // --dry keeps its scripted requests out of the shared ledger.
     const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
     const { DeepSeekRunner } = require('../agent/runners.cjs');
-    const runner = dry ? new DryRunner() : new DeepSeekRunner({ ledger, thinking: true });
+    const runner = dry ? new DryRunner(path.join(siteDir, arm + '-dry-preview.json')) : new DeepSeekRunner({ ledger, thinking: true });
     const started = Date.now();
     let trial;
     try {

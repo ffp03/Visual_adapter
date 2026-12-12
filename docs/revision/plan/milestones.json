@@ -108,14 +108,62 @@
     {
       "id": "13",
       "title": "Word/PDF in the VDE template (<= 7 pages, anonymous) plus response letter",
-      "status": "doing",
+      "status": "done",
       "owner_checks": true,
       "check": "Rendered pages inspected; user checks; submission stays with the user/Kevin",
-      "evidence": "Built 2026-11-23 18:30 UTC, paper repo 92808ee: drafts/aiipcc2026_revision1.docx/.pdf, 7 pages, anonymous, all pages inspected; response letter Doc 1iRwIXp6LfCW6ug9nZDCKvfx1yboKfyrZ0LK4VaF_yh0. Waiting for the user check. It6 2026-11-23 19:16 UTC (owner A, Section 4.2 and limitation 6): paper repo f68aaee, 7 pages.",
+      "evidence": "Built 2026-11-23 18:30 UTC, paper repo 92808ee: drafts/aiipcc2026_revision1.docx/.pdf, 7 pages, anonymous, all pages inspected; response letter Doc 1iRwIXp6LfCW6ug9nZDCKvfx1yboKfyrZ0LK4VaF_yh0. Waiting for the user check. It6 2026-11-23 19:16 UTC (owner A, Section 4.2 and limitation 6): paper repo f68aaee, 7 pages. Owner 2026-12-12: \"the publication is done\".",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestone 13)",
         "paper repo tools/manuscript-v4/README.md",
         "paper repo TASK-023-PROGRESS.md"
+      ]
+    },
+    {
+      "id": "14",
+      "title": "Fifteen held-out pages judged by eye (original page vs AI rule vs basic reader): verdict, failure kind, scorer agreement; posted in a Google Doc",
+      "status": "doing",
+      "owner_checks": false,
+      "check": "Doc lists all 15 with screenshots/excerpts and verdicts; owner checks in from time to time",
+      "evidence": "",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    },
+    {
+      "id": "15",
+      "title": "Correctness defined per page type from the judgements; scorer fixed (clutter count) and checked against the 15 verdicts",
+      "status": "todo",
+      "owner_checks": false,
+      "check": "Scorer verdict agrees with the human verdict on the 15 pages, disagreements explained",
+      "evidence": "",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    },
+    {
+      "id": "16",
+      "title": "Rule improvements by failure kind, measured on the 40 evaluation sites with the fixed scorer and spot-checked by eye",
+      "status": "todo",
+      "owner_checks": false,
+      "check": "Pass rate and by-eye checks before/after on the same pages; model calls only within authorization",
+      "evidence": "",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    },
+    {
+      "id": "17",
+      "title": "Durability: saved rules applied to fresh captures of the 40 sites",
+      "status": "todo",
+      "owner_checks": true,
+      "check": "Share of rules still producing a passing page weeks later; needs the owner's OK for live capture",
+      "evidence": "",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
       ]
     }
   ],

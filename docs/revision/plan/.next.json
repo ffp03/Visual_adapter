@@ -1,6 +1,6 @@
 {
-  "step": "Reliability assessment given; owner chooses how to start (A: 15-page side-by-side judgement sheet; B: plus re-capture of the 40 sites for durability; C: other)",
-  "at": "2026-12-12T06:24:16.036155+00:00",
-  "decision_digest": "a383941d71e6d6d0c4773cfeaccfdeedc441162def3ac2281436f2879a36532c",
+  "step": "M14: choose 15 pages and judge each by eye (original vs rule vs basic reader); post in a Google Doc",
+  "at": "2026-12-12T06:27:11.435527+00:00",
+  "decision_digest": "f2d920c644f3c8e8e01083ac2385090150e39140fc709dd2041de2c04919c5e8",
   "done": false
 }

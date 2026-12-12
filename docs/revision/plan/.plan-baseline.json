@@ -87,5 +87,45 @@
       "paper repo tools/manuscript-v4/README.md",
       "paper repo TASK-023-PROGRESS.md"
     ]
+  },
+  {
+    "id": "14",
+    "title": "Fifteen held-out pages judged by eye (original page vs AI rule vs basic reader): verdict, failure kind, scorer agreement; posted in a Google Doc",
+    "owner_checks": false,
+    "check": "Doc lists all 15 with screenshots/excerpts and verdicts; owner checks in from time to time",
+    "read": [
+      "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+      "workspace/revision/analysis/2026-12-12-judge/"
+    ]
+  },
+  {
+    "id": "15",
+    "title": "Correctness defined per page type from the judgements; scorer fixed (clutter count) and checked against the 15 verdicts",
+    "owner_checks": false,
+    "check": "Scorer verdict agrees with the human verdict on the 15 pages, disagreements explained",
+    "read": [
+      "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+      "workspace/revision/analysis/2026-12-12-judge/"
+    ]
+  },
+  {
+    "id": "16",
+    "title": "Rule improvements by failure kind, measured on the 40 evaluation sites with the fixed scorer and spot-checked by eye",
+    "owner_checks": false,
+    "check": "Pass rate and by-eye checks before/after on the same pages; model calls only within authorization",
+    "read": [
+      "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+      "workspace/revision/analysis/2026-12-12-judge/"
+    ]
+  },
+  {
+    "id": "17",
+    "title": "Durability: saved rules applied to fresh captures of the 40 sites",
+    "owner_checks": true,
+    "check": "Share of rules still producing a passing page weeks later; needs the owner's OK for live capture",
+    "read": [
+      "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+      "workspace/revision/analysis/2026-12-12-judge/"
+    ]
   }
 ]

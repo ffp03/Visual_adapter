@@ -145,10 +145,10 @@
     {
       "id": "16",
       "title": "Rule improvements by failure kind, measured on the 40 evaluation sites with the fixed scorer and spot-checked by eye",
-      "status": "doing",
+      "status": "done",
       "owner_checks": false,
       "check": "Pass rate and by-eye checks before/after on the same pages; model calls only within authorization",
-      "evidence": "",
+      "evidence": "2026-12-12: post-process clean-up extension/cleanup-v1.js (cleanup-v1-2026-12-12c; parts hidden copies, placeholders, widgets, marked, related, duplicates; guards h1/price/half text), 26 tests tests/revision/extension/cleanup-v1.test.cjs; not yet wired into the extension. No model calls. Scorer v2 on 120 held-out pages (ld, stage workspace/revision/analysis/2026-12-12-clutter/stage confirm-c-P4-*/ and per-part final-P4-*/): AI rule usable 78.3->85.8, clean 58.3->68.3, mean clutter .082->.042, 9 fixed/0 broken; local model usable 57.5->64.2, clean 49.2->52.5, clutter .144->.086, 8 fixed/0 broken; no title or price lost; 4 pages lose 0.6-3.9% content (all >=.96, explained). By eye 15 pages: removals clutter except weather tabs and a forum link in a sentence (both fixed) and NASA CTA link (borderline). Codex review 12 findings, 11 fixed (speed open: 23 s on CDC eval-01-p4 in jsdom). Journal entry 4 posted (j4.txt in analysis folder).",
       "read": [
         "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
         "workspace/revision/analysis/2026-12-12-judge/"

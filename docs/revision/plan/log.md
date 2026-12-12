@@ -56,3 +56,5 @@
 - 2026-12-12T06:56:52.024114+00:00 Next: M16: use-time clean-up of saved rules for shop clutter, embed/consent notices and duplicated blocks; replay offline, measure with scorer v2, check by eye
 - 2026-12-12T06:59:34.892728+00:00 Next: M16: write extension/cleanup-v1.js (post-process of rule output: widgets, hidden copies, embed/consent placeholders, exact duplicates, related blocks), ablate on 120 P4-on outputs with scorer v2 via ld, check changed pages by eye
 - 2026-12-12T08:46:18.216818+00:00 Next: M16: read final ablation (stage/final-P4-on, final-P4-local), post journal entry 4, mark M16 done
+- 2026-12-12T09:12:33.318660+00:00 done: M16: clean-up step cleanup-v1 (c): AI usable 78.3->85.8, local 57.5->64.2, 0 broken, no title/price lost; by eye 15 pages; journal entry 4
+- 2026-12-12T09:13:00.051921+00:00 Next: M16 done; owner picks next: A wire cleanup into extension + speed + browser timing, B offline rule-level fixes, C M17 live re-capture (needs OK)

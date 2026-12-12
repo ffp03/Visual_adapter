@@ -160,7 +160,7 @@
       "status": "todo",
       "owner_checks": true,
       "check": "On the 12 development sites, rules from the fed agent vs today's agent (scorer v2, by eye on changed pages); requests and cost within the approved 300 requests / $2; owner sees the trial before the 40-site run",
-      "evidence": "",
+      "evidence": "Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check.",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
         "workspace/revision/analysis/2026-12-12-clutter/"

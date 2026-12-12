@@ -9,3 +9,4 @@
 - [2026-11-22] ld project upload drops empty folders: an output folder created before submit was missing in the job (ld 305407, 4 requests wasted). Create output folders inside the job → propose: skill:lab-dispatch
 - [2026-11-23] User: we record every request, rule and verdict, so estimate a change from saved data first; re-run only the agent turns a change would alter (not everything) → propose: project rule
 - [2026-12-12] ld pull of a job whose --outputs folder already held older files replaces them with the job snapshot copies (backup *.ld-<id>~): give each ld job its own outputs subfolder → propose: skill:lab-dispatch
+- [2026-12-12] ld submit takes the snapshot from the nearest folder up with .git or .ldignore, so submitting from a small sub-folder still scans the whole repo; put an .ldignore in the small folder to make it the root. --only also needs --reason. → propose: skill:lab-dispatch

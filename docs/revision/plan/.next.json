@@ -1,6 +1,6 @@
 {
-  "step": "Readiness estimate for a long-term user test given to the owner; owner chooses next step (plan a user-test track or not)",
-  "at": "2026-12-12T04:24:48.349995+00:00",
-  "decision_digest": "9e2b6c57dceb6e908e752803e0ed96747c8a8e32425a5489737020fbe7c8102c",
+  "step": "Reliability assessment given; owner chooses how to start (A: 15-page side-by-side judgement sheet; B: plus re-capture of the 40 sites for durability; C: other)",
+  "at": "2026-12-12T06:24:16.036155+00:00",
+  "decision_digest": "a383941d71e6d6d0c4773cfeaccfdeedc441162def3ac2281436f2879a36532c",
   "done": false
 }

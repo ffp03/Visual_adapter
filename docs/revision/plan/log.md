@@ -47,3 +47,5 @@
 - 2026-12-12T04:16:35.022829+00:00 Next: Clutter rescore done (AI 45.8 -> 60.0-62.5); reported to owner; owner decides whether to adopt the corrected clutter count
 - 2026-12-12T04:24:08.923140+00:00 Next: Estimate how far the tool (extension + service) is from a long-term user test (read-only survey)
 - 2026-12-12T04:24:48.349995+00:00 Next: Readiness estimate for a long-term user test given to the owner; owner chooses next step (plan a user-test track or not)
+- 2026-12-12T06:23:56.512201+00:00 Next: Honest assessment of the rule algorithm's reliability and of the development process; propose how to measure readiness for human testing
+- 2026-12-12T06:24:16.036155+00:00 Next: Reliability assessment given; owner chooses how to start (A: 15-page side-by-side judgement sheet; B: plus re-capture of the 40 sites for durability; C: other)

@@ -1,6 +1,6 @@
 {
-  "step": "M16b: read the agent rule-generation loop (procedure-v3, eval-run, guidance), design fed input (flagged candidate blocks + trial errors), one dev site first",
-  "at": "2026-12-12T11:54:56.746945+00:00",
+  "step": "M16b: read confirm-d and m16b-dry, then real dev trial ctl vs fed on ld with key, score, by eye, show owner",
+  "at": "2026-12-12T12:12:01.047269+00:00",
   "decision_digest": "80ff35cc32e89796593d7e313c1254a85e3ca7901e6e49322b8635122c13ea3a",
   "done": false
 }

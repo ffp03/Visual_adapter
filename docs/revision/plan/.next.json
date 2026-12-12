@@ -1,6 +1,6 @@
 {
-  "step": "M15: new scorer version that agrees with the 15 verdicts (content precedence, every clutter copy, anchor glyphs, duplicate units, duplicated text); rescore 510 rows via ld",
-  "at": "2026-12-12T06:33:21.220150+00:00",
+  "step": "M16: use-time clean-up of saved rules for shop clutter, embed/consent notices and duplicated blocks; replay offline, measure with scorer v2, check by eye",
+  "at": "2026-12-12T06:56:52.024114+00:00",
   "decision_digest": "f2d920c644f3c8e8e01083ac2385090150e39140fc709dd2041de2c04919c5e8",
   "done": false
 }

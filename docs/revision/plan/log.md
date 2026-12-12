@@ -54,3 +54,4 @@
 - 2026-12-12T06:33:21.220150+00:00 Next: M15: new scorer version that agrees with the 15 verdicts (content precedence, every clutter copy, anchor glyphs, duplicate units, duplicated text); rescore 510 rows via ld
 - 2026-12-12T06:56:51.849431+00:00 done: M15: scorer v2 agrees 12/14 with eye verdicts and 8/8 blind; Codex review fixed; rescore usable AI 75.8 vs P1 41.7 / P0 39.2
 - 2026-12-12T06:56:52.024114+00:00 Next: M16: use-time clean-up of saved rules for shop clutter, embed/consent notices and duplicated blocks; replay offline, measure with scorer v2, check by eye
+- 2026-12-12T06:59:34.892728+00:00 Next: M16: write extension/cleanup-v1.js (post-process of rule output: widgets, hidden copies, embed/consent placeholders, exact duplicates, related blocks), ablate on 120 P4-on outputs with scorer v2 via ld, check changed pages by eye

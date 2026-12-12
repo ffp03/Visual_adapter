@@ -67,3 +67,4 @@ Done means:
 - 2026-11-25 Owner: "use my workplace api" then "check skill from email agent" (create the Gmail draft to Kevin with the workplace Gmail route of the EmailAssistant drafting skill).
 - 2026-11-25 Owner: "Can you make sure there's no placeholder information, any comments in those files before I send them out?" (checked: none found).
 - 2026-12-12 Owner: "check the result again, it make no sense of only able to achieve 50% sucess. shopping and list page are mostly wrong but why?" (diagnose why the AI-written rule fails on shopping and list pages).
+- 2026-12-12 Owner: "the publication is done but we are working on the tool for real use. estimate how far the tool is for long term user test" (read-only readiness estimate of the extension and service for a long-term user test).

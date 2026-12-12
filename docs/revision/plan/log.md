@@ -45,3 +45,5 @@
 - 2026-12-12T04:05:05.766402+00:00 Next: Diagnose why the AI-written rule passes only ~46% and fails mostly on shopping and list pages (read-only analysis of the v6 results)
 - 2026-12-12T04:12:54.370866+00:00 Next: Clutter rescore on ld (all readers, three clutter counts); then pass rates per reader and page type, report to owner (cron backup 04:43 UTC)
 - 2026-12-12T04:16:35.022829+00:00 Next: Clutter rescore done (AI 45.8 -> 60.0-62.5); reported to owner; owner decides whether to adopt the corrected clutter count
+- 2026-12-12T04:24:08.923140+00:00 Next: Estimate how far the tool (extension + service) is from a long-term user test (read-only survey)
+- 2026-12-12T04:24:48.349995+00:00 Next: Readiness estimate for a long-term user test given to the owner; owner chooses next step (plan a user-test track or not)

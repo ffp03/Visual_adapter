@@ -1,6 +1,6 @@
 {
-  "step": "Final check of the four files done (no comments, placeholders, tracked changes or names; letter quotes and table numbers match); owner sends the draft to Kevin",
-  "at": "2026-11-25T15:26:47.914706+00:00",
-  "decision_digest": "772bb24dd9064559c1ee3643c0f04e181bda70ddc5dd178e999ef8aaa9cb740e",
+  "step": "Readiness estimate for a long-term user test given to the owner; owner chooses next step (plan a user-test track or not)",
+  "at": "2026-12-12T04:24:48.349995+00:00",
+  "decision_digest": "9e2b6c57dceb6e908e752803e0ed96747c8a8e32425a5489737020fbe7c8102c",
   "done": false
 }

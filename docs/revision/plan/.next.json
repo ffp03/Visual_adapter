@@ -1,6 +1,6 @@
 {
-  "step": "M16 done; owner picks next: A wire cleanup into extension + speed + browser timing, B offline rule-level fixes, C M17 live re-capture (needs OK)",
-  "at": "2026-12-12T09:13:00.051921+00:00",
-  "decision_digest": "f2d920c644f3c8e8e01083ac2385090150e39140fc709dd2041de2c04919c5e8",
+  "step": "M16b: read the agent rule-generation loop (procedure-v3, eval-run, guidance), design fed input (flagged candidate blocks + trial errors), one dev site first",
+  "at": "2026-12-12T11:54:56.746945+00:00",
+  "decision_digest": "80ff35cc32e89796593d7e313c1254a85e3ca7901e6e49322b8635122c13ea3a",
   "done": false
 }

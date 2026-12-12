@@ -58,3 +58,4 @@
 - 2026-12-12T08:46:18.216818+00:00 Next: M16: read final ablation (stage/final-P4-on, final-P4-local), post journal entry 4, mark M16 done
 - 2026-12-12T09:12:33.318660+00:00 done: M16: clean-up step cleanup-v1 (c): AI usable 78.3->85.8, local 57.5->64.2, 0 broken, no title/price lost; by eye 15 pages; journal entry 4
 - 2026-12-12T09:13:00.051921+00:00 Next: M16 done; owner picks next: A wire cleanup into extension + speed + browser timing, B offline rule-level fixes, C M17 live re-capture (needs OK)
+- 2026-12-12T11:54:56.746945+00:00 Next: M16b: read the agent rule-generation loop (procedure-v3, eval-run, guidance), design fed input (flagged candidate blocks + trial errors), one dev site first

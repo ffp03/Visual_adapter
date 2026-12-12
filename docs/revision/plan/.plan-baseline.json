@@ -119,6 +119,26 @@
     ]
   },
   {
+    "id": "16b",
+    "title": "Agent-fed rule generation: the agent sees flagged candidate blocks and its own trial errors; trial on the development sites",
+    "owner_checks": true,
+    "check": "On the 12 development sites, rules from the fed agent vs today's agent (scorer v2, by eye on changed pages); requests and cost within the approved 300 requests / $2; owner sees the trial before the 40-site run",
+    "read": [
+      "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
+      "workspace/revision/analysis/2026-12-12-clutter/"
+    ]
+  },
+  {
+    "id": "16c",
+    "title": "Fed agent on the 40 evaluation sites: agent alone vs agent + clean-up vs fed agent (+ clean-up as safety net)",
+    "owner_checks": false,
+    "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
+    "read": [
+      "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
+      "workspace/revision/analysis/2026-12-12-clutter/"
+    ]
+  },
+  {
     "id": "17",
     "title": "Durability: saved rules applied to fresh captures of the 40 sites",
     "owner_checks": true,

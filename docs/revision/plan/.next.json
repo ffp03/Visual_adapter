@@ -1,6 +1,6 @@
 {
-  "step": "M14: choose 15 pages and judge each by eye (original vs rule vs basic reader); post in a Google Doc",
-  "at": "2026-12-12T06:27:57.708492+00:00",
+  "step": "M15: new scorer version that agrees with the 15 verdicts (content precedence, every clutter copy, anchor glyphs, duplicate units, duplicated text); rescore 510 rows via ld",
+  "at": "2026-12-12T06:33:21.220150+00:00",
   "decision_digest": "f2d920c644f3c8e8e01083ac2385090150e39140fc709dd2041de2c04919c5e8",
   "done": false
 }

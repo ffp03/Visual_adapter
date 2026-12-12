@@ -121,10 +121,10 @@
     {
       "id": "14",
       "title": "Fifteen held-out pages judged by eye (original page vs AI rule vs basic reader): verdict, failure kind, scorer agreement; posted in a Google Doc",
-      "status": "doing",
+      "status": "done",
       "owner_checks": false,
       "check": "Doc lists all 15 with screenshots/excerpts and verdicts; owner checks in from time to time",
-      "evidence": "",
+      "evidence": "2026-12-13 ~05:40 UTC: 15 pages judged (workspace/revision/analysis/2026-12-12-judge/judgements.md, dossier.cjs, dossiers/); journal Doc entries 1-2 https://docs.google.com/document/d/1YNVje5gTxsAl-jUJPVwqNtH70ngtr70WoAie8vTz418/edit. Rule: good 6, acceptable 3, leaning wrong 4, wrong 1, no rule 1; scorer disagrees on 6 of 15.",
       "read": [
         "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
         "workspace/revision/analysis/2026-12-12-judge/"
@@ -133,7 +133,7 @@
     {
       "id": "15",
       "title": "Correctness defined per page type from the judgements; scorer fixed (clutter count) and checked against the 15 verdicts",
-      "status": "todo",
+      "status": "doing",
       "owner_checks": false,
       "check": "Scorer verdict agrees with the human verdict on the 15 pages, disagreements explained",
       "evidence": "",

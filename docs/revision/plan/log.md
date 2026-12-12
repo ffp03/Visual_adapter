@@ -51,3 +51,4 @@
 - 2026-12-12T06:24:16.036155+00:00 Next: Reliability assessment given; owner chooses how to start (A: 15-page side-by-side judgement sheet; B: plus re-capture of the 40 sites for durability; C: other)
 - 2026-12-12T06:27:11.435527+00:00 Next: M14: choose 15 pages and judge each by eye (original vs rule vs basic reader); post in a Google Doc
 - 2026-12-12T06:27:57.708492+00:00 Next: M14: choose 15 pages and judge each by eye (original vs rule vs basic reader); post in a Google Doc
+- 2026-12-12T06:33:21.220150+00:00 Next: M15: new scorer version that agrees with the 15 verdicts (content precedence, every clutter copy, anchor glyphs, duplicate units, duplicated text); rescore 510 rows via ld

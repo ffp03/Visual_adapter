@@ -1,0 +1,147 @@
+'use strict';
+// Milestone 16b/16c runner (2026-12-12): generate site rules with the agent, either as frozen in
+// v6 ("ctl": the v6 prompt and views) or fed ("fed": FedViews + FED_GUIDANCE appended to the same
+// prompt), on pages p1+p2 of each site, then apply each rule to the held-out pages p3-p5 exactly as
+// the v6 evaluation did (v3.useTime, check 'output', basic reader P0 when the rule does not apply).
+// Outputs: <out>/out/<pageId>__P4-<arm>.html, <out>/rows.jsonl, <out>/sites/<siteId>/<arm>-trial.json.
+//
+// It does not use the evaluation freeze pipeline (eval-run.cjs): the v6 freeze no longer verifies
+// in this tree (files were added to backend/agent after it), and this is an experiment, not a
+// replacement of the frozen results. The frozen prompt, manifest and page bytes are still checked
+// by hash. Model calls go through the shared Ledger with limits that implement the owner's approval
+// of 2026-12-12 ("a": up to 300 more DeepSeek requests and $2): at approval the ledger stood at
+// 2,057 paid requests and $2.26, so the caps are 2,357 requests and $4.27 in total.
+//   node backend/agent-fed/fed-run.cjs --split=dev|eval --sites=a,b --arms=ctl,fed --out=DIR
+//        [--concurrency=1] [--deadline=ISO] [--dry]   (--dry: scripted runner, no model calls)
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const v3 = require('../../extension/procedure-v3.js');
+const { PageRegistry, ROOT } = require('../agent/pages.cjs');
+const { Ledger, BoundaryError } = require('../agent/ledger.cjs');
+const baseline = require('../agent/baselines.cjs');
+const { Views } = require('../agent/outline.cjs');
+const { runLoop } = require('./fed-loop.cjs');
+const { FedViews, FED_GUIDANCE } = require('./fed-views.cjs');
+
+const APPROVED = Object.freeze({ dollars: 4.27, requests: 2357, dev: 971, note: 'owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26' });
+const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+
+class FedRegistry extends PageRegistry {
+    constructor({ split, root = ROOT } = {}) { super({ root }); this.split = split; }
+    resolve(id, policy) { return super.resolve(id, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
+    records(ids, policy) { return super.records(ids, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
+    load(id, policy) { return super.load(id, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
+    // Evaluation pages without the code-tree freeze check: the frozen manifest must still match the
+    // hash recorded in the freeze, and each page must match the manifest's hash.
+    resolveEvaluation(id) {
+        const freeze = JSON.parse(fs.readFileSync(path.join(this.root, FREEZE)));
+        const manifestBytes = fs.readFileSync(path.join(this.root, freeze.manifest));
+        if (sha(manifestBytes) !== freeze.files[freeze.manifest]) throw Error('evaluation-manifest-hash-mismatch');
+        const manifest = JSON.parse(manifestBytes);
+        if (typeof id !== 'string' || !/^eval-\d\d-p[1-5]$/.test(id)) throw Error('evaluation-page-id-required');
+        const p = manifest.sites.flatMap(s => s.pages.map(page => ({ ...page, site: s.host, siteId: s.siteId }))).find(page => page.id === id);
+        if (!p) throw Error('page-not-in-evaluation-manifest:' + id);
+        const file = fs.realpathSync(path.resolve(this.root, p.sourceFile)), bytes = fs.readFileSync(file);
+        if (sha(bytes) !== p.sha256) throw Error('evaluation-source-hash-mismatch:' + id);
+        return Object.freeze({ ...p, url: p.finalUrl || p.url, file, sha256: p.sha256, html: bytes.toString('utf8'), manifestHash: sha(manifestBytes) });
+    }
+}
+
+class FedLedger extends Ledger {
+    constructor({ split, siteId, label, experiment, deadline = Infinity, ...options } = {}) {
+        super(options);
+        this.limits = { dollars: APPROVED.dollars, requests: APPROVED.requests, dev: APPROVED.dev };
+        this.registry = new FedRegistry({ split, root: options.root });
+        Object.assign(this, { split, siteId, label, experiment, deadline });
+    }
+    async run(runner, messages, metadata = {}) {
+        if (Date.now() >= this.deadline) throw new BoundaryError('fed-run-deadline');
+        const allowed = [1, 2].map(i => this.siteId + '-p' + i);
+        if (!metadata.pageIds?.length || metadata.pageIds.some(id => !allowed.includes(id))) throw new BoundaryError('induction-scope');
+        return super.run(runner, messages, { ...metadata, policy: this.split === 'dev' ? 'dev' : 'eval', experimentPolicy: this.label, experiment: this.experiment });
+    }
+}
+
+function sites(split, ids) {
+    const file = split === 'eval' ? JSON.parse(fs.readFileSync(path.join(ROOT, FREEZE))).manifest : 'workspace/revision/corpus/dev-manifest.json';
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, file)));
+    return ids.map(id => { const s = manifest.sites.find(s => s.siteId === id); if (!s) throw Error('unknown-site:' + id); return s; });
+}
+function prompt() {
+    const freeze = JSON.parse(fs.readFileSync(path.join(ROOT, FREEZE)));
+    const text = fs.readFileSync(path.join(ROOT, freeze.promptFile), 'utf8');
+    if (sha(text) !== freeze.promptSha256) throw Error('frozen-prompt-hash-mismatch');
+    return text;
+}
+
+// A scripted runner for --dry: previews the P0-container rule once, then submits it. No network.
+class DryRunner {
+    constructor() { this.provider = 'scripted'; this.model = 'scripted'; this.turn = 0; }
+    async generate(messages) {
+        const first = JSON.parse(messages[1].content), page = first.pages[0];
+        const container = page.baselines?.P0?.sourceContainers?.[0] || 'main';
+        const rule = { schemaVersion: 3, name: 'dry', applicability: { hostname: first.hostname, anchors: [{ selector: container, min: 1, max: 1 }] },
+            regions: [{ role: 'body', selector: container, multiple: false, required: true }], exclude: [], reveal: [],
+            provenance: { model: 'scripted', inductionPages: 2, createdAt: new Date().toISOString() } };
+        this.turn++;
+        return { content: JSON.stringify({ action: this.turn === 1 ? 'preview' : 'submit', rule }), usage: null };
+    }
+}
+
+async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent }) {
+    const label = 'P4-' + arm, siteDir = path.join(out, 'sites', site.siteId);
+    fs.mkdirSync(siteDir, { recursive: true });
+    const trialFile = path.join(siteDir, arm + '-trial.json');
+    if (fs.existsSync(trialFile)) { onEvent({ event: 'site-already-done', site: site.siteId, arm }); return; }
+    const experiment = 'm16b-fed-run:' + path.basename(out);
+    // --dry keeps its scripted requests out of the shared ledger.
+    const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
+    const { DeepSeekRunner } = require('../agent/runners.cjs');
+    const runner = dry ? new DryRunner() : new DeepSeekRunner({ ledger, thinking: true });
+    const started = Date.now();
+    let trial;
+    try {
+        const pageIds = [1, 2].map(i => site.siteId + '-p' + i);
+        trial = await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, maxTurns: 6, systemPrompt, check: 'output', viewsClass: arm === 'fed' ? FedViews : Views,
+            policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent });
+    } catch (error) {
+        trial = { accepted: false, reason: 'runner-error:' + error.message, accounting: null };
+    } finally { runner.close?.(); }
+    fs.writeFileSync(trialFile, JSON.stringify({ arm, siteId: site.siteId, accepted: trial.accepted, reason: trial.reason || null, reasons: trial.reasons || [],
+        rule: trial.rule || null, turns: trial.turns, accounting: trial.accounting, history: trial.history, promptHash: trial.promptHash, ms: Date.now() - started }, null, 1));
+    for (const page of site.pages.slice(2)) {
+        const id = page.id || page.pageId, canonical = ledger.registry.resolve(id);
+        let html = '', ok = false, reason = trial.accepted ? null : (trial.reason || 'no-rule'), fallback = false;
+        if (trial.accepted && trial.rule) {
+            const dom = ledger.registry.load(id);
+            try { const verdict = v3.useTime(dom.window.document, trial.rule, undefined, { check: 'output' }); ok = verdict.accepted; html = verdict.html || ''; reason = verdict.reasons.join(';') || null; }
+            catch (error) { reason = 'use-time-error:' + error.message; }
+            finally { dom.window.close(); }
+        }
+        if (!ok) { const b = await baseline.fromRecord('P0', canonical, { cacheDirectory: path.join(out, 'baseline-cache') }); html = b.html || ''; fallback = true; }
+        fs.mkdirSync(path.join(out, 'out'), { recursive: true });
+        fs.writeFileSync(path.join(out, 'out', id + '__' + label + '.html'), html);
+        fs.appendFileSync(path.join(out, 'rows.jsonl'), JSON.stringify({ id, siteId: site.siteId, policy: label, ok, fallback, reason, sourceSha256: canonical.sha256 }) + '\n');
+    }
+    onEvent({ event: 'site-done', site: site.siteId, arm, accepted: trial.accepted, requests: trial.accounting?.requests ?? null, cost: trial.accounting?.costEstimate ?? null, ms: Date.now() - started });
+}
+
+async function main(argv) {
+    const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
+    const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed'].includes(a))) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed --out=DIR');
+    const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
+    const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
+    fs.mkdirSync(out, { recursive: true });
+    const base = prompt();
+    const config = { startedAt: new Date().toISOString(), split, arms, sites: String(args.sites).split(','), dry, approved: APPROVED, ledgerBefore: new Ledger().totals(),
+        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE) } };
+    fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
+    const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
+    let next = 0;
+    const worker = async () => { while (next < queue.length) { const [s, arm] = queue[next++]; await runSite(s, arm, { split, out, deadline, dry, systemPrompt: arm === 'fed' ? base + FED_GUIDANCE : base, onEvent }); } };
+    await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
+    console.log(JSON.stringify({ event: 'run-done', ledgerAfter: new Ledger().totals() }));
+}
+if (require.main === module) main(process.argv.slice(2)).catch(error => { console.error(error.stack || error.message); process.exit(1); });
+module.exports = { FedRegistry, FedLedger, APPROVED, DryRunner, runSite, main };

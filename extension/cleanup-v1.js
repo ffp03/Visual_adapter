@@ -31,7 +31,7 @@
     else root.CleanupV1 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    const VERSION = 'cleanup-v1-2026-12-12c';
+    const VERSION = 'cleanup-v1-2026-12-12d';
     const PARTS = Object.freeze(['hidden', 'placeholders', 'widgets', 'marked', 'related', 'duplicates']);
     const norm = value => (value || '').normalize('NFKC').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
     const textOf = node => norm(node.textContent);
@@ -99,13 +99,19 @@
         const walker = doc.createTreeWalker(body, 4);
         for (let t = walker.nextNode(); t && !price; t = walker.nextNode()) {
             if (!/\d/.test(t.nodeValue)) continue;
+            // The price must come from this text node: its text lies inside the match ("19.99" in
+            // "$ 19.99") or holds it ("Price: $12.50"). Otherwise a title with a digit ("Distance
+            // Sensor 1") would climb to a short block that also holds the price and the cart
+            // button, and that whole block would be protected (found by the 16b preview test).
+            const own = norm(t.nodeValue);
             for (let up = t.parentElement, i = 0; up && up !== body && i < 3; up = up.parentElement, i++) {
                 const text = textOf(up);
                 if (text.length > 60) break;
-                if (PRICE.test(text)) { price = up; break; }
+                const match = text.match(PRICE);
+                if (match && (match[0].includes(own) || own.includes(norm(match[0])))) { price = up; break; }
             }
         }
-        return { doc, body, h1, price, total: Math.max(1, textOf(body).length), removed: [] };
+        return { doc, body, h1, price, total: Math.max(1, textOf(body).length), removed: [], nodes: [] };
     }
     function guarded(node, ctx) {
         if (!node || !node.isConnected || node === ctx.body || !ctx.body.contains(node) || ['BODY', 'HTML', 'MAIN'].includes(node.tagName)) return true;
@@ -124,6 +130,7 @@
     function remove(node, part, ctx) {
         if (guarded(node, ctx) || (PRICED.has(part) && showsPrice(node))) return false;
         ctx.removed.push({ part, tag: node.tagName.toLowerCase(), chars: textOf(node).length, text: textOf(node).slice(0, 80) });
+        ctx.nodes.push(node);
         node.remove();
         return true;
     }
@@ -281,5 +288,26 @@
         for (const part of PARTS) if (wanted.has(part)) RUN[part](ctx);
         return { version: VERSION, removed: ctx.removed };
     }
-    return { VERSION, PARTS, PLACEHOLDER, RELATED, cleanup, pureWidget };
+    // flag(documentOrElement, { parts }) -> [{ part, tag, chars, text, fullText, node }]: what cleanup
+    // would remove, WITHOUT changing the given DOM. It runs on a copy in a fresh document (the parts
+    // skip disconnected nodes, so a detached preview element cannot be cleaned in place) and maps
+    // each removed copy back to the given node. Used to show the rule-writing agent candidate
+    // clutter in its own output (milestone 16b): the agent decides, the flags only inform.
+    function flag(rootNode, options) {
+        const doc = rootNode.ownerDocument || rootNode;
+        const root = rootNode.body || (rootNode.nodeType === 9 ? rootNode.documentElement : rootNode);
+        const scratch = doc.implementation.createHTMLDocument('');
+        const copy = scratch.importNode(root, true);
+        const back = new Map();
+        const walk = (a, b) => { back.set(a, b); for (let i = 0; i < a.children.length; i++) walk(a.children[i], b.children[i]); };
+        walk(copy, root);
+        if (root.tagName === 'BODY') { while (copy.firstChild) scratch.body.appendChild(copy.firstChild); back.set(scratch.body, root); }
+        else scratch.body.appendChild(copy);
+        const wanted = options && options.parts ? new Set(options.parts) : new Set(PARTS);
+        for (const part of wanted) if (!PARTS.includes(part)) throw Error('unknown-cleanup-part:' + part);
+        const ctx = context(scratch);
+        for (const part of PARTS) if (wanted.has(part)) RUN[part](ctx);
+        return ctx.removed.map((entry, i) => ({ ...entry, fullText: textOf(ctx.nodes[i]), node: back.get(ctx.nodes[i]) || null }));
+    }
+    return { VERSION, PARTS, PLACEHOLDER, RELATED, PRICE, cleanup, flag, pureWidget };
 });

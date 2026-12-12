@@ -189,3 +189,27 @@ test('final ablation: a link inside a sentence stays even when its title is list
     assert.match(r.text, new RegExp('Have your say here: ' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.equal(r.text.split(title).length - 1, 2); // the stand-alone card copy is still removed
 });
+
+test('flag: reports what cleanup would remove, maps it to the given nodes, and leaves the DOM unchanged (16b)', () => {
+    const doc = new JSDOM('<!doctype html><body><div id="out"><h1>Mug</h1><p>' + article + '</p><button class="cart">Add to cart</button>'
+        + '<section class="share-bar"><a>Share</a> <a>Email</a></section></div></body>').window.document;
+    const out = doc.getElementById('out'), detached = doc.createElement('div');
+    detached.innerHTML = out.innerHTML;
+    for (const root of [out, detached, doc]) {
+        const before = root.nodeType === 9 ? root.body.innerHTML : root.innerHTML;
+        const flags = C.flag(root);
+        assert.ok(flags.some(f => /Share/.test(f.fullText)) && flags.every(f => ['marked', 'widgets'].includes(f.part)));
+        for (const f of flags) assert.ok(f.node && (root.nodeType === 9 ? root.body : root).contains(f.node), 'maps back to the given DOM');
+        assert.equal(flags.find(f => f.part === 'widgets').node.tagName, 'BUTTON');
+        assert.equal(root.nodeType === 9 ? root.body.innerHTML : root.innerHTML, before);
+    }
+});
+
+test('version d: a title with a digit does not make its block "the price"; the cart button beside it is removed', () => {
+    const r = run('<main><p>' + article + '</p><div class="head"><h1>Distance Sensor 1</h1><div class="product-price"><span>$12.51</span></div>'
+        + '<div class="actions"><button id="add-btn">Add to Cart</button></div></div></main>');
+    assert.match(r.text, /Distance Sensor 1 \$12\.51/);
+    assert.doesNotMatch(r.text, /Add to Cart/);
+    const split = run('<main><h1>Mug 2</h1><p>' + article + '</p><div class="price"><span>$</span><span>19.99</span></div><button>Add to Cart</button></main>');
+    assert.match(split.text, /\$ 19\.99/);
+});

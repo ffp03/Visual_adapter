@@ -1,6 +1,6 @@
 {
-  "step": "M16: write extension/cleanup-v1.js (post-process of rule output: widgets, hidden copies, embed/consent placeholders, exact duplicates, related blocks), ablate on 120 P4-on outputs with scorer v2 via ld, check changed pages by eye",
-  "at": "2026-12-12T06:59:34.892728+00:00",
+  "step": "M16: read final ablation (stage/final-P4-on, final-P4-local), post journal entry 4, mark M16 done",
+  "at": "2026-12-12T08:46:18.216818+00:00",
   "decision_digest": "f2d920c644f3c8e8e01083ac2385090150e39140fc709dd2041de2c04919c5e8",
   "done": false
 }

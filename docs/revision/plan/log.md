@@ -41,3 +41,7 @@
 - 2026-11-25T14:11:40.378448+00:00 Next: It14 PDF done (7 pages, tables 7/7); four files and email text to Kevin given to the owner; owner sends; submission stays with the owner/Kevin
 - 2026-11-25T15:24:15.223250+00:00 Next: Unsent reply draft to Kevin (4 files) saved in the workplace Gmail; owner reviews and sends; Kevin submits to review@aiipcc.org by 2026-11-26
 - 2026-11-25T15:26:47.914706+00:00 Next: Final check of the four files done (no comments, placeholders, tracked changes or names; letter quotes and table numbers match); owner sends the draft to Kevin
+- 2026-11-25T15:30:09.746149+00:00 Next: Files checked clean; unsent Gmail draft to Kevin saved; owner sends it, Kevin submits to review@aiipcc.org by 2026-11-26
+- 2026-12-12T04:05:05.766402+00:00 Next: Diagnose why the AI-written rule passes only ~46% and fails mostly on shopping and list pages (read-only analysis of the v6 results)
+- 2026-12-12T04:12:54.370866+00:00 Next: Clutter rescore on ld (all readers, three clutter counts); then pass rates per reader and page type, report to owner (cron backup 04:43 UTC)
+- 2026-12-12T04:16:35.022829+00:00 Next: Clutter rescore done (AI 45.8 -> 60.0-62.5); reported to owner; owner decides whether to adopt the corrected clutter count

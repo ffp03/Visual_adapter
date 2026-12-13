@@ -61,3 +61,4 @@
 - 2026-12-12T11:54:56.746945+00:00 Next: M16b: read the agent rule-generation loop (procedure-v3, eval-run, guidance), design fed input (flagged candidate blocks + trial errors), one dev site first
 - 2026-12-12T12:12:01.047269+00:00 Next: M16b: read confirm-d and m16b-dry, then real dev trial ctl vs fed on ld with key, score, by eye, show owner
 - 2026-12-12T13:07:49.078284+00:00 Next: M16b trial shown to the owner; wait for their go on 16c (fed agent on 40 eval sites, ~215 requests)
+- 2026-12-13T03:49:29.983233+00:00 Next: M16b: owner check pending (6-site scope; next: 16c 40 sites vs reduced-input dev trial vs instruction fixes); no model calls until the owner answers

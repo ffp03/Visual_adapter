@@ -1,6 +1,6 @@
 {
-  "step": "M16b: read confirm-d and m16b-dry, then real dev trial ctl vs fed on ld with key, score, by eye, show owner",
-  "at": "2026-12-12T12:12:01.047269+00:00",
-  "decision_digest": "80ff35cc32e89796593d7e313c1254a85e3ca7901e6e49322b8635122c13ea3a",
+  "step": "M16b: owner check pending (6-site scope; next: 16c 40 sites vs reduced-input dev trial vs instruction fixes); no model calls until the owner answers",
+  "at": "2026-12-13T03:49:29.983233+00:00",
+  "decision_digest": "ca59b82cc00f1e58317901c239c97d9ef28715a0e2556e3aac14fcfd58a04527",
   "done": false
 }

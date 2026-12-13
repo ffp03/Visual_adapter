@@ -136,7 +136,7 @@
       "status": "done",
       "owner_checks": false,
       "check": "Scorer verdict agrees with the human verdict on the 15 pages, disagreements explained",
-      "evidence": "2026-12-12: scorer v2 tests/revision/eval/score-v2.cjs (+16 tests in score-v2.test.cjs; frozen score.cjs unchanged); correctness per page type workspace/revision/analysis/2026-12-12-scorer-v2/CORRECTNESS.md. Agreement with eye on the 14 judged pages with a rule: v2 12/14 (Pimoroni order+clutter, ScienceDaily citation labelled clutter), frozen 6/14; blind 8 new pages 8/8 incl. band. Codex review: 10 findings, 7 fixed with tests, verdicts unchanged. Rescore 510 rows via ld: usable AI 75.8 / local 54.2 / P1 41.7 / P0 39.2 (AI-P1 +34.2 [+17.5,+50.0]); clean AI 55.8. Journal entry 3 posted.",
+      "evidence": "2026-12-12: scorer v2 tests/revision/eval/score-v2.cjs (+16 tests in score-v2.test.cjs; frozen score.cjs unchanged); correctness per page type workspace/revision/analysis/2026-12-12-scorer-v2/CORRECTNESS.md. Agreement with eye on the 14 judged pages with a rule: v2 12/14 (Pimoroni order+clutter, ScienceDaily citation labelled clutter), frozen 6/14; blind 8 new pages 8/8 incl. band. Codex review: 10 findings, 7 fixed with tests, 3 recorded limits (5 segmentation-dependent repetition, 9 price-rule wording, 8 presence rules inherited from v1, partly fixed), verdicts unchanged (codex-review-findings.md, journal-entry-3.txt). Usable 75.8 counts AI rules' own output; 15% band chosen after the first sample. Rescore 510 rows via ld: usable AI 75.8 / local 54.2 / P1 41.7 / P0 39.2 (AI-P1 +34.2 [+17.5,+50.0]); clean AI 55.8. Journal entry 3 posted.",
       "read": [
         "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
         "workspace/revision/analysis/2026-12-12-judge/"
@@ -148,7 +148,7 @@
       "status": "done",
       "owner_checks": false,
       "check": "Pass rate and by-eye checks before/after on the same pages; model calls only within authorization",
-      "evidence": "2026-12-12: post-process clean-up extension/cleanup-v1.js (cleanup-v1-2026-12-12c; parts hidden copies, placeholders, widgets, marked, related, duplicates; guards h1/price/half text), 26 tests tests/revision/extension/cleanup-v1.test.cjs; not yet wired into the extension. No model calls. Scorer v2 on 120 held-out pages (ld, stage workspace/revision/analysis/2026-12-12-clutter/stage confirm-c-P4-*/ and per-part final-P4-*/): AI rule usable 78.3->85.8, clean 58.3->68.3, mean clutter .082->.042, 9 fixed/0 broken; local model usable 57.5->64.2, clean 49.2->52.5, clutter .144->.086, 8 fixed/0 broken; no title or price lost; 4 pages lose 0.6-3.9% content (all >=.96, explained). By eye 15 pages: removals clutter except weather tabs and a forum link in a sentence (both fixed) and NASA CTA link (borderline). Codex review 12 findings, 11 fixed (speed open: 23 s on CDC eval-01-p4 in jsdom). Journal entry 4 posted (j4.txt in analysis folder).",
+      "evidence": "2026-12-12: post-process clean-up extension/cleanup-v1.js (cleanup-v1-2026-12-12c; parts hidden copies, placeholders, widgets, marked, related, duplicates; guards h1/price/half text), 26 tests tests/revision/extension/cleanup-v1.test.cjs; not yet wired into the extension. No model calls. Scorer v2 on 120 held-out pages (ld, stage workspace/revision/analysis/2026-12-12-clutter/stage confirm-c-P4-*/ and per-part final-P4-*/): AI rule usable 78.3->85.8, clean 58.3->68.3, mean clutter .082->.042, 9 fixed/0 broken; local model usable 57.5->64.2, clean 49.2->52.5, clutter .144->.086, 8 fixed/0 broken; no title or price lost; 4 pages lose 0.6-3.9% content (all >=.96, explained). By eye 15 pages: removals clutter except weather tabs and a forum link in a sentence (both fixed) and NASA CTA link (borderline). Codex review 12 findings, 11 fixed (speed open: 23 s on CDC eval-01-p4 in jsdom). Journal entry 4 posted (j4.txt in analysis folder). Denominator: the 78.3 starting point includes basic-reader output where no rule produced output.",
       "read": [
         "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
         "workspace/revision/analysis/2026-12-12-judge/"
@@ -157,10 +157,10 @@
     {
       "id": "16b",
       "title": "Agent-fed rule generation: the agent sees flagged candidate blocks and its own trial errors; trial on the development sites",
-      "status": "todo",
+      "status": "doing",
       "owner_checks": true,
       "check": "On the 12 development sites, rules from the fed agent vs today's agent (scorer v2, by eye on changed pages); requests and cost within the approved 300 requests / $2; owner sees the trial before the 40-site run",
-      "evidence": "Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check.",
+      "evidence": "Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check. Scope: 6 of the registered 12 development sites (budget); owner has not accepted the narrower scope.",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
         "workspace/revision/analysis/2026-12-12-clutter/"
@@ -172,7 +172,7 @@
       "status": "todo",
       "owner_checks": false,
       "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
-      "evidence": "",
+      "evidence": "Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators.",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
         "workspace/revision/analysis/2026-12-12-clutter/"

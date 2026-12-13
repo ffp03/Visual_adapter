@@ -17,7 +17,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-- ld m16b-layout-dev (layout arm, 6 dev sites, real DeepSeek) from workspace/revision/ld-pack-m16b -> out-layout/; tracked wait in the conversation
+- ld m16b-layout-dev (layout arm, 6 dev sites, real DeepSeek) from workspace/revision/ld-pack-m16b -> out-layout/; tracked wait in the conversation. Check: `ld wait 309434 && cd workspace/revision/ld-pack-m16b && ld pull 309434 && ld pull 309434 && ls out-layout/run/sites`
 
 ## Open questions for the user
 

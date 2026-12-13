@@ -169,10 +169,10 @@
     {
       "id": "16c",
       "title": "Fed agent on the 40 evaluation sites: agent alone vs agent + clean-up vs fed agent (+ clean-up as safety net)",
-      "status": "doing",
+      "status": "done",
       "owner_checks": false,
       "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
-      "evidence": "Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators. | 2026-12-13 owner 'a': 16c runs block judging (judge arm) on the 40 sites within the remaining approved requests (172 left; max 4 turns/site).",
+      "evidence": "Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators. | 2026-12-13 owner 'a': 16c runs block judging (judge arm) on the 40 sites within the remaining approved requests (172 left; max 4 turns/site). | Result 2026-12-13 (journal 9): block judging on the 40 eval sites (116 req, $0.175; 39/40 rules): alone usable 88/120 clean 68 clutter .087; + clean-up 91/74/.057; today's agent alone 94/70/.082, + clean-up 103/82/.042. Paired usable diff alone vs alone -5.0 pts [-16.7,+6.7], with clean-up -10.0 [-22.5,+1.7] (site-clustered bootstrap). Broken pages by eye: generic layout-class excludes (eval-31), kept context nav box (eval-10), title outside region (eval-38, eval-12), content lost (eval-29, -09, -40). Today's agent + clean-up remains best. Scores stage/m16c-P4-judge, report stage/m16c-report.py, results results/m16c-judge-eval.",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
         "workspace/revision/analysis/2026-12-12-clutter/"

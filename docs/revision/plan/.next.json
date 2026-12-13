@@ -1,6 +1,6 @@
 {
-  "step": "M16c: lab Qwen layout maps for 80 eval induction pages RUNNING (analysis/2026-12-13-layout/run_eval.sh -> out-eval, log run-eval.log, ~2 h); then copy to ld-pack-m16b/layouts, dry run SPLIT=eval ARMS=judge MAXTURNS=4, real run (<=160 requests), score vs today's P4 and P4 + clean-up on the 120 held-out pages with site-clustered intervals",
-  "at": "2026-12-13T13:01:17.655809+00:00",
+  "step": "16c done (journal 9): block judging worse on 40 eval sites (88 vs 94 alone; 91 vs 103 with clean-up); today's agent + clean-up stays best. Owner chooses: A settle + prepare human testing (clean-up in extension, then 17 with live-capture OK) / B one more judging round on other 6 dev sites (<=56 req) / C stop; no model calls until the owner answers",
+  "at": "2026-12-13T15:17:41.921125+00:00",
   "decision_digest": "2999acc4159924c000c0025d4dd333f5a28c4bf4c700baf2b3330657afd22dc9",
   "done": false
 }

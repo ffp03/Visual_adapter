@@ -18,3 +18,7 @@
 - Fixes: no digit-bearing ids/classes in selectors; stock/variant/review text = content.
 - Trial 2 (20 req): usable 14/18, clean 13, clutter .017 (lowest of all arms; fed .029, layout .036, ctl .047). New failure: forum topic title lost (agent ran out of turns before labelling the heading block). Fix: h1 kept as title when unlabelled (untested on a real run).
 - Lesson: hard-coded essentials (title) belong in code, not in the agent's labels; per-site request share must cover a full 6-turn run (~6 requests/site) or later sites get cut.
+
+## 2026-12-13 Block judging on the 40 evaluation sites (16c)
+- 116 requests: usable 88/120 alone (today's agent 94), 91 with clean-up (today's 103). Did not carry over from the 6 dev sites (17/18 there). Failure kinds: generic layout-class excludes, missed context nav box, title outside region / wrong title label, content lost on held-out pages, check page not labelled before submit.
+- Lesson: a 6-site dev set is too small to tune selector-compiling heuristics; gains there did not generalise. Ruled out for now: block judging as a replacement for today's agent.

@@ -33,7 +33,7 @@ function loadLayout(dir, pageId) {
     return { blocks: tiles.flatMap(t => t.blocks || []), height: last ? last.top + last.height : null, tiles: tiles.length, unreadTiles: tiles.filter(t => !t.parsed).length };
 }
 
-const APPROVED = Object.freeze({ dollars: 4.27, requests: 2357, dev: 996, note: 'owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26 (dev share 100, +25 on 2026-12-13 to finish the owner-approved ~40-request block-judging trial)' });
+const APPROVED = Object.freeze({ dollars: 4.27, requests: 2357, dev: 1001, note: 'owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26 (dev share 100, +25 on 2026-12-13 to finish the owner-approved ~40-request block-judging trial, +5 on 2026-12-13 owner "a" forum rerun)' });
 const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -119,7 +119,7 @@ function layoutClass(dir, pageIds) {
     return class extends LayoutViews { constructor(pages, options) { super(pages, { ...options, layouts }); } };
 }
 
-async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent, layouts }) {
+async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent, layouts, maxTurns = 6 }) {
     const label = 'P4-' + arm, siteDir = path.join(out, 'sites', site.siteId);
     fs.mkdirSync(siteDir, { recursive: true });
     const trialFile = path.join(siteDir, arm + '-trial.json');
@@ -134,7 +134,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     try {
         const pageIds = [1, 2].map(i => site.siteId + '-p' + i);
         trial = arm === 'judge'
-            ? await judge().runJudgeLoop({ pageIds, runner, ledger, layouts: pageIds.map(id => loadLayout(layouts, id)), maxTurns: 6, policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent, check: 'output' })
+            ? await judge().runJudgeLoop({ pageIds, runner, ledger, layouts: pageIds.map(id => loadLayout(layouts, id)), maxTurns, policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent, check: 'output' })
             : await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, maxTurns: 6, systemPrompt, check: 'output', viewsClass: arm === 'layout' ? layoutClass(layouts, pageIds) : arm === 'fed' ? FedViews : Views,
             policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent });
     } catch (error) {
@@ -168,11 +168,11 @@ async function main(argv) {
     fs.mkdirSync(out, { recursive: true });
     const base = prompt();
     const config = { startedAt: new Date().toISOString(), split, arms, sites: String(args.sites).split(','), dry, approved: APPROVED, ledgerBefore: new Ledger().totals(),
-        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE), layout: sha(base + FED_GUIDANCE + LAYOUT_GUIDANCE), judge: sha(require('./judge-views.cjs').JUDGE_PROMPT) }, layouts: args.layouts || null };
+        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE), layout: sha(base + FED_GUIDANCE + LAYOUT_GUIDANCE), judge: sha(require('./judge-views.cjs').JUDGE_PROMPT) }, layouts: args.layouts || null, maxTurns: Number(args['max-turns'] || 6) };
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;
-    const worker = async () => { while (next < queue.length) { const [s, arm] = queue[next++]; await runSite(s, arm, { split, out, deadline, dry, systemPrompt: arm === 'layout' ? base + FED_GUIDANCE + LAYOUT_GUIDANCE : arm === 'fed' ? base + FED_GUIDANCE : base, onEvent, layouts: args.layouts && path.resolve(args.layouts) }); } };
+    const worker = async () => { while (next < queue.length) { const [s, arm] = queue[next++]; await runSite(s, arm, { split, out, deadline, dry, systemPrompt: arm === 'layout' ? base + FED_GUIDANCE + LAYOUT_GUIDANCE : arm === 'fed' ? base + FED_GUIDANCE : base, onEvent, layouts: args.layouts && path.resolve(args.layouts), maxTurns: Number(args['max-turns'] || 6) }); } };
     await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
     console.log(JSON.stringify({ event: 'run-done', ledgerAfter: new Ledger().totals() }));
 }

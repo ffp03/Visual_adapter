@@ -17,7 +17,8 @@
 - [x] Dry run 2 clean (6/6 compile; forum region div.discourse-root instead of #ember6)
 - [x] Judge trial 2 (20 requests $0.033; dev-11 reused from trial 1, dev share ran out): results/m16b-judge2-dev, stage/m16b-P4-judge2: usable 14/18, clean 13, clutter .017 (lowest). Book shop + keyboard shop fixed; forum lost the topic title x3 (agent cut off before labelling the heading block); dev-08-p4 reference quirk
 - [x] Fix: compiler keeps the page h1 as title when no title label (commit 547784f); 32 tests pass. Journal entry 8 posted (va-journal-2026-12-13-8)
-- [ ] Owner check 16b: shown judge trial; options A forum rerun ~3 requests (+5 dev share) then 16c judge on 40 sites / B 16c directly / C other 6 dev sites first (~25)
+- [x] Owner chose a; forum rerun: usable 17/18, clean 16, clutter .017 (best arm); 16b done; journal 8b
+- [ ] 16c: eval layout maps RUNNING (analysis/2026-12-13-layout/run_eval.sh, log run-eval.log, ETA ~15:50 UTC) -> pack layouts -> dry run SPLIT=eval ARMS=judge MAXTURNS=4 -> real run (<=160 req) -> score vs stage/confirm-d-P4-on (alone 94/120, +clean-up 103/120) with site-clustered intervals -> by eye -> journal 9 -> report
 - [x] Real dev trial (56 requests, $0.08; fed usable 17/18 clean 13 vs today's 16/18, 11; journal entry 5): ld submit --only dilab-5080 --secret DEEPSEEK_API_KEY workspace/revision/ld/m16b-lab.sh (SPLIT=dev SITES=dev-02,dev-04,dev-08,dev-09,dev-10,dev-11 ARMS=ctl,fed CONC=2); merge ledger (prefix check); score ctl vs fed with score-v2 (dev refs corpus/dev/<site>/<id>/reference.json); by eye; show owner (16b owner check)
 
 ## Where the work is

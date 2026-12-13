@@ -157,10 +157,10 @@
     {
       "id": "16b",
       "title": "Agent-fed rule generation: the agent sees flagged candidate blocks and its own trial errors; trial on the development sites",
-      "status": "doing",
+      "status": "done",
       "owner_checks": true,
       "check": "On the 12 development sites, rules from the fed agent vs today's agent (scorer v2, by eye on changed pages); requests and cost within the approved 300 requests / $2; owner sees the trial before the 40-site run",
-      "evidence": "Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check. Scope: 6 of the registered 12 development sites (budget); owner has not accepted the narrower scope.",
+      "evidence": "Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check. Scope: 6 of the registered 12 development sites (budget); owner has not accepted the narrower scope. | Block judging (owner chose a 2026-12-13): trials 1-2 + forum rerun, 43 requests $0.068; 18 held-out pages: usable 17/18, clean 16, clutter .017 (best of all arms; fed 17/13/.029, layout 16/15/.036, ctl 16/11/.047); one fail = dev-08-p4 reference quirk; journal 8, 8b; owner saw the trial and chose 'a' (forum rerun then 16c block judging on the 40 sites).",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
         "workspace/revision/analysis/2026-12-12-clutter/"
@@ -169,10 +169,10 @@
     {
       "id": "16c",
       "title": "Fed agent on the 40 evaluation sites: agent alone vs agent + clean-up vs fed agent (+ clean-up as safety net)",
-      "status": "todo",
+      "status": "doing",
       "owner_checks": false,
       "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
-      "evidence": "Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators.",
+      "evidence": "Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators. | 2026-12-13 owner 'a': 16c runs block judging (judge arm) on the 40 sites within the remaining approved requests (172 left; max 4 turns/site).",
       "read": [
         "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
         "workspace/revision/analysis/2026-12-12-clutter/"

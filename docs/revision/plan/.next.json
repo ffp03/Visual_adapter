@@ -1,6 +1,6 @@
 {
-  "step": "M16b block judging: dry run m16b-judge-dry RUNNING (ld-pack-m16b/out-jdry): check rows + block lists + message sizes, then real trial ~35 requests (approved), merge ledger, score vs ctl/fed/layout, by eye, journal 8, show owner",
-  "at": "2026-12-13T12:23:35.353734+00:00",
-  "decision_digest": "518abe05a1ea89b9137ac49ce96dc3fae93ec75a2f6224ab935e3928fc64038a",
+  "step": "M16c: lab Qwen layout maps for 80 eval induction pages RUNNING (analysis/2026-12-13-layout/run_eval.sh -> out-eval, log run-eval.log, ~2 h); then copy to ld-pack-m16b/layouts, dry run SPLIT=eval ARMS=judge MAXTURNS=4, real run (<=160 requests), score vs today's P4 and P4 + clean-up on the 120 held-out pages with site-clustered intervals",
+  "at": "2026-12-13T13:01:17.655809+00:00",
+  "decision_digest": "2999acc4159924c000c0025d4dd333f5a28c4bf4c700baf2b3330657afd22dc9",
   "done": false
 }

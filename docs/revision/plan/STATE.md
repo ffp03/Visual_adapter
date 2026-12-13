@@ -9,7 +9,10 @@
 - [x] Method diagnosis for the owner (journal entry 6): why the agent struggles; more vs different information
 - [x] Layout arm (owner chose D then "a"): lab Qwen layout maps of 12 induction pages; LayoutViews + arm 'layout' (backend/agent-fed/layout-views.cjs, fed-run.cjs); 11 tests pass; matching checked on the lab (out-lcheck*); dry run clean
 - [x] Layout trial on 6 dev sites: 29 requests $0.045, all accepted; ledger merged (prefix check, 8,334 lines); scores stage/m16b-P4-layout/ablate.csv; layout usable 16/18 clean 15 clutter .036 vs fed 17/13/.029, ctl 16/11/.047; by eye dev-10 better, dev-09 worse (add-on lists, unseen skip/loading text), dev-08-p4 pass is the reference quirk; journal entry 7 posted
-- [ ] Owner decides next method step (block judging built from layout vs 16c with the fed agent)
+- [x] Owner chose block judging (a)
+- [x] Block judging built: judge-views/judge-loop/judge-compile + fed-run arm judge, 30 tests, commit 6978a3a
+- [ ] Dry run 6 dev sites (ld m16b-judge-dry, RUNNING): check rows, block lists (out-jdry/run/sites/*/judge-dry-preview.json), sizes of messages
+- [ ] Real judge trial 6 dev sites (~30-40 requests; approved): ld submit --only dilab-5080 --reason ... --secret DEEPSEEK_API_KEY -- env STAGE=out-judge SPLIT=dev SITES=... ARMS=judge OUT=out-judge/run LAYOUTS=layouts CONC=2 bash workspace/revision/ld/m16b-lab.sh; merge ledger; score vs ctl/fed/layout; by eye; journal 8; show owner
 - [x] Real dev trial (56 requests, $0.08; fed usable 17/18 clean 13 vs today's 16/18, 11; journal entry 5): ld submit --only dilab-5080 --secret DEEPSEEK_API_KEY workspace/revision/ld/m16b-lab.sh (SPLIT=dev SITES=dev-02,dev-04,dev-08,dev-09,dev-10,dev-11 ARMS=ctl,fed CONC=2); merge ledger (prefix check); score ctl vs fed with score-v2 (dev refs corpus/dev/<site>/<id>/reference.json); by eye; show owner (16b owner check)
 
 ## Where the work is
@@ -18,7 +21,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-None.
+- ld m16b-judge-dry (dry run, no key) from workspace/revision/ld-pack-m16b -> out-jdry/. Check: `cd workspace/revision/ld-pack-m16b && ld wait 309453; ld pull 309453; ld pull 309453; ls out-jdry/run/sites; ld logs 309453 | grep site-done`
 
 ## Open questions for the user
 

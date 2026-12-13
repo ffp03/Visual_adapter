@@ -1,6 +1,6 @@
 {
-  "step": "M16b block judging (owner chose a): design + build offline (agent labels layout blocks content/clutter/title/price; code compiles rule; check on unseen induction page), tests, dry run, then ~40-request trial on 6 dev sites, score vs ctl/fed/layout, by eye, journal 8, show owner",
-  "at": "2026-12-13T11:29:58.186623+00:00",
+  "step": "M16b block judging: dry run m16b-judge-dry RUNNING (ld-pack-m16b/out-jdry): check rows + block lists + message sizes, then real trial ~35 requests (approved), merge ledger, score vs ctl/fed/layout, by eye, journal 8, show owner",
+  "at": "2026-12-13T12:23:35.353734+00:00",
   "decision_digest": "518abe05a1ea89b9137ac49ce96dc3fae93ec75a2f6224ab935e3928fc64038a",
   "done": false
 }

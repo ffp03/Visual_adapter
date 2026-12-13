@@ -12,3 +12,4 @@
 - [2026-12-12] ld submit takes the snapshot from the nearest folder up with .git or .ldignore, so submitting from a small sub-folder still scans the whole repo; put an .ldignore in the small folder to make it the root. --only also needs --reason. → propose: skill:lab-dispatch
 - [2026-12-13] Wait for ld jobs with `ld wait <id>`: `ld jobs` may not list a finished job, so grep loops on it never end. → propose: skill:lab-dispatch
 - [2026-12-13] Full-page Playwright screenshots over 16,384 px wrap (repeat the page top below that line); layout read from them is only valid above it. → propose: project rule
+- [2026-12-13] ld submit does not pass the client's environment to the job; give job settings as `env K=V ... bash script` after `--` (a DRY=1 dry run failed as a keyed run). → propose: skill:lab-dispatch

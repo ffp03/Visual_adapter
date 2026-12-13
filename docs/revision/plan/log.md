@@ -62,3 +62,5 @@
 - 2026-12-12T12:12:01.047269+00:00 Next: M16b: read confirm-d and m16b-dry, then real dev trial ctl vs fed on ld with key, score, by eye, show owner
 - 2026-12-12T13:07:49.078284+00:00 Next: M16b trial shown to the owner; wait for their go on 16c (fed agent on 40 eval sites, ~215 requests)
 - 2026-12-13T03:49:29.983233+00:00 Next: M16b: owner check pending (6-site scope; next: 16c 40 sites vs reduced-input dev trial vs instruction fixes); no model calls until the owner answers
+- 2026-12-13T08:12:40.413838+00:00 Next: M16b: owner asked to improve the method before expanding; diagnose why the agent fails (trial transcripts, M14/M16 failure kinds) and whether more or less information helps; no model calls
+- 2026-12-13T08:14:21.119633+00:00 Next: M16b: method diagnosis given (journal 6); waiting for owner's choice of method change (A block-judging + cross-page check / B / C / D); no model calls

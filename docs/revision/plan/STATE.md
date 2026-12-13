@@ -8,7 +8,8 @@
 - [x] Dry run of 6 dev sites both arms on ld (no key): 36 rows ok, fed preview carries cleanupCheck (job folder workspace/revision/ld-pack-m16b)
 - [x] Method diagnosis for the owner (journal entry 6): why the agent struggles; more vs different information
 - [x] Layout arm (owner chose D then "a"): lab Qwen layout maps of 12 induction pages; LayoutViews + arm 'layout' (backend/agent-fed/layout-views.cjs, fed-run.cjs); 11 tests pass; matching checked on the lab (out-lcheck*); dry run clean
-- [ ] Layout trial on 6 dev sites (~35 requests, RUNNING); merge ledger; score layout (+ clean-up) vs ctl/fed; by eye; journal entry 7; show owner
+- [x] Layout trial on 6 dev sites: 29 requests $0.045, all accepted; ledger merged (prefix check, 8,334 lines); scores stage/m16b-P4-layout/ablate.csv; layout usable 16/18 clean 15 clutter .036 vs fed 17/13/.029, ctl 16/11/.047; by eye dev-10 better, dev-09 worse (add-on lists, unseen skip/loading text), dev-08-p4 pass is the reference quirk; journal entry 7 posted
+- [ ] Owner decides next method step (block judging built from layout vs 16c with the fed agent)
 - [x] Real dev trial (56 requests, $0.08; fed usable 17/18 clean 13 vs today's 16/18, 11; journal entry 5): ld submit --only dilab-5080 --secret DEEPSEEK_API_KEY workspace/revision/ld/m16b-lab.sh (SPLIT=dev SITES=dev-02,dev-04,dev-08,dev-09,dev-10,dev-11 ARMS=ctl,fed CONC=2); merge ledger (prefix check); score ctl vs fed with score-v2 (dev refs corpus/dev/<site>/<id>/reference.json); by eye; show owner (16b owner check)
 
 ## Where the work is
@@ -17,7 +18,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-- ld m16b-layout-dev (layout arm, 6 dev sites, real DeepSeek) from workspace/revision/ld-pack-m16b -> out-layout/; tracked wait in the conversation. Check: `ld wait 309434 && cd workspace/revision/ld-pack-m16b && ld pull 309434 && ld pull 309434 && ls out-layout/run/sites`
+None.
 
 ## Open questions for the user
 
@@ -28,6 +29,7 @@ Owner directed (2026-12-13): improve the method before expanding; layout first. 
 ## Results this shift (6)
 
 - Diagnosis posted (journal 6). Layout maps: 224 slices, 11 s each; faults found and fixed: unreadable replies (format, loops), 16,384 px screenshot wrap, invented text on blank slices, matching errors (breadcrumb/title, hidden copies, cut quotes, reading order). Matched 60-100% of real blocks per page.
+- Layout trial (journal 7): layout clean 15/18 vs fed 13 vs today's 11, usable 16 vs 17 vs 16; layout did not change the agent's strategy (big container minus excludes); budget 215 of 300 left, $2.39 of $4.27. Results workspace/revision/results/m16b-layout-dev; diff helper stage/m16b-diff2.py, report stage/m16b-report3.py.
 
 ## Results shift 5
 
@@ -37,7 +39,8 @@ Owner directed (2026-12-13): improve the method before expanding; layout first. 
 
 ## Proposed (waiting for the owner)
 
-- 16c: fed agent on the 40 evaluation sites (~215 requests, 244 left). Disclose exposure: M16 designed the clean-up on these 120 pages and 16b refined the feed while looking at several evaluation sites; report the 40-site comparison with that exposure; denominators labelled (rule output vs including basic-reader fallback).
+- Block judging from layout (agent labels layout blocks content/clutter/title/price; code compiles the rule; check on an unseen page), dev trial ~40 requests.
+- 16c: fed agent on the 40 evaluation sites (~215 requests, 215 left). Disclose exposure: M16 designed the clean-up on these 120 pages and 16b refined the feed while looking at several evaluation sites; report the 40-site comparison with that exposure; denominators labelled (rule output vs including basic-reader fallback).
 - Reduced-input trial (manager favours, answers the owner's size question): on development sites, send only the main-area outline plus flagged blocks, with surrounding context on request; compare to the full outline. Budget conflict: ~60 requests + 16c ~215 exceeds the 244 left.
 - Two instruction fixes (keep title region; prefer narrower container) re-tried on dev-10/dev-11 (~12 requests).
 - Accept 6-site scope for 16b, or run the other 6 development sites (~56 requests).

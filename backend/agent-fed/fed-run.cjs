@@ -33,7 +33,7 @@ function loadLayout(dir, pageId) {
     return { blocks: tiles.flatMap(t => t.blocks || []), height: last ? last.top + last.height : null, tiles: tiles.length, unreadTiles: tiles.filter(t => !t.parsed).length };
 }
 
-const APPROVED = Object.freeze({ dollars: 4.27, requests: 2357, dev: 971, note: 'owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26' });
+const APPROVED = Object.freeze({ dollars: 4.27, requests: 2357, dev: 996, note: 'owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26 (dev share 100, +25 on 2026-12-13 to finish the owner-approved ~40-request block-judging trial)' });
 const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 

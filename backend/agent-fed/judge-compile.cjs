@@ -16,6 +16,12 @@ function stableToken(value) {
         && !/(?:^|[-_])(?:css|sc|jsx)-[a-z\d]{6,}(?=$|[-_])/i.test(value);
 }
 
+// Ids and classes with any digit are usually generated per page or per build (PageFly .pf-24_,
+// Parsoid #mwC7A, Ember #ember6, #post_6): the same name can hold other content on unseen pages.
+function nameToken(value) {
+    return stableToken(value) && !/\d/.test(value);
+}
+
 function cssId(value) {
     return '#' + value.replace(/^-?\d|^-?$|[^\w-]/g, part =>
         [...part].map(c => `\\${c.codePointAt(0).toString(16)} `).join(''));
@@ -33,9 +39,9 @@ function baseCandidates(element) {
     const selectors = [];
     if (tag.includes('-') && stableToken(tag)) selectors.push(tag);
     const id = element.id;
-    if (id.length <= 40 && !/\s/.test(id) && stableToken(id)) selectors.push(cssId(id));
+    if (id.length <= 40 && !/\s/.test(id) && nameToken(id)) selectors.push(cssId(id));
 
-    const classes = [...element.classList].filter(value => stableToken(value) && !STATE.test(value)).map(value =>
+    const classes = [...element.classList].filter(value => nameToken(value) && !STATE.test(value)).map(value =>
         SIMPLE_IDENTIFIER.test(value) ? `.${value}` : `[class~=${cssString(value)}]`);
     for (const part of classes) {
         selectors.push(tag + part);

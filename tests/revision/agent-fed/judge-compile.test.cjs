@@ -289,7 +289,7 @@ test('one ancestor exclusion covers multiple clutter blocks and favours a class 
 
 test('greedy excludes favour larger targets and stop at the 25-selector limit', () => {
     const pages = pair(n => `<main class="product-page"><h2 class="intro">Introduction ${n}</h2>
-        ${Array.from({ length: 26 }, (_, i) => `<p class="promo-${i}">Block ${i} on page ${n} promotes ${'x'.repeat(i + 1)}.</p>`).join('')}
+        ${Array.from({ length: 26 }, (_, i) => `<p class="promo-${String.fromCharCode(97 + i)}">Block ${i} on page ${n} promotes ${'x'.repeat(i + 1)}.</p>`).join('')}
         <p class="details">Technical information for sensor ${n}.</p>
     </main>`);
     const labels = pages.map(doc => {
@@ -301,8 +301,16 @@ test('greedy excludes favour larger targets and stop at the 25-selector limit', 
     render(pages, rule);
 
     assert.equal(rule.exclude.length, 25);
-    assert.equal(rule.exclude[0], '.promo-25');
-    assert.deepEqual(scores[1].keptClutter, [pages[1].querySelector('.promo-0')]);
+    assert.equal(rule.exclude[0], '.promo-z');
+    assert.deepEqual(scores[1].keptClutter, [pages[1].querySelector('.promo-a')]);
     assert.equal(notes.length, 2);
     assert.ok(notes.every(note => note.includes('25-exclude limit')));
+});
+
+test('ids and classes with digits are not used as selectors (page-builder and per-page names)', () => {
+    const [doc] = pair(() => `<main id="main"><div id="ember6" class="pf-24_ promo-box"><p>x</p></div></main>`);
+    const node = doc.querySelector('.promo-box');
+    const selectors = selectorCandidates(node, doc);
+    assert.ok(selectors.includes('.promo-box'));
+    assert.ok(!selectors.some(s => /\d/.test(s)), selectors.join(' '));
 });

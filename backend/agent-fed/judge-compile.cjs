@@ -265,7 +265,21 @@ function measure(page, output = '') {
     };
 }
 
+// The reader needs the page heading. When the agent labelled no title on a page, the page's
+// first renderable h1 with text is protected as the title (forum topic titles were lost when the
+// agent ran out of turns before labelling the heading block).
+function withHeading(doc, map, autoNotes, page) {
+    if ([...map.values()].includes('title')) return map;
+    const renderable = new Set(v3.matches(doc, '*'));
+    const h1 = [...doc.querySelectorAll('h1')].find(node => renderable.has(node) && v3.text(node).trim());
+    if (!h1) return map;
+    autoNotes.push(`Page ${page}: no title label; the page heading (h1) is kept as the title.`);
+    return new Map([...map, [h1, 'title']]);
+}
+
 function compile({ pages, labels, hostname, model, createdAt }) {
+    const autoNotes = [];
+    labels = labels.map((map, i) => withHeading(pages[i], map, autoNotes, i + 1));
     const contexts = pages.map((doc, i) => pageContext(doc, labels[i]));
     const roles = new Set(contexts.flatMap(page => page.protected.map(({ role }) => role)));
     const invalid = new Set();
@@ -338,11 +352,11 @@ function compile({ pages, labels, hostname, model, createdAt }) {
     candidates.sort((a, b) => a.lost - b.lost || a.clutter - b.clutter || a.rule.regions.length - b.rule.regions.length);
     if (!candidates.length) {
         if (!roles.size) invalid.add('No protected blocks have been labelled.');
-        return { rule: null, notes: [...invalid], pages: contexts.map(page => measure(page)) };
+        return { rule: null, notes: [...autoNotes, ...invalid], pages: contexts.map(page => measure(page)) };
     }
     const { rule, notes, pages: results, lost } = candidates[0];
     if (lost) notes.unshift(`Every valid variant loses protected text. This rule loses ${lost} protected block(s).`);
-    return { rule, notes, pages: results };
+    return { rule, notes: [...autoNotes, ...notes], pages: results };
 }
 
 module.exports = { compile, selectorCandidates };

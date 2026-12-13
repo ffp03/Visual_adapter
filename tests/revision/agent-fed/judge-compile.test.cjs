@@ -314,3 +314,15 @@ test('ids and classes with digits are not used as selectors (page-builder and pe
     assert.ok(selectors.includes('.promo-box'));
     assert.ok(!selectors.some(s => /\d/.test(s)), selectors.join(' '));
 });
+
+test('an unlabelled page heading is kept as the title (forum case: posts labelled, heading block not)', () => {
+    const pages = pair(n => `<div class="wrap"><div class="topic-title"><h1><a href="/t/${n}">Topic heading number ${'abcdef'[n]} about sailing</a></h1><a href="/c/blog">Blog</a></div>
+        <div class="post-stream"><div class="post"><p>${'Long post text about sailing boats and autopilots. '.repeat(6)} page ${n}</p></div></div>
+        <div class="more-topics"><a href="/x">Other topic</a><a href="/y">Another topic</a></div></div>`);
+    const labels = pages.map(doc => mark(doc, { '.post': 'content', '.more-topics': 'clutter' }));
+    const { rule, notes } = judge(pages, labels);
+    const outputs = render(pages, rule);
+    for (const [i, out] of outputs.entries()) assert.ok(out.includes('Topic heading number'), `page ${i + 1}: ${out.slice(0, 120)}`);
+    assert.ok(notes.some(note => /no title label/.test(note)), notes.join(' | '));
+    assert.ok(!outputs.some(out => out.includes('Other topic')));
+});

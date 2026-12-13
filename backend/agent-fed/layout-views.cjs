@@ -27,18 +27,22 @@ function matchLayout(doc, blocks) {
     const elements = [...doc.body.querySelectorAll('*')].filter(n => !n.closest('script,style,noscript,template'));
     const texts = new Map(elements.map(n => [n, key(n.textContent)]));
     const own = new Map(), used = new Set();
-    let matched = 0;
+    let matched = 0, last = null;
+    const FOLLOWING = 4;
     for (const b of blocks) {
         const q = key(b.text).split(' ').slice(0, 8).join(' ');
         if (q.length < 4 || !Array.isArray(b.page_bbox)) continue;
-        // Deepest unused element whose text holds the quote; ties in document order.
-        let best = null;
-        for (const n of elements) {
-            if (used.has(n) || !texts.get(n).includes(q)) continue;
-            if (!best || best.contains(n)) best = n;
-        }
-        if (!best) continue;
-        used.add(best); matched++;
+        // Candidates: unused elements whose text holds the quote, reduced to the deepest ones.
+        const holding = elements.filter(n => !used.has(n) && texts.get(n).includes(q));
+        const deepest = holding.filter(n => !holding.some(m => m !== n && n.contains(m)));
+        if (!deepest.length) continue;
+        // Blocks come top to bottom, which mostly follows document order: prefer the first
+        // candidate after the previous match and outside every matched block (a breadcrumb's
+        // last item repeats the title; the h1 comes after the breadcrumb).
+        const after = n => !last || (!last.contains(n) && !!(last.compareDocumentPosition(n) & FOLLOWING));
+        const outside = n => ![...used].some(u => u.contains(n));
+        const best = deepest.find(n => after(n) && outside(n)) || deepest.find(after) || deepest[0];
+        used.add(best); matched++; last = best;
         const entry = own.get(best) || { box: null, seen: [] };
         entry.box = union(entry.box, b.page_bbox); entry.seen.push(String(b.kind || '').slice(0, 40));
         own.set(best, entry);

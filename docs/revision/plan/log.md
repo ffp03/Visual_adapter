@@ -65,3 +65,4 @@
 - 2026-12-13T08:12:40.413838+00:00 Next: M16b: owner asked to improve the method before expanding; diagnose why the agent fails (trial transcripts, M14/M16 failure kinds) and whether more or less information helps; no model calls
 - 2026-12-13T08:14:21.119633+00:00 Next: M16b: method diagnosis given (journal 6); waiting for owner's choice of method change (A block-judging + cross-page check / B / C / D); no model calls
 - 2026-12-13T09:28:06.014834+00:00 Next: M16b: owner prioritised D (layout). Plan proposed: re-render saved induction pages with fetched stylesheets (needs OK), boxes into the outline, layout arm on 6 dev sites (~35 requests); waiting for owner OK
+- 2026-12-13T09:35:38.530830+00:00 Next: M16b layout (owner chose a): one-page test dev-09-p1 screenshot -> lab Qwen layout map, check by eye; then 12 induction pages, match to outline, layout arm dry run, trial ~35 requests

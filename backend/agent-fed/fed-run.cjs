@@ -21,6 +21,15 @@ const baseline = require('../agent/baselines.cjs');
 const { Views } = require('../agent/outline.cjs');
 const { runLoop } = require('./fed-loop.cjs');
 const { FedViews, FED_GUIDANCE } = require('./fed-views.cjs');
+const { LayoutViews, LAYOUT_GUIDANCE } = require('./layout-views.cjs');
+// Layout arm: screenshot blocks per page from <layouts>/<pageId>-tiles.jsonl (qwen_layout.py).
+function loadLayout(dir, pageId) {
+    const file = path.join(dir, pageId + '-tiles.jsonl');
+    if (!fs.existsSync(file)) throw Error('layout-missing:' + pageId);
+    const tiles = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).sort((a, b) => a.tile - b.tile);
+    const last = tiles[tiles.length - 1];
+    return { blocks: tiles.flatMap(t => t.blocks || []), height: last ? last.top + last.height : null, tiles: tiles.length, unreadTiles: tiles.filter(t => !t.parsed).length };
+}
 
 const APPROVED = Object.freeze({ dollars: 4.27, requests: 2357, dev: 971, note: 'owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26' });
 const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
@@ -90,7 +99,12 @@ class DryRunner {
     }
 }
 
-async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent }) {
+function layoutClass(dir, pageIds) {
+    const layouts = pageIds.map(id => loadLayout(dir, id));
+    return class extends LayoutViews { constructor(pages, options) { super(pages, { ...options, layouts }); } };
+}
+
+async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent, layouts }) {
     const label = 'P4-' + arm, siteDir = path.join(out, 'sites', site.siteId);
     fs.mkdirSync(siteDir, { recursive: true });
     const trialFile = path.join(siteDir, arm + '-trial.json');
@@ -104,7 +118,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     let trial;
     try {
         const pageIds = [1, 2].map(i => site.siteId + '-p' + i);
-        trial = await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, maxTurns: 6, systemPrompt, check: 'output', viewsClass: arm === 'fed' ? FedViews : Views,
+        trial = await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, maxTurns: 6, systemPrompt, check: 'output', viewsClass: arm === 'layout' ? layoutClass(layouts, pageIds) : arm === 'fed' ? FedViews : Views,
             policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent });
     } catch (error) {
         trial = { accepted: false, reason: 'runner-error:' + error.message, accounting: null };
@@ -131,17 +145,17 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
 async function main(argv) {
     const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
     const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
-    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed'].includes(a))) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed --out=DIR');
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout'].includes(a)) || (arms.includes('layout') && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout --out=DIR [--layouts=DIR]');
     const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
     const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
     fs.mkdirSync(out, { recursive: true });
     const base = prompt();
     const config = { startedAt: new Date().toISOString(), split, arms, sites: String(args.sites).split(','), dry, approved: APPROVED, ledgerBefore: new Ledger().totals(),
-        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE) } };
+        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE), layout: sha(base + FED_GUIDANCE + LAYOUT_GUIDANCE) }, layouts: args.layouts || null };
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;
-    const worker = async () => { while (next < queue.length) { const [s, arm] = queue[next++]; await runSite(s, arm, { split, out, deadline, dry, systemPrompt: arm === 'fed' ? base + FED_GUIDANCE : base, onEvent }); } };
+    const worker = async () => { while (next < queue.length) { const [s, arm] = queue[next++]; await runSite(s, arm, { split, out, deadline, dry, systemPrompt: arm === 'layout' ? base + FED_GUIDANCE + LAYOUT_GUIDANCE : arm === 'fed' ? base + FED_GUIDANCE : base, onEvent, layouts: args.layouts && path.resolve(args.layouts) }); } };
     await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
     console.log(JSON.stringify({ event: 'run-done', ledgerAfter: new Ledger().totals() }));
 }

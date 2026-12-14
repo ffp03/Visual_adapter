@@ -30,9 +30,13 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 - [x] Research (journal 11): published loop = rule checked against the model's own first reading (XPath Agent, AutoCrawler). Proposed arm 'reading check' (~6 req/site); awaiting owner on 16d + trial
 
+- [x] Reading-check arm built (Codex job 660ee62f, ~3.1M input tokens mostly cached, 20k output; reviewed; stray labels skip only that entry): backend/agent-fed/read-views.cjs, fed-loop prepare hook, fed-run arm read + DryRead; 39 tests pass; commit 6ac274b. The reading prompt also shows the clean-up's flag as a hint (disclose: partial overlap with the fed arm)
+
+- [ ] Next after a clean dry run: sync ledger.jsonl into the pack (prefix check), paid run m16d-read-dev: same env without DRY, with --secret DEEPSEEK_API_KEY, OUT=out-read; confirm live progress in ld logs early (one-shot timer); merge ledger (prefix check); score ctl vs read with build-m16b-data.py + cleanup-ablate (variant none and all); by eye; journal 12; owner check (16d first trial).
+
 ## Running
 
-- Codex build of the reading-check arm (brief scratchpad codex-read-arm.md, log codex-read-arm.out; codex-remote run, effort high). On finish: review patch, apply, node --test tests/revision/agent-fed/*.test.cjs, offline dry run on ld (ARMS=ctl,read SITES=dev-01,dev-03,dev-05,dev-06,dev-07,dev-12), then paid trial (+80 req / $0.15 approved, owner r 2026-12-14).
+- ld dry run m16d-read-dry (no key, scripted, ctl + read on dev-01,03,05,06,07,12) from workspace/revision/ld-pack-m16b -> out-rdry/ (tracked wait; log now line-buffered). Check: `cd workspace/revision/ld-pack-m16b && ld wait 309619; ld pull 309619; ld pull 309619; wc -l out-rdry/run/rows.jsonl` (expect 36 rows), then read out-rdry/run/sites/*/read-trial.json (history: 2 reading entries, labelled counts; readingCheckAtSubmit present) and one read-dry-preview.json (message size, readingCheck in preview).
 
 ## Open questions for the user
 

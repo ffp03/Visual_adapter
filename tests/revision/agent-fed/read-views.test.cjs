@@ -383,7 +383,7 @@ test('cross: a single region on an anonymous paragraph is allowed several matche
 
 test('cross2: repair takes a repeated widget selector when every match on both seeds is reading clutter', () => {
     const page = n => new JSDOM(`<!doctype html><body><main class="spec"><h1>Nesting ${n}</h1>
-        <section class="body">${Array.from({ length: 8 }, (_, k) => `<p>${'Nested style rules are written inside other rules and apply to descendants. '.repeat(2)}</p><details class="tests"><summary>Tests</summary>nest-00${k}.html (live test) (source)</details>`).join('')}</section>
+        <div class="body">${Array.from({ length: 8 }, (_, k) => `${'Nested style rules are written inside other rules and apply to descendants. '.repeat(2)}<details class="tests"><summary>Tests</summary>nest-00${k}.html (live test) (source)</details>`).join('')}</div>
         <aside class="note"><details class="example"><summary>Example</summary>This example shows a nested rule with an ampersand selector.</details></aside>
     </main></body>`, { url: 'https://spec.example/nest/' + n }).window.document;
     const make = Cls => { const v = new Cls([1, 2].map(page), options);
@@ -394,7 +394,14 @@ test('cross2: repair takes a repeated widget selector when every match on both s
     // Bare details also matches the example in the note (content).
     assert.equal(wide.clutterOnly('details'), false);
     assert.equal(wide.clutterOnly('details[class~="tests"]'), true);
+    assert.ok(wide.blockLists[0].filter(b => /^Tests/.test(b.cue)).every(b => b.inside), JSON.stringify(wide.blockLists[0]));
     const out = wide.synthesize(specRule());
     assert.deepEqual(out.rule.exclude, ['details[class~="tests"]'], JSON.stringify(out.notes));
+    // The same widgets as top-level blocks (a back-matter section of their own) stay with the writer.
+    const flat = n => new JSDOM(`<!doctype html><body><main class="spec"><h1>Index ${n}</h1><p>${'Nested style rules apply to descendants of the parent rule. '.repeat(20)}</p>
+        <section class="index">${Array.from({ length: 8 }, (_, k) => `<dl class="tests">term-${k} Section ${k}.1; Section ${k}.2</dl>`).join('')}</section></main></body>`, { url: 'https://spec.example/i/' + n }).window.document;
+    const f = new Cross2Views([1, 2].map(flat), options);
+    for (const i of [0, 1]) { const l = {}; for (const b of f.blockLists[i]) l[b.id] = b.tag === 'h1' ? 'title' : /^term/.test(b.cue) ? 'clutter' : 'content'; f.setLabels(i, l); }
+    assert.ok(!f.synthesize(specRule()).rule.exclude.some(e => /dl/.test(e)));
     for (const i of [0, 1]) { const c = wide.readingCheck(i, out.rule); assert.equal(c.summary.contentKeptShare, 1); assert.deepEqual(c.surplus, []); }
 });

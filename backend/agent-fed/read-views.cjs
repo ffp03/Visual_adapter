@@ -256,7 +256,7 @@ class SynthViews extends Read2Views {
         return { score, checks };
     }
     // A precise selector: 1-5 matches on the page.
-    repairable(i, selector, count) { return count <= 5; }
+    repairable(i, selector, count, block) { return count <= 5; }
     repair(start) {
         let best = start, tries = 0;
         const notes = [];
@@ -269,7 +269,7 @@ class SynthViews extends Read2Views {
                     for (const selector of this.selectorHints(up).filter(h => !fragile(h))) {
                         if (tries >= REPAIR_SCORES) return { best, notes };
                         const count = v3.matches(this.pages[i], selector).length;
-                        if (count < 1 || !this.repairable(i, selector, count) || (best.rule.exclude || []).includes(selector)) continue;
+                        if (count < 1 || !this.repairable(i, selector, count, entry.block) || (best.rule.exclude || []).includes(selector)) continue;
                         tries++;
                         const rule = { ...best.rule, exclude: [...(best.rule.exclude || []), selector] }, scored = this.score(rule);
                         if (scored && scored.score > best.score + 1e-6 && safe(scored, best)) {
@@ -548,14 +548,19 @@ class CrossViews extends Synth3Views {
 }
 
 // 2026-12-14, 16d attempt 7 (method 3, iteration 2): repair may also use a selector with many matches
-// when every match on both seeds is reading clutter. Attempt 6, dev-07: both readings labelled the
+// when every match on both seeds is reading clutter and the surplus block is nested in a content block. Attempt 6, dev-07: both readings labelled the
 // W3C test blocks clutter on p2, the writer submitted without excluding them, and repair took only
 // selectors with 1-5 matches, so details.wpt-tests-block (many on p2, ~1,400 on p4) never came in.
 const REPEATED_MAX = 400;
 class Cross2Views extends CrossViews {
-    repairable(i, selector, count) {
+    // Only for clutter nested in a content block (inside=<content block>): widgets interleaved with
+    // the text, like the test annotations. A back-matter section (an RFC index, which the dev-12
+    // reference counts as content) is a top-level block and stays with the writer.
+    repairable(i, selector, count, block) {
         if (count <= 5) return true;
         if (count > REPEATED_MAX) return false;
+        const parent = this.blockLists[i].find(b => b.id === block)?.inside;
+        if (!parent || this.labels[i][parent]?.label !== 'content') return false;
         this.clutterOnlyCache = this.clutterOnlyCache || new Map();
         if (!this.clutterOnlyCache.has(selector)) this.clutterOnlyCache.set(selector, this.clutterOnly(selector));
         return this.clutterOnlyCache.get(selector);

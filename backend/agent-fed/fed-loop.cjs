@@ -1,6 +1,5 @@
 // COPY of backend/agent/loop.cjs at commit 928eec8 (frozen v6 file, not modified) for milestone 16b.
-// Changes: require paths point to ../agent/; runLoop takes viewsClass (default Views) so the fed arm
-// can use FedViews. Everything else, including SYSTEM_PROMPT and accounting, is unchanged.
+// runLoop takes viewsClass (default Views) and optional preparation before the writing turns.
 'use strict';
 const v3 = require('../../extension/procedure-v3.js');
 const { Views } = require('../agent/outline.cjs');
@@ -37,7 +36,7 @@ function parseAction(result) {
     return action;
 }
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
-    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views } = {}) {
+    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare } = {}) {
     if (!runner || typeof runner.generate !== 'function') throw Error('runner-required');
     if(policy==='runtime'&&!require('../agent/runtime.cjs').isRuntimeLedger(ledger))throw new BoundaryError('runtime-guard-required');
     const owned=[];let records;
@@ -58,29 +57,39 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
         cueLength, remainingTurns:maxTurns, pages:views.initial() })}];
     const actionLog=[];let observation={remainingTurns:maxTurns,mustSubmit:maxTurns===1};
     const history = [], accounting = { requests:0, promptTokens:0, completionTokens:0, cachedTokens:0, failures:0,reportedUsageRequests:0,costEstimate:0 };
+    // 2026-12-14: first readings share the writing request boundary and receipts, but only
+    // numbered writing requests spend turns. A refused transport spends neither.
+    let turns = 0;
     const finish = (accepted, reason, extra = {}) => ({ accepted, reason, reasons:extra.gate?.reasons || [reason].filter(Boolean),
-        turns:accounting.requests, accounting:{...accounting,unknownUsageRequests:accounting.requests-accounting.reportedUsageRequests}, history, promptHash:hash(systemPrompt), mode, ...extra });
-    for (let turn=1;turn<=maxTurns;turn++) {
-        let generated;
+        turns, accounting:{...accounting,unknownUsageRequests:accounting.requests-accounting.reportedUsageRequests}, history, promptHash:hash(systemPrompt), mode,
+        ...views.trialData?.(extra.rule), ...extra });
+    function account(turn, result, started) {
+        if (started) { accounting.requests++; if (typeof turn === 'number') turns++; }
+        const usage = tokens(result.usage);
+        accounting.costEstimate+=result.costEstimate||0;
+        if(usage) { accounting.reportedUsageRequests++;accounting.promptTokens+=usage.prompt;accounting.completionTokens+=usage.completion;accounting.cachedTokens+=usage.cached; }
+    }
+    async function request(turn, messages) {
         try {
-            const messages=[...initial,{role:'user',content:JSON.stringify({actionLog, ...observation})}];
             onEvent({event:'request-start',site,mode,provider:runner.provider,turn});
-            generated = await ledger.run(runner,messages,{...provenance, policy, experimentPolicy:mode,site,...(pageIds?{pageIds,pageSourceHashes:records.map(p=>p.sha256)}:{}),turn });
-            accounting.requests++;
+            const generated = await ledger.run(runner,messages,{...provenance, policy, experimentPolicy:mode,site,...(pageIds?{pageIds,pageSourceHashes:records.map(p=>p.sha256)}:{}),turn });
+            account(turn, generated, true);
+            return { generated };
         } catch (error) {
-            // A refused transport is not a model request. A started provider
-            // failure is a request and is already settled by the ledger.
-            if (!['BudgetError','BoundaryError'].includes(error.name)) accounting.requests++;
-            accounting.costEstimate+=error.costEstimate||0;
-            const failedUsage = tokens(error.usage);
-            if (failedUsage) { accounting.reportedUsageRequests++;accounting.promptTokens+=failedUsage.prompt;accounting.completionTokens+=failedUsage.completion;accounting.cachedTokens+=failedUsage.cached; }
+            account(turn, error, !['BudgetError','BoundaryError'].includes(error.name));
             const outcome=error.name==='BoundaryError'?'boundary':error.name==='BudgetError'?'budget':error.code==='output-limit'?'output-limit':'provider-error';
             accounting.failures++; history.push({turn,outcome,reason:error.message});
-            return finish(false,outcome,{fatal:!!error.fatal,error:error.message});
+            return { failure: finish(false,outcome,{fatal:!!error.fatal,error:error.message}) };
         }
-        const usage = tokens(generated.usage);
-        accounting.costEstimate+=generated.costEstimate||0;
-        if(usage) { accounting.reportedUsageRequests++;accounting.promptTokens+=usage.prompt;accounting.completionTokens+=usage.completion;accounting.cachedTokens+=usage.cached; }
+    }
+    if (prepare) {
+        const failure = await prepare({ views, pages, request, ledger, accounting, history });
+        if (failure) return failure;
+    }
+    for (let turn=1;turn<=maxTurns;turn++) {
+        const messages=[...initial,{role:'user',content:JSON.stringify({actionLog, ...observation})}];
+        const { generated, failure } = await request(turn, messages);
+        if (failure) return failure;
         let action;
         try { action=parseAction(generated); }
         catch {

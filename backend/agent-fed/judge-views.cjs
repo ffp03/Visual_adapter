@@ -18,7 +18,9 @@ const PROSE = new Set(['P', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLO
 const HIDDEN = '[hidden],[aria-hidden="true"],[style*="display:none"],[style*="display: none"],.visually-hidden,.sr-only,.screen-reader-text,dialog:not([open])';
 const norm = s => String(s || '').normalize('NFKC').replace(/[​-‍⁠﻿]/g, '').replace(/\s+/g, ' ').trim();
 
-class JudgeViews extends LayoutViews {
+// 2026-12-14: share the same partition and page-local ids with the first reading.
+// It needs only Views' sanitized maps, without building a second set or loading layouts.
+const withBlocks = Base => class extends Base {
     constructor(pages, options = {}) {
         super(pages, options);
         this.flags = pages.map(doc => {
@@ -79,6 +81,16 @@ class JudgeViews extends LayoutViews {
         return list;
     }
     blocks(index) { return this.blockState[index].list; }
+    flagFor(index, node) {
+        const flags = this.flags[index];
+        if (flags.has(node)) return flags.get(node);
+        for (const [n, part] of flags) if (node.contains(n) && this.maps[index].measure(n).characters >= 0.5 * this.maps[index].measure(node).characters) return part;
+        for (let up = node.parentElement; up; up = up.parentElement) if (flags.has(up)) return flags.get(up);
+        return null;
+    }
+};
+
+class JudgeViews extends withBlocks(LayoutViews) {
     expand(page, id) {
         const index = page - 1, s = this.blockState[index], node = s.nodes.get(id);
         if (!node || !s.list.includes(node)) throw Error('unknown-block:' + id);
@@ -106,13 +118,6 @@ class JudgeViews extends LayoutViews {
         let d = 0; const body = this.pages[index].body;
         for (let up = node.parentElement; up && up !== body; up = up.parentElement) d++;
         return Math.floor(d / 3);
-    }
-    flagFor(index, node) {
-        const flags = this.flags[index];
-        if (flags.has(node)) return flags.get(node);
-        for (const [n, part] of flags) if (node.contains(n) && this.maps[index].measure(n).characters >= 0.5 * this.maps[index].measure(node).characters) return part;
-        for (let up = node.parentElement; up; up = up.parentElement) if (flags.has(up)) return flags.get(up);
-        return null;
     }
     listing(page, statuses) {
         const index = page - 1;
@@ -162,4 +167,4 @@ labels: new or changed labels by page; expand: blocks to cut into their parts (t
 
 FLOW. Turn 1: label page 1 (page 2 is withheld). After each judge action, code compiles a rule from all labels and shows: the rule, the gate verdict, page 2 block by block with KEEP, DROP or PART (partly kept) under the rule (page 2 is new to you: correct it by labelling page-2 blocks), both pages with your labels (a ! marks a block whose result disagrees with its label), and compiler notes (clutter no safe selector can remove, content it cannot keep). Submit when the gate accepts and page 2 looks right. The gate requires: the h1 is kept; at least 90% of the characters of unique substantive non-sidebar blocks are kept; no single exclusion removes a unique substantive block unless it is link-heavy, in a sidebar or under 40 characters. So label long unique text as clutter only when it clearly is. You have at most 6 turns; the last turn submits automatically.`;
 
-module.exports = { JudgeViews, JUDGE_PROMPT, BLOCK_MAX, MAX_BLOCKS };
+module.exports = { JudgeViews, JUDGE_PROMPT, BLOCK_MAX, MAX_BLOCKS, withBlocks };

@@ -1,17 +1,15 @@
 'use strict';
-// Milestone 16b/16c runner (2026-12-12): generate site rules with the agent, either as frozen in
-// v6 ("ctl": the v6 prompt and views) or fed ("fed": FedViews + FED_GUIDANCE appended to the same
-// prompt), on pages p1+p2 of each site, then apply each rule to the held-out pages p3-p5 exactly as
+// Milestone 16b/16c runner (2026-12-12): generate site rules on pages p1+p2 of each site
+// with the frozen v6 agent ("ctl") or an experimental arm. The read arm (2026-12-14)
+// reads both pages separately before writing. Apply each rule to held-out pages p3-p5 as
 // the v6 evaluation did (v3.useTime, check 'output', basic reader P0 when the rule does not apply).
 // Outputs: <out>/out/<pageId>__P4-<arm>.html, <out>/rows.jsonl, <out>/sites/<siteId>/<arm>-trial.json.
 //
 // It does not use the evaluation freeze pipeline (eval-run.cjs): the v6 freeze no longer verifies
 // in this tree (files were added to backend/agent after it), and this is an experiment, not a
 // replacement of the frozen results. The frozen prompt, manifest and page bytes are still checked
-// by hash. Model calls go through the shared Ledger with limits that implement the owner's approval
-// of 2026-12-12 ("a": up to 300 more DeepSeek requests and $2): at approval the ledger stood at
-// 2,057 paid requests and $2.26, so the caps are 2,357 requests and $4.27 in total.
-//   node backend/agent-fed/fed-run.cjs --split=dev|eval --sites=a,b --arms=ctl,fed --out=DIR
+// by hash. All model calls use the shared Ledger with the limits recorded in APPROVED below.
+//   node backend/agent-fed/fed-run.cjs --split=dev|eval --sites=a,b --arms=ctl,fed,read --out=DIR
 //        [--concurrency=1] [--deadline=ISO] [--dry]   (--dry: scripted runner, no model calls)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const v3 = require('../../extension/procedure-v3.js');
@@ -19,8 +17,9 @@ const { PageRegistry, ROOT } = require('../agent/pages.cjs');
 const { Ledger, BoundaryError } = require('../agent/ledger.cjs');
 const baseline = require('../agent/baselines.cjs');
 const { Views } = require('../agent/outline.cjs');
-const { runLoop } = require('./fed-loop.cjs');
+const { runLoop, SYSTEM_PROMPT } = require('./fed-loop.cjs');
 const { FedViews, FED_GUIDANCE } = require('./fed-views.cjs');
+const { ReadViews, prepareReading, READ_PROMPT, READ_GUIDANCE } = require('./read-views.cjs');
 const { LayoutViews, LAYOUT_GUIDANCE } = require('./layout-views.cjs');
 // Block-judging arm (2026-12-13): the agent labels blocks, code compiles the rule (judge-loop.cjs).
 const judge = () => require('./judge-loop.cjs');
@@ -101,6 +100,17 @@ class DryRunner {
     }
 }
 
+// The two independent readings leave DryRunner's preview/submit sequence untouched.
+class DryRead extends DryRunner {
+    async generate(messages) {
+        if (messages[0].content !== READ_PROMPT) return super.generate(messages);
+        const { blocks } = JSON.parse(messages[1].content), labels = {};
+        const heading = blocks.find(b => b.tag === 'h1');
+        for (const b of blocks) labels[b.id] = b === heading ? 'title' : b.flag ? 'clutter' : 'content';
+        return { content: JSON.stringify({ labels }), usage: null };
+    }
+}
+
 // Scripted judge for --dry: labels every page-1 block content, flagged ones clutter, then submits.
 class DryJudge {
     constructor(record) { this.provider = 'scripted'; this.model = 'scripted'; this.turn = 0; this.record = record; }
@@ -127,21 +137,24 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     const experiment = 'm16b-fed-run:' + path.basename(out);
     // --dry keeps its scripted requests out of the shared ledger.
     const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
-    const { DeepSeekRunner } = require('../agent/runners.cjs');
-    const runner = dry ? (arm === 'judge' ? new DryJudge(path.join(siteDir, arm + '-dry-preview.json')) : new DryRunner(path.join(siteDir, arm + '-dry-preview.json'))) : new DeepSeekRunner({ ledger, thinking: true });
+    const Script = arm === 'judge' ? DryJudge : arm === 'read' ? DryRead : DryRunner;
+    const runner = dry ? new Script(path.join(siteDir, arm + '-dry-preview.json')) : new (require('../agent/runners.cjs').DeepSeekRunner)({ ledger, thinking: true });
     const started = Date.now();
     let trial;
     try {
         const pageIds = [1, 2].map(i => site.siteId + '-p' + i);
         trial = arm === 'judge'
             ? await judge().runJudgeLoop({ pageIds, runner, ledger, layouts: pageIds.map(id => loadLayout(layouts, id)), maxTurns, policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent, check: 'output' })
-            : await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, maxTurns: 6, systemPrompt, check: 'output', viewsClass: arm === 'layout' ? layoutClass(layouts, pageIds) : arm === 'fed' ? FedViews : Views,
-            policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent });
+            : await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, check: 'output',
+                ...(arm === 'read' ? { viewsClass: ReadViews, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + READ_GUIDANCE }
+                    : { viewsClass: arm === 'layout' ? layoutClass(layouts, pageIds) : arm === 'fed' ? FedViews : Views, maxTurns: 6, systemPrompt }),
+                policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent });
     } catch (error) {
         trial = { accepted: false, reason: 'runner-error:' + error.message, accounting: null };
     } finally { runner.close?.(); }
     fs.writeFileSync(trialFile, JSON.stringify({ arm, siteId: site.siteId, accepted: trial.accepted, reason: trial.reason || null, reasons: trial.reasons || [],
-        rule: trial.rule || null, labels: trial.labels || null, compilerNotes: trial.compiled?.notes || null, endedBy: trial.endedBy || null, turns: trial.turns, accounting: trial.accounting, history: trial.history, promptHash: trial.promptHash, ms: Date.now() - started }, null, 1));
+        rule: trial.rule || null, labels: trial.labels || null, readingCheckAtSubmit: trial.readingCheckAtSubmit,
+        compilerNotes: trial.compiled?.notes || null, endedBy: trial.endedBy || null, turns: trial.turns, accounting: trial.accounting, history: trial.history, promptHash: trial.promptHash, ms: Date.now() - started }, null, 1));
     for (const page of site.pages.slice(2)) {
         const id = page.id || page.pageId, canonical = ledger.registry.resolve(id);
         let html = '', ok = false, reason = trial.accepted ? null : (trial.reason || 'no-rule'), fallback = false;
@@ -162,13 +175,14 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
 async function main(argv) {
     const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
     const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
-    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge --out=DIR [--layouts=DIR]');
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read --out=DIR [--layouts=DIR]');
     const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
     const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
     fs.mkdirSync(out, { recursive: true });
     const base = prompt();
     const config = { startedAt: new Date().toISOString(), split, arms, sites: String(args.sites).split(','), dry, approved: APPROVED, ledgerBefore: new Ledger().totals(),
-        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE), layout: sha(base + FED_GUIDANCE + LAYOUT_GUIDANCE), judge: sha(require('./judge-views.cjs').JUDGE_PROMPT) }, layouts: args.layouts || null, maxTurns: Number(args['max-turns'] || 6) };
+        promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE), layout: sha(base + FED_GUIDANCE + LAYOUT_GUIDANCE), judge: sha(require('./judge-views.cjs').JUDGE_PROMPT),
+            ...(arms.includes('read') ? { read: sha(base + READ_GUIDANCE), reading: sha(READ_PROMPT) } : {}) }, layouts: args.layouts || null, maxTurns: Number(args['max-turns'] || 6) };
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;
@@ -177,4 +191,4 @@ async function main(argv) {
     console.log(JSON.stringify({ event: 'run-done', ledgerAfter: new Ledger().totals() }));
 }
 if (require.main === module) main(process.argv.slice(2)).catch(error => { console.error(error.stack || error.message); process.exit(1); });
-module.exports = { FedRegistry, FedLedger, APPROVED, DryRunner, runSite, main };
+module.exports = { FedRegistry, FedLedger, APPROVED, DryRunner, DryRead, runSite, main };

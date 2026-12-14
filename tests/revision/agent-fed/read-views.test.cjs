@@ -1,0 +1,168 @@
+'use strict';
+// 2026-12-14: offline first readings and feedback on a revised rule.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { JSDOM } = require('jsdom');
+const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
+const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
+const { ReadViews, READ_GUIDANCE, READ_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
+
+const options = { mode: 'P4', check: 'output' };
+const labels = { b1: 'title', b2: 'price', b3: 'content', b4: 'clutter' };
+function product(n) {
+    const first = '<p class="first">This sensor measures distances with a narrow infrared laser.</p>';
+    const last = '<p class="last">Connect the signal pin to the input on the controller board.</p>';
+    return new JSDOM(`<!doctype html><body><main class="product">
+        <h1>Sensor ${n}</h1><span class="price">$1${n}.95</span>
+        <div class="description">${first.repeat(6)}${last.repeat(4)}</div>
+        <section class="related-products">You may also like these other sensors. Contact shop@example.com.</section>
+    </main></body>`, { url: 'https://shop.example/product/' + n });
+}
+const pages = () => [1, 2].map(n => product(n).window.document);
+const rule = (...exclude) => ({ schemaVersion: 3, name: 'Product', applicability: { hostname: 'shop.example', anchors: [{ selector: 'main.product', min: 1, max: 1 }] },
+    regions: [{ role: 'body', selector: 'main.product', multiple: false, required: true }], exclude, reveal: [],
+    provenance: { model: 'scripted', inductionPages: 2, createdAt: '2026-12-14T00:00:00Z' } });
+
+test('a missing price and surplus related products have source selectors, then both clear', () => {
+    const views = new ReadViews(pages(), options);
+    views.setLabels(0, labels);
+    views.setLabels(1, { b1: 'title' });
+    const preview = views.preview(rule('.price')), check = preview.pages[0].readingCheck;
+    assert.equal(preview.pages[0].cleanupCheck, undefined);
+    assert.equal(views.lastReadingCheck[0], check);
+    assert.deepEqual(check.missing.map(b => [b.label, b.block, b.characters, b.cue]), [['price', 'b2', 6, '$11.95']]);
+    assert.deepEqual(check.surplus.map(b => b.block), ['b4']);
+    assert.match(check.surplus[0].cue, /\[email\]/);
+    for (const entry of [...check.missing, ...check.surplus]) {
+        assert.ok(entry.selectors.some(s => s.matchesOnPage === 1 && views.pages[0].querySelector(s.selector) === views.blockState[0].nodes.get(entry.block)));
+    }
+    assert.deepEqual(check.summary, { contentCharacters: 600, contentKeptShare: 1, titleKept: true, priceKept: false,
+        clutterCharactersInOutput: views.pages[0].querySelector('section').textContent.length });
+    const unknown = preview.pages[1].readingCheck;
+    assert.deepEqual([unknown.missing, unknown.surplus, unknown.summary.priceKept, unknown.summary.contentKeptShare], [[], [], null, null]);
+    const fixed = views.preview(rule('.related-products')).pages[0].readingCheck;
+    assert.deepEqual(fixed, { missing: [], surplus: [], summary: { ...check.summary, priceKept: true, clutterCharactersInOutput: 0 } });
+});
+
+test('partial prose counts at 60%, and losing the larger part or title is reported', () => {
+    const views = new ReadViews(pages(), options);
+    views.setLabels(0, labels);
+    assert.equal(views.readingCheck(0, rule('.last')).summary.contentKeptShare, 1);
+    const check = views.readingCheck(0, rule('.first', 'h1'));
+    assert.deepEqual(check.missing.map(b => b.label), ['content', 'title']);
+    assert.equal(check.summary.contentKeptShare, 0);
+    assert.equal(check.summary.titleKept, false);
+    assert.deepEqual(views.readingCheck(0, {}), { error: 'render-failed' });
+});
+
+test('feedback is capped per list, largest first, and summaries cover all labelled blocks', () => {
+    const docs = pages();
+    for (const doc of docs) doc.querySelector('main').innerHTML = Array.from({ length: 34 }, (_, i) =>
+        `<div class="item-${i} ${i < 17 ? 'drop' : 'keep'}">${String.fromCharCode(65 + i).repeat(30 + i)}</div>`).join('');
+    const views = new ReadViews(docs, options);
+    views.setLabels(0, Object.fromEntries(views.blockLists[0].map(({ id }, i) => [id, i < 17 ? 'content' : 'clutter'])));
+    const { missing, surplus, summary } = views.readingCheck(0, rule('.drop'));
+    assert.deepEqual([missing.length, surplus.length, missing[0].characters, surplus[0].characters], [15, 15, 46, 63]);
+    assert.equal(summary.contentCharacters, 17 * 38);
+    assert.equal(summary.clutterCharactersInOutput, 17 * 55);
+});
+
+function scripted(replies) {
+    const requests = [], outcomes = [];
+    const runner = { provider: 'scripted', async generate() {
+        const reply = replies.shift();
+        if (reply instanceof Error) throw reply;
+        return { content: typeof reply === 'string' ? reply : JSON.stringify(reply),
+            usage: { prompt_tokens: 10, completion_tokens: 4, prompt_cache_hit_tokens: 2 }, costEstimate: 0.125 };
+    } };
+    const ledger = {
+        async run(r, messages, metadata) {
+            requests.push({ messages, metadata });
+            return { ...await r.generate(messages), ledgerId: requests.length };
+        },
+        outcome(id, result) { outcomes.push([id, result]); },
+    };
+    const run = maxTurns => runLoop({ ...options, pages: pages(), runner, ledger, maxTurns, viewsClass: ReadViews,
+        systemPrompt: SYSTEM_PROMPT + READ_GUIDANCE, prepare: prepareReading, site: 'shop.example', provenance: { iteration: 1 } });
+    return { run, requests, outcomes };
+}
+
+test('two readings precede writing, invalid JSON is not retried, submit checks the revised rule', async () => {
+    const { run, requests, outcomes } = scripted([{ labels }, '{', { action: 'preview', rule: rule('.price') },
+        { action: 'submit', rule: rule('.related-products') }]);
+    const result = await run(2);
+    assert.equal(result.accepted, true);
+    assert.equal(result.turns, 2);
+    assert.deepEqual(result.accounting, { requests: 4, promptTokens: 40, completionTokens: 16, cachedTokens: 8, costEstimate: 0.5,
+        failures: 1, reportedUsageRequests: 4, unknownUsageRequests: 0 });
+    assert.deepEqual(result.history.slice(0, 2), [
+        { turn: 'reading-p1', action: 'reading', outcome: 'accepted', labelled: 4, blocks: 4, skipped: 0 },
+        { turn: 'reading-p2', action: 'reading', outcome: 'invalid', labelled: 0, blocks: 4, skipped: 0 },
+    ]);
+    assert.deepEqual(requests.map(r => r.metadata.turn), ['reading-p1', 'reading-p2', 1, 2]);
+    assert.deepEqual(outcomes, [[1, 'accepted'], [2, 'invalid'], [3, 'accepted'], [4, 'accepted']]);
+    for (const [i, { messages, metadata }] of requests.slice(0, 2).entries()) {
+        assert.equal(messages.length, 2);
+        assert.equal(messages[0].content, READ_PROMPT);
+        const data = JSON.parse(messages[1].content);
+        assert.deepEqual([data.hostname, data.page, data.blocks[0].cue], ['shop.example', i + 1, 'Sensor ' + (i + 1)]);
+        assert.doesNotMatch(messages[1].content, /shop@example.com/);
+        assert.deepEqual([metadata.iteration, metadata.policy, metadata.experimentPolicy, metadata.site], [1, 'dev', 'P4', 'shop.example']);
+    }
+    assert.equal(JSON.parse(requests[2].messages[1].content).remainingTurns, 2);
+    const preview = JSON.parse(requests[3].messages.at(-1).content).response.pages;
+    assert.equal(preview[0].readingCheck.summary.priceKept, false);
+    assert.equal(result.readingCheckAtSubmit[0].summary.priceKept, true);
+    assert.deepEqual(result.readingCheckAtSubmit[0].surplus, []);
+    assert.equal(result.readingCheckAtSubmit[1].summary.priceKept, null);
+    assert.deepEqual(result.labels[0].b2, { label: 'price', cue: '$11.95' });
+    assert.deepEqual(result.labels[1], {});
+});
+
+test('the last writing turn must submit, and a refused reading stops without spending a turn', async () => {
+    const last = await scripted([{ labels }, { labels }, { action: 'query', selector: 'main' }]).run(1);
+    assert.deepEqual([last.reason, last.turns, last.accounting.requests], ['final-turn-must-submit', 1, 3]);
+    const refused = await scripted([{ labels }, new BudgetError('request-cap')]).run(1);
+    assert.deepEqual([refused.reason, refused.turns, refused.accounting.requests], ['budget', 0, 1]);
+    assert.equal(refused.history.at(-1).turn, 'reading-p2');
+});
+
+test('dry read site saves the checks, cues and induction hashes in an isolated trial and ledger', async t => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'dry-read-'));
+    const ids = ['dev-01-p1', 'dev-01-p2'];
+    t.mock.method(FedRegistry.prototype, 'records', () => ids.map(id => ({ id, site: 'shop.example', sha256: hash(id) })));
+    t.mock.method(FedRegistry.prototype, 'load', id => product(ids.indexOf(id) + 1));
+    t.mock.method(require('../../../backend/agent/baselines.cjs'), 'forPages', async () => ids.map(() => ({
+        P0: { ok: true, html: '<main class="product"></main>' }, P1: { ok: false, html: '' },
+    })));
+    await runSite({ siteId: 'dev-01', host: 'shop.example', pages: [] }, 'read',
+        { split: 'dev', out, dry: true, maxTurns: 2, systemPrompt: SYSTEM_PROMPT, onEvent() {} });
+    const trial = JSON.parse(fs.readFileSync(path.join(out, 'sites/dev-01/read-trial.json')));
+    assert.equal(trial.promptHash, hash(SYSTEM_PROMPT + READ_GUIDANCE));
+    assert.deepEqual(trial.history.map(h => h.action), ['reading', 'reading', 'preview', 'submit']);
+    assert.equal(trial.labels[1].b1.label, 'title');
+    assert.equal(trial.readingCheckAtSubmit[1].summary.titleKept, true);
+    const entries = fs.readFileSync(path.join(out, 'dry-ledger/ledger.jsonl'), 'utf8').trim().split('\n').map(s => JSON.parse(s));
+    const requests = entries.filter(e => e.event === 'request');
+    assert.equal(requests.length, 4);
+    for (const r of requests) {
+        assert.deepEqual(r.pageIds, ids);
+        assert.deepEqual(r.pageSourceHashes, ids.map(id => hash(id)));
+        assert.equal(r.paid, false);
+        assert.equal(r.experimentPolicy, 'P4-read');
+    }
+});
+
+test('a stray block id or label skips only that entry', () => {
+    const { ReadViews } = require('../../../backend/agent-fed/read-views.cjs');
+    const { JSDOM } = require('jsdom');
+    const page = () => new JSDOM('<!doctype html><body><main class="m"><h1>Title here</h1><p>' + 'Body text sentence. '.repeat(8) + '</p></main><aside class="rel"><h2>Related</h2><p>' + 'Other item link text. '.repeat(4) + '</p></aside></body>', { url: 'https://shop.example/x' }).window.document;
+    const views = new ReadViews([page(), page()], { mode: 'P4', cueLength: 60 });
+    const ids = views.blockLists[0].map(b => b.id);
+    const skipped = views.setLabels(0, { [ids[0]]: 'title', b999: 'content', [ids[1]]: 'maybe' });
+    assert.equal(skipped, 2);
+    assert.deepEqual(Object.keys(views.labels[0]), [ids[0]]);
+    assert.throws(() => views.setLabels(1, { b999: 'content' }), /invalid-labels/);
+});

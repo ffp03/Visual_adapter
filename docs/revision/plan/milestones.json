@@ -184,7 +184,7 @@
       "status": "doing",
       "owner_checks": true,
       "check": "First trial: reading-check arm vs today's agent on the 6 untried dev sites (dev-01,03,05,06,07,12), scorer v2 usable/clean + by eye, within +80 requests / $0.15 (owner r 2026-12-14); owner sees it before widening. Final: agent alone >= 103/120 usable on the 40 eval sites (separate approval).",
-      "evidence": "Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11.",
+      "evidence": "Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11. First trial 2026-12-14 (journal 12): ctl vs read on dev-01,03,05,06,07,12, 60 requests $0.094 (ctl 22, read 38); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055, content 1.000 both; same 2 fails (dev-06-p3 update history the model's reading calls content, reference boilerplate; dev-07-p4 W3C test annotations nested inside content blocks, page 1 one block); agent submitted with listed surplus on all 6 sites. Scores stage/m16d-P4-{ctl,read}/ablate.csv, report stage/m16d-report.py. Owner check pending.",
       "read": [
         "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
         ".research/personal/findings/llm-web-extraction-rule-induction/"

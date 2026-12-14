@@ -32,11 +32,12 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 - [x] Reading-check arm built (Codex job 660ee62f, ~3.1M input tokens mostly cached, 20k output; reviewed; stray labels skip only that entry): backend/agent-fed/read-views.cjs, fed-loop prepare hook, fed-run arm read + DryRead; 39 tests pass; commit 6ac274b. The reading prompt also shows the clean-up's flag as a hint (disclose: partial overlap with the fed arm)
 
-- [ ] Next after a clean dry run: sync ledger.jsonl into the pack (prefix check), paid run m16d-read-dev: same env without DRY, with --secret DEEPSEEK_API_KEY, OUT=out-read; confirm live progress in ld logs early (one-shot timer); merge ledger (prefix check); score ctl vs read with build-m16b-data.py + cleanup-ablate (variant none and all); by eye; journal 12; owner check (16d first trial).
+- [x] 16d first trial (journal 12): dry runs clean (309619 killed for memory after 4 sites, 309620 the other 3 with --mem 8G); paid run 60 requests $0.094 (ctl 22, read 38); ledger merged (8,995 lines; the ledger comes back in out-read/stage/workspace/revision/ledger.jsonl, not in the pack copy); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055; same 2 fails, neither catchable by the reading check (dev-06-p3 the model's reading calls the 35,800-character update history content; dev-07-p4 W3C test annotations nested inside content blocks, p1 one block). Agent submitted with listed surplus on all 6 sites.
+- [ ] OWNER CHECK (16d first trial) SENT 2026-12-14: options A fix finer blocks + require surplus removed/justified, dry run, trial read on the 16b dev sites (dev-02,04,08,09,10,11; vs 16b ctl scores) ~45 requests (20 left of the +80, ask +30 req/+$0.05) / B widen read to 40 eval sites (~250 req) / C stop the reading check. No model calls until the owner answers.
 
 ## Running
 
-- ld dry run m16d-read-dry (no key, scripted, ctl + read on dev-01,03,05,06,07,12) from workspace/revision/ld-pack-m16b -> out-rdry/ (tracked wait; log now line-buffered). Check: `cd workspace/revision/ld-pack-m16b && ld wait 309619; ld pull 309619; ld pull 309619; wc -l out-rdry/run/rows.jsonl` (expect 36 rows), then read out-rdry/run/sites/*/read-trial.json (history: 2 reading entries, labelled counts; readingCheckAtSubmit present) and one read-dry-preview.json (message size, readingCheck in preview).
+None. (Paid run m16d-read-dev finished 2026-12-14 10:51 UTC; results ld-pack-m16b/out-read/run; ledger merged 8,995 lines, prefix check passed.)
 
 ## Open questions for the user
 

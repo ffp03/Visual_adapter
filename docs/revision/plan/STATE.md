@@ -21,8 +21,10 @@
 - [x] 16c: eval layout maps (671 slices, 25 repaired); dry run; block judging on 40 eval sites (116 req $0.175, 39/40 rules); usable 88/120 alone, 91 + clean-up vs today's 94 / 103; broken pages explained (journal 9). 16c done: today's agent + clean-up stays best
 - [x] Owner 2026-12-14: "Our most gain is from rules. The agent is under untilzies. We need to narrow down focus on improving agent capability" (Decision Log)
 - [x] Gap diagnosis (journal 10; stage/diag-gap/causes.txt): 21 of 26 failing pages (9 sites) had the clutter or missing price already in the agent's own preview of its 2 learning pages, in stably named blocks on both pages; gate refused nothing (output mode); 3 sites submitted after one preview. 5 pages not visible to the agent (2 hidden repeated copies, 3 unseen sections/layouts). Upper bound agent alone 115/120. Lever: agent judges its own preview (fed arm targets this); hidden copies -> rule runner (code)
-- [ ] Proposed milestone 16d (question SENT to the owner 2026-12-14 before compaction; no answer yet): agent capability: agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 dev sites first. Budget (ledger 2026-12-14): 56 requests overall left but the dev share has 2 left (999/1001); one arm on 12 dev sites ~50-65 requests (past 4-5.3/site) -> needs new owner approval; correct the earlier 'fits in the 56' claim to the owner
+- [x] (Owner r 2026-12-14: 16d added) Proposed milestone 16d (question SENT to the owner 2026-12-14 before compaction): agent capability: agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 dev sites first. Budget (ledger 2026-12-14): 56 requests overall left but the dev share has 2 left (999/1001); one arm on 12 dev sites ~50-65 requests (past 4-5.3/site) -> needs new owner approval; correct the earlier 'fits in the 56' claim to the owner
 - [x] Real dev trial (56 requests, $0.08; fed usable 17/18 clean 13 vs today's 16/18, 11; journal entry 5): ld submit --only dilab-5080 --secret DEEPSEEK_API_KEY workspace/revision/ld/m16b-lab.sh (SPLIT=dev SITES=dev-02,dev-04,dev-08,dev-09,dev-10,dev-11 ARMS=ctl,fed CONC=2); merge ledger (prefix check); score ctl vs fed with score-v2 (dev refs corpus/dev/<site>/<id>/reference.json); by eye; show owner (16b owner check)
+- [x] 16d first trial (journal 12): dry runs clean (309619 killed for memory after 4 sites, 309620 the other 3 with --mem 8G); paid run 60 requests $0.094 (ctl 22, read 38); ledger merged (8,995 lines; the ledger comes back in out-read/stage/workspace/revision/ledger.jsonl, not in the pack copy); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055; same 2 fails, neither catchable by the reading check (dev-06-p3 the model's reading calls the 35,800-character update history content; dev-07-p4 W3C test annotations nested inside content blocks, p1 one block). Agent submitted with listed surplus on all 6 sites.
+- [ ] OWNER CHECK (16d first trial) SENT 2026-12-14: options A fix finer blocks + require surplus removed/justified, dry run, trial read on the 16b dev sites (dev-02,04,08,09,10,11; vs 16b ctl scores) ~45 requests (20 left of the +80, ask +30 req/+$0.05) / B widen read to 40 eval sites (~250 req) / C stop the reading check. No model calls until the owner answers.
 
 ## Where the work is
 
@@ -32,12 +34,10 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 - [x] Reading-check arm built (Codex job 660ee62f, ~3.1M input tokens mostly cached, 20k output; reviewed; stray labels skip only that entry): backend/agent-fed/read-views.cjs, fed-loop prepare hook, fed-run arm read + DryRead; 39 tests pass; commit 6ac274b. The reading prompt also shows the clean-up's flag as a hint (disclose: partial overlap with the fed arm)
 
-- [x] 16d first trial (journal 12): dry runs clean (309619 killed for memory after 4 sites, 309620 the other 3 with --mem 8G); paid run 60 requests $0.094 (ctl 22, read 38); ledger merged (8,995 lines; the ledger comes back in out-read/stage/workspace/revision/ledger.jsonl, not in the pack copy); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055; same 2 fails, neither catchable by the reading check (dev-06-p3 the model's reading calls the 35,800-character update history content; dev-07-p4 W3C test annotations nested inside content blocks, p1 one block). Agent submitted with listed surplus on all 6 sites.
-- [ ] OWNER CHECK (16d first trial) SENT 2026-12-14: options A fix finer blocks + require surplus removed/justified, dry run, trial read on the 16b dev sites (dev-02,04,08,09,10,11; vs 16b ctl scores) ~45 requests (20 left of the +80, ask +30 req/+$0.05) / B widen read to 40 eval sites (~250 req) / C stop the reading check. No model calls until the owner answers.
 
 ## Running
 
-None. (Paid run m16d-read-dev finished 2026-12-14 10:51 UTC; results ld-pack-m16b/out-read/run; ledger merged 8,995 lines, prefix check passed.)
+None. Check: `ld jobs | grep m16d`
 
 ## Open questions for the user
 

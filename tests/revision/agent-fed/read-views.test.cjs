@@ -201,7 +201,7 @@ test('read2 returns an uncleared submit once, keeps it when resubmitted, and pas
     const first = views.reviewSubmit(specRule());
     assert.deepEqual(first.reasons, ['p1:surplus:1', 'p2:surplus:1']);
     assert.match(first.response.submitRefused, /submit this same rule again/);
-    assert.equal(views.reviewSubmit(specRule()), null);
+    assert.equal(views.reviewSubmit({ ...specRule(), provenance: { model: 'other', inductionPages: 2, createdAt: '2026-12-15T00:00:00Z' } }), null);
     const cleared = new Read2Views(docs, options);
     cleared.labels = views.labels;
     assert.equal(cleared.reviewSubmit(specRule('details.tests')), null);

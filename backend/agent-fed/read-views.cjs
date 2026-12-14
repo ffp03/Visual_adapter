@@ -166,7 +166,8 @@ class Read2Views extends ReadViews {
     }
     reviewSubmit(rule) {
         this.refused = this.refused || new Set();
-        const key = JSON.stringify(rule);
+        // Provenance (model, timestamp) can change between two submits of the same rule.
+        const key = JSON.stringify({ ...rule, provenance: undefined });
         if (this.refused.has(key) || this.refused.size >= 2) return null;
         const response = this.preview(rule);
         if (!response.accepted) return null; // the gate decides

@@ -1,6 +1,6 @@
 {
-  "step": "16c done (journal 9): block judging worse on 40 eval sites (88 vs 94 alone; 91 vs 103 with clean-up); today's agent + clean-up stays best. Owner chooses: A settle + prepare human testing (clean-up in extension, then 17 with live-capture OK) / B one more judging round on other 6 dev sites (<=56 req) / C stop; no model calls until the owner answers",
-  "at": "2026-12-13T15:17:41.921125+00:00",
-  "decision_digest": "2999acc4159924c000c0025d4dd333f5a28c4bf4c700baf2b3330657afd22dc9",
+  "step": "Owner 2026-12-14: focus on agent capability (rules give most gain; agent underused). Step 1 (no model calls): gap diagnosis on the 120 eval pages: 26 agent-alone fails (22 clutter); for each: remaining clutter text, present on induction p1/p2 (agent saw it) or page-specific, could one site-wide selector remove it, did the gate refuse it (M10 transcripts); what the clean-up removed that changed verdicts (confirm-d-P4-on/removed.jsonl, eye.cjs). Codex budget GO: delegate via sudo codex-job if brief is clear. Then pick a lever per cause; smallest trial on 12 dev sites; success = agent alone >= today's agent + clean-up (103/120). Proposed milestone 16d awaits owner OK",
+  "at": "2026-12-14T03:36:03.749708+00:00",
+  "decision_digest": "72f6ecd6bc14a4c01351dfaca7f6355061544ab3ad6f458092ec95886a4cdc5b",
   "done": false
 }

@@ -19,7 +19,9 @@
 - [x] Fix: compiler keeps the page h1 as title when no title label (commit 547784f); 32 tests pass. Journal entry 8 posted (va-journal-2026-12-13-8)
 - [x] Owner chose a; forum rerun: usable 17/18, clean 16, clutter .017 (best arm); 16b done; journal 8b
 - [x] 16c: eval layout maps (671 slices, 25 repaired); dry run; block judging on 40 eval sites (116 req $0.175, 39/40 rules); usable 88/120 alone, 91 + clean-up vs today's 94 / 103; broken pages explained (journal 9). 16c done: today's agent + clean-up stays best
-- [ ] Owner: choose next (A settle on today's agent + clean-up and prepare human testing: clean-up speed in browser + extension wiring, then 17 durability with owner OK for live capture / B one more block-judging round on the other 6 dev sites within the 56 requests left / C stop method work)
+- [x] Owner 2026-12-14: "Our most gain is from rules. The agent is under untilzies. We need to narrow down focus on improving agent capability" (Decision Log)
+- [ ] Gap diagnosis, no model calls: agent alone fails 26/120 eval pages (22 involve clutter: clutter 15, order+clutter 7; price 2, content+price 1, content 1); clean-up turns 9 usable, 12 clean (8 sites). Per failing page: remaining clutter, seen on p1/p2 or page-specific, selectable site-wide, gate refusal (M10 transcripts: find under workspace/revision/ld-out-m10*, dev-runs/m10). Output: causes table -> lever per cause
+- [ ] Proposed milestone 16d (needs owner OK): agent capability: agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 dev sites first
 - [x] Real dev trial (56 requests, $0.08; fed usable 17/18 clean 13 vs today's 16/18, 11; journal entry 5): ld submit --only dilab-5080 --secret DEEPSEEK_API_KEY workspace/revision/ld/m16b-lab.sh (SPLIT=dev SITES=dev-02,dev-04,dev-08,dev-09,dev-10,dev-11 ARMS=ctl,fed CONC=2); merge ledger (prefix check); score ctl vs fed with score-v2 (dev refs corpus/dev/<site>/<id>/reference.json); by eye; show owner (16b owner check)
 
 ## Where the work is

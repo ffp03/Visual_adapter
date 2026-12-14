@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { Synth3Views, utility, Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { CrossViews, Synth3Views, utility, Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -331,4 +331,52 @@ test('synth3 counts an excluded contents list as removed although its link texts
     assert.equal(structure.readingCheck(0, docRule('nav.toc')).summary.contentKeptShare, 1);
     // So synthesis now repairs it.
     assert.ok(structure.synthesize(docRule()).rule.exclude.some(e => /toc/.test(e)));
+});
+
+// 2026-12-14 attempt 6 (cross): faults both seeds agree on, seen on altered copies of the seeds.
+const v3 = require('../../../extension/procedure-v3.js');
+test('cross: an exclude naming an ordinal slot is replaced by the clutter widget itself', () => {
+    const page = n => new JSDOM(`<!doctype html><body><main class="rfc"><h1>Protocol ${n}</h1>
+        <section id="section-1"><p>${'The client sends a request line followed by header fields and a body. '.repeat(5)}</p></section>
+        <section id="appendix-A"><h2>Acknowledgements</h2><p>${'Thanks to the working group members who reviewed earlier drafts. '.repeat(3)}</p></section>
+        <section id="appendix-B"><div class="index">Index A C D absolute-form Section 3 chunked Section 6 close Section 9</div></section>
+    </main></body>`, { url: 'https://rfc.example/rfc' + n }).window.document;
+    const rfcRule = (...exclude) => ({ schemaVersion: 3, name: 'RFC', applicability: { hostname: 'rfc.example', anchors: [{ selector: 'main.rfc', min: 1, max: 1 }] },
+        regions: [{ role: 'body', selector: 'main.rfc', multiple: false, required: true }], exclude, reveal: [],
+        provenance: { model: 'scripted', inductionPages: 2, createdAt: '2026-12-14T00:00:00Z' } });
+    const make = Cls => { const v = new Cls([1, 2].map(page), options);
+        for (const i of [0, 1]) { const l = {}; for (const b of v.blockLists[i]) l[b.id] = b.tag === 'h1' ? 'title' : /^Index/.test(b.cue) ? 'clutter' : 'content'; v.setLabels(i, l); }
+        return v; };
+    const old = make(Synth3Views), cross = make(CrossViews);
+    // Rotation swaps appendix-A and appendix-B and undoes it.
+    const undo = cross.rotate(0);
+    assert.match(cross.pages[0].querySelector('#appendix-B').textContent, /Acknowledgements/);
+    undo();
+    assert.match(cross.pages[0].querySelector('#appendix-B').textContent, /^Index/);
+    const submitted = rfcRule('section#appendix-B');
+    assert.ok(old.synthesize(submitted).rule.exclude.includes('section#appendix-B'));
+    const out = cross.synthesize(submitted);
+    assert.ok(!out.rule.exclude.includes('section#appendix-B') && out.rule.exclude.some(e => /index/.test(e)), JSON.stringify([out.rule.exclude, out.notes]));
+    assert.equal(cross.readingCheck(0, out.rule).summary.contentKeptShare, 1);
+    assert.deepEqual(cross.readingCheck(0, out.rule).surplus, []);
+});
+
+test('cross: a single region on an anonymous paragraph is allowed several matches', () => {
+    const page = (n, ledes = 1) => new JSDOM(`<!doctype html><body><main id="content"><div class="layout__header"><h1>Element ${n}</h1>${'<p>The element represents a self-contained composition in a document.</p>'.repeat(ledes)}</div>
+        <div class="layout__body"><p>${'Use it for forum posts, magazine articles, blog entries and product cards. '.repeat(5)}</p></div></main></body>`, { url: 'https://docs.example/el/' + n }).window.document;
+    const docRule = { schemaVersion: 3, name: 'Docs', applicability: { hostname: 'docs.example', anchors: [{ selector: 'main#content', min: 1, max: 1 }] },
+        regions: [{ role: 'title', selector: 'main#content h1', multiple: false, required: true }, { role: 'lede', selector: 'div.layout__header p', multiple: false, required: true },
+            { role: 'body', selector: 'div.layout__body', multiple: false, required: true }], exclude: [], reveal: [],
+        provenance: { model: 'scripted', inductionPages: 2, createdAt: '2026-12-14T00:00:00Z' } };
+    const v = new CrossViews([1, 2].map(n => page(n)), options);
+    for (const i of [0, 1]) { const l = {}; for (const b of v.blockLists[i]) l[b.id] = b.tag === 'h1' ? 'title' : 'content'; v.setLabels(i, l); }
+    assert.deepEqual(v.repeating(0, docRule), [1]);
+    assert.ok(v.score(docRule).score < v.score(v.relaxed(docRule)).score);
+    const out = v.synthesize(docRule);
+    assert.equal(out.rule.regions[1].multiple, true);
+    assert.equal(out.rule.regions[0].multiple, false);
+    assert.equal(out.notes.relaxed, 1);
+    const held = page(3, 3);
+    assert.throws(() => v3.render(held, docRule), /G1:region-count:1:3/);
+    assert.doesNotThrow(() => v3.render(held, out.rule));
 });

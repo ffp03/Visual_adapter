@@ -447,4 +447,103 @@ class Synth3Views extends Synth2Views {
     get structural() { return true; }
 }
 
-module.exports = { Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+// 2026-12-14, 16d attempt 6 (method 3, SCRIBES arXiv 2025: a generated extraction script is rewarded by
+// how it does on other pages of the same site, not only the pages it was written from). The held-out
+// pages must stay unseen, so the other pages are altered copies of the two seeds standing in for the
+// ways sibling pages differ, which both seeds agreed on in attempt 5:
+//  - ordinal slots: sibling elements whose id or class token differs only by a trailing number or
+//    single letter (appendix-A..E, section-1..9, pf-24_) are rotated, so a slot holds a different
+//    section, as on another page (dev-12: section#appendix-D is the index on the seeds but
+//    Acknowledgements + Index on p3);
+//  - repeated items: anonymous paragraphs and list items vary in number from page to page, so a
+//    single-count region matching one of them, or something inside one, fails there (dev-03: a
+//    required single 'lede' region 'div.layout__header p' matched 2-5 paragraphs on p3-p5).
+// The synthesis score is the mean over the seeds and their altered copies; for each candidate whose
+// non-title single region repeats, a copy allowing several matches is also a candidate.
+const SLOT = /^(.*?[-_.])([A-Za-z]|\d+)(_?)$/;
+const REPEATABLE = new Set(['P', 'LI', 'DD', 'DT', 'TR', 'TD', 'BLOCKQUOTE', 'FIGURE', 'PRE']);
+const anonymous = el => REPEATABLE.has(el.tagName) && !el.id && !el.classList.length;
+const VARIANT_INVALID = { summary: { contentCharacters: 0, contentKeptShare: 0, clutterCharactersInOutput: 0, titleKept: false, priceKept: false }, missing: [], surplus: [], invalid: true };
+class CrossViews extends Synth3Views {
+    // Groups of sibling elements sharing tag and slot stem, each a list of { el, kind, token }.
+    slotGroups(i) {
+        this.slotCache = this.slotCache || [];
+        if (this.slotCache[i]) return this.slotCache[i];
+        const groups = new Map();
+        for (const el of this.pages[i].body.querySelectorAll('*')) {
+            const tokens = [...(el.id ? [['id', el.id]] : []), ...[...el.classList].map(c => ['class', c])];
+            for (const [kind, token] of tokens) {
+                const m = SLOT.exec(token);
+                if (!m || !el.parentElement) continue;
+                let byParent = groups.get(el.parentElement);
+                if (!byParent) groups.set(el.parentElement, byParent = new Map());
+                const key = `${el.tagName}|${kind}|${m[1]}|${m[3]}`;
+                (byParent.get(key) || byParent.set(key, []).get(key)).push({ el, kind, token });
+            }
+        }
+        const out = [];
+        for (const byParent of groups.values()) for (const list of byParent.values())
+            if (list.length >= 2 && new Set(list.map(e => e.token)).size === list.length && new Set(list.map(e => e.el)).size === list.length) out.push(list);
+        return (this.slotCache[i] = out);
+    }
+    // Rotate every slot group by one on page i; returns the undo, or null when the page has none.
+    rotate(i) {
+        const groups = this.slotGroups(i);
+        if (!groups.length) return null;
+        const set = (e, from, to) => e.kind === 'id' ? (e.el.id = to) : e.el.classList.replace(from, to);
+        for (const g of groups) g.forEach((e, k) => set(e, e.token, g[(k + 1) % g.length].token));
+        return () => { for (const g of groups) g.forEach((e, k) => set(e, g[(k + 1) % g.length].token, e.token)); };
+    }
+    // Single-count regions whose match is (or lies inside) an anonymous repeatable element.
+    repeating(i, rule) {
+        const out = [];
+        for (const [k, r] of (rule.regions || []).entries()) {
+            if (r.multiple) continue;
+            let found = [];
+            try { found = v3.matches(this.pages[i], r.selector); } catch { continue; }
+            if (found.some(m => { for (let up = m; up && up.tagName !== 'BODY'; up = up.parentElement) if (anonymous(up)) return true; return false; })) out.push(k);
+        }
+        return out;
+    }
+    pageScore(c) {
+        return 1 - (this.contentWeight || 1) * (1 - (c.contentKeptShare ?? 1)) - 2 * c.clutterCharactersInOutput / Math.max(1, c.contentCharacters)
+            - (c.titleKept === false ? 1 : 0) - (c.priceKept === false ? 1 : 0);
+    }
+    score(rule) {
+        const seeds = super.score(rule);
+        if (!seeds) return null;
+        const variants = [];
+        let variantScore = 0;
+        for (const i of this.pages.keys()) {
+            if (this.repeating(i, rule).length) { variants.push(VARIANT_INVALID); variantScore -= 1; continue; }
+            const undo = this.rotate(i);
+            if (!undo) { variants.push(seeds.checks[i]); variantScore += this.pageScore(seeds.checks[i].summary); continue; }
+            let check = VARIANT_INVALID;
+            try {
+                const doc = this.pages[i];
+                if (!v3.validate(rule, doc).reasons.length) {
+                    const text = norm(v3.text(v3.render(doc, rule)));
+                    if (text) { const c = this.readingCheck(i, rule, text); if (!c.error) check = c; }
+                }
+            } catch { check = VARIANT_INVALID; } finally { undo(); }
+            variants.push(check);
+            variantScore += check.invalid ? -1 : this.pageScore(check.summary);
+        }
+        return { score: (seeds.score + variantScore) / 2, checks: [...seeds.checks, ...variants], seedScore: seeds.score };
+    }
+    relaxed(rule) {
+        const repeat = new Set(this.pages.flatMap((_, i) => this.repeating(i, rule)));
+        const regions = (rule.regions || []).map((r, k) => repeat.has(k) && r.role !== 'title' ? { ...r, multiple: true } : r);
+        return regions.some((r, k) => r !== rule.regions[k]) ? { ...rule, regions } : null;
+    }
+    synthesize(submitted) {
+        const base = this.candidates || [];
+        const extra = [...base, submitted].map(r => this.relaxed(r)).filter(Boolean);
+        this.candidates = [...base, ...extra];
+        const result = super.synthesize(submitted);
+        if (result) result.notes.relaxed = extra.length;
+        return result;
+    }
+}
+
+module.exports = { CrossViews, Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

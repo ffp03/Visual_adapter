@@ -271,7 +271,8 @@ class SynthViews extends Read2Views {
         const unstable = c => (c.rule.exclude || []).some(fragile);
         list.sort((a, b) => unstable(a) - unstable(b) || b.score - a.score);
         const { best, notes } = this.repair(list[0]);
-        const sub = list.find(c => c.from === 'submitted');
+        const subKey = JSON.stringify({ ...submitted, provenance: undefined });
+        const sub = list.find(c => JSON.stringify({ ...c.rule, provenance: undefined }) === subKey);
         return { rule: best.rule, notes: { candidates: list.length, chosen: list[0].from, scores: list.map(c => [c.from, +c.score.toFixed(4)]),
             submittedScore: sub ? +sub.score.toFixed(4) : null, finalScore: +best.score.toFixed(4), repairs: notes } };
     }

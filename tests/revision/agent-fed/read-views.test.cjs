@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { SynthViews, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -205,4 +205,22 @@ test('read2 returns an uncleared submit once, keeps it when resubmitted, and pas
     const cleared = new Read2Views(docs, options);
     cleared.labels = views.labels;
     assert.equal(cleared.reviewSubmit(specRule('details.tests')), null);
+});
+
+test('synth keeps the best candidate and repairs remaining surplus with a precise exclude', () => {
+    const docs = [1, 2].map(n => spec(n).window.document);
+    const views = new SynthViews(docs, options);
+    for (const i of [0, 1]) {
+        const page = {};
+        for (const b of views.blockLists[i]) page[b.id] = b.tag === 'h1' ? 'title' : b.tag === 'details' ? 'clutter' : 'content';
+        views.setLabels(i, page);
+    }
+    views.preview(specRule());
+    const out = views.synthesize(specRule());
+    assert.deepEqual(out.rule.exclude, ['details[class~="tests"]']);
+    assert.equal(out.notes.repairs.length, 1);
+    assert.ok(out.notes.finalScore > out.notes.submittedScore);
+    assert.deepEqual(views.readingCheck(0, out.rule).surplus, []);
+    // Nothing to repair: the cleared rule is kept as it is.
+    assert.deepEqual(views.synthesize(specRule('details.tests')).notes.repairs, []);
 });

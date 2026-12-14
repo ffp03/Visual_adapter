@@ -122,6 +122,13 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             ledger.outcome(generated.ledgerId,outcome,gate.reasons);
             if(!gate.accepted)accounting.failures++;
             history.push({turn,action:'submit',outcome,reasons:gate.reasons,...(gate.advisory?{advisory:gate.advisory}:{})});
+            if(gate.accepted && views.synthesize) {
+                // Synth (2026-12-14): keep the best previewed or repaired candidate, scored on both pages.
+                const s=views.synthesize(action.rule);
+                const g2=s && v3.gate(pages,s.rule,{inventories:views.inventories,mode,baselines:views.baselines,check});
+                history.push({turn,action:'synthesis',outcome:g2?.accepted?'accepted':'kept-submitted',notes:s?.notes||null});
+                if(g2?.accepted)return finish(true,null,{rule:s.rule,gate:g2,inductionMedianRatio:g2.inductionMedianRatio,synthesis:s.notes});
+            }
             return finish(gate.accepted,gate.accepted ? null : outcome,{rule:action.rule,gate,inductionMedianRatio:gate.inductionMedianRatio});
         }
         let response;

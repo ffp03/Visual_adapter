@@ -187,4 +187,72 @@ class Read2Views extends ReadViews {
     }
 }
 
-module.exports = { ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+// 2026-12-14, 16d method 2 (AutoCrawler, arXiv 2404.12753: candidates executed on every seed page,
+// the one that extracts everything kept; step-back to a parent when a node is not precise). Every
+// rule the writer previewed with the gate accepted, and the submitted rule, is a candidate. Each
+// is scored on both pages against the first reading; the best is repaired by adding an exclude for
+// each remaining surplus block, stepping back through at most 4 ancestors to a precise selector
+// (1-5 matches), kept only when no page loses title, price or more than 0.5% of its content.
+const REPAIR_SCORES = 40;
+class SynthViews extends Read2Views {
+    preview(rule) {
+        const result = super.preview(rule);
+        if (result.accepted) (this.candidates = this.candidates || []).push(rule);
+        return result;
+    }
+    score(rule) {
+        let gate;
+        try { gate = Views.prototype.preview.call(this, rule); } catch { return null; }
+        if (!gate.accepted) return null;
+        const checks = this.pages.map((_, i) => this.readingCheck(i, rule));
+        if (checks.some(c => c.error)) return null;
+        let score = 0;
+        for (const { summary: c } of checks) score += (c.contentKeptShare ?? 1) - 2 * c.clutterCharactersInOutput / Math.max(1, c.contentCharacters)
+            - (c.titleKept === false ? 1 : 0) - (c.priceKept === false ? 1 : 0);
+        return { score, checks };
+    }
+    repair(start) {
+        let best = start, tries = 0;
+        const notes = [];
+        const safe = (a, b) => a.checks.every((c, i) => (c.summary.contentKeptShare ?? 1) >= (b.checks[i].summary.contentKeptShare ?? 1) - 0.005
+            && !(c.summary.titleKept === false && b.checks[i].summary.titleKept !== false) && !(c.summary.priceKept === false && b.checks[i].summary.priceKept !== false));
+        for (const [i] of this.pages.entries()) {
+            for (const entry of best.checks[i].surplus.filter(e => e.characters >= 40)) {
+                const node = this.blockState[i].nodes.get(entry.block), size = this.maps[i].measure(node).characters;
+                let fixed = false;
+                for (let up = node, depth = 0; up && up.tagName !== 'BODY' && depth <= 4 && !fixed; up = up.parentElement, depth++) {
+                    if (depth && this.maps[i].measure(up).characters > 1.5 * size + 50) break;
+                    for (const selector of this.selectorHints(up)) {
+                        if (tries >= REPAIR_SCORES) return { best, notes };
+                        const count = v3.matches(this.pages[i], selector).length;
+                        if (count < 1 || count > 5 || (best.rule.exclude || []).includes(selector)) continue;
+                        tries++;
+                        const rule = { ...best.rule, exclude: [...(best.rule.exclude || []), selector] }, scored = this.score(rule);
+                        if (scored && scored.score > best.score + 1e-6 && safe(scored, best)) {
+                            best = { rule, ...scored }; notes.push({ page: i + 1, block: entry.block, selector, stepBack: depth }); fixed = true; break;
+                        }
+                    }
+                }
+            }
+        }
+        return { best, notes };
+    }
+    synthesize(submitted) {
+        const seen = new Set(), list = [];
+        for (const [k, rule] of [...(this.candidates || []), submitted].entries()) {
+            const key = JSON.stringify({ ...rule, provenance: undefined });
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const scored = this.score(rule);
+            if (scored) list.push({ rule, from: rule === submitted ? 'submitted' : 'preview-' + (k + 1), ...scored });
+        }
+        if (!list.length) return null;
+        list.sort((a, b) => b.score - a.score);
+        const { best, notes } = this.repair(list[0]);
+        const sub = list.find(c => c.from === 'submitted');
+        return { rule: best.rule, notes: { candidates: list.length, chosen: list[0].from, scores: list.map(c => [c.from, +c.score.toFixed(4)]),
+            submittedScore: sub ? +sub.score.toFixed(4) : null, finalScore: +best.score.toFixed(4), repairs: notes } };
+    }
+}
+
+module.exports = { SynthViews, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

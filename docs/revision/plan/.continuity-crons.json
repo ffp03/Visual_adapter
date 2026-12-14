@@ -1,5 +1,5 @@
 {
   "1bc4139c-3167-4435-b628-e6594e69eeb2": [
-    "[watchdog] Check the cross2 no-model replay (ld 309725, ~25 min; tracked task bo3fgj3sb): ld jobs | grep 309725; if done, compare CrossViews vs Cross2Views in workspace/revision/ld-pack-m16b/diag-out8/log.txt and continue attempt 7."
+    "[watchdog] Check the 16d attempt 8 (cross2 repeat) paid run ld 309732 (submitted 16:29 UTC, ~15-40 min) and its after-script task: ld jobs | grep 309732. When scored, run m16d-pass.py with cross2b=m16d-out-cross2b-P4-cross2/ablate.csv@<pack>/out-cross2b/run/rows.jsonl and record a8."
   ]
 }

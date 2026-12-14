@@ -1,26 +1,20 @@
 [
   {
-    "what": "ld 309704: 16d attempt 5 (synth3) paid run, 12 dev sites, ~100 requests ~$0.18",
-    "check": "ld jobs | grep 309704",
-    "on_result": "bash workspace/revision/ld/m16d-after.sh 309704 out-synth3 synth3 (ledger merge + scoring), then stage/m16d-pass.py; record a5 in STATE.md/attempts.md",
-    "id": "d2545bcb1def4d178aef7045898d241d"
-  },
-  {
-    "what": "ld 309710: 16d attempt 6 no-model replay (Synth3 vs Cross synthesis on a5 readings, 12 dev sites)",
-    "check": "ld jobs | grep 309710",
-    "on_result": "read ld-pack-m16b/diag-out6/log.txt; if dev-03/dev-12 fixed and no site worse, dry run + paid run arm cross",
-    "id": "d32800d86dcc459687a415cf4dbc4307"
-  },
-  {
-    "what": "ld 309722: 16d attempt 6 (cross) paid run, 12 dev sites, ~100 requests ~$0.15",
-    "check": "ld jobs | grep 309722",
-    "on_result": "bash workspace/revision/ld/m16d-after.sh 309722 out-cross cross, then stage/m16d-pass.py with @rows fallback counting; record a6",
-    "id": "239c8f136e2d4577942d37ac6103789a"
-  },
-  {
     "what": "ld 309727: 16d attempt 7 no-model replay 2 (Cross vs Cross2 on a6 readings)",
     "check": "ld jobs | grep 309727",
     "on_result": "ld pull 309727 (ld-pack-m16b); compare diag-out9/log.txt; if dev-07 fixed and dev-12 unchanged, paid run arm cross2",
     "id": "f61af3069ec34e358a38da126202a468"
+  },
+  {
+    "what": "ld 309729: 16d attempt 7 (cross2) paid run, 12 dev sites, ~90 requests ~$0.15",
+    "check": "ld jobs | grep 309729",
+    "on_result": "bash workspace/revision/ld/m16d-after.sh 309729 out-cross2 cross2, then stage/m16d-pass.py with cross2 @rows; record a7",
+    "id": "50d9ae3abad14ac49b205dc53f88ee0f"
+  },
+  {
+    "what": "ld 309732: 16d attempt 8 (cross2 repeat, same code, run-to-run variation) paid run, 12 dev sites, ~85 requests ~$0.13",
+    "check": "ld jobs | grep 309732",
+    "on_result": "after-script runs in bg (m16d-after.sh 309732 out-cross2b cross2); then m16d-pass.py with cross2b@rows; record a8; then owner report",
+    "id": "7ad1bf525dc44ae79732fce834b3cfa4"
   }
 ]

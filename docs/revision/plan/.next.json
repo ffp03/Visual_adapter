@@ -1,6 +1,6 @@
 {
-  "step": "16d attempt 7 of 9 (cross2): check replay ld 309727 (diag-out9), then paid run ARMS=cross2 OUT=out-cross2 (submit line as a6 m16d-cross-dev with cross2), after m16d-after.sh <job> out-cross2 cross2, m16d-pass.py with @rows; best so far a6 cross 34/36 by the rule itself; ceiling 35/36 (dev-08-p4 reference)",
-  "at": "2026-12-14T15:59:40.062890+00:00",
+  "step": "16d OWNER CHECK sent (journal 13): cross2 34/36 twice (target 35/36; 2 fails = reading-vs-reference), 8 of 9 attempts used. Waiting for owner: 1 run cross2 on 40 eval sites (+300 requests, +$0.30 to $4.72) / 2 the two disagreement pages. No model calls until the owner answers.",
+  "at": "2026-12-14T16:53:30.797233+00:00",
   "decision_digest": "c5c96c96159a4f026feeeb235c6704ecbe9ccd986ab8d49179d27dd683769178",
   "done": false
 }

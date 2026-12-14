@@ -72,11 +72,19 @@ class ReadViews extends withBlocks(Views) {
         // Synth2: a parent block is judged on its own text, without the blocks listed inside it.
         const inner = {};
         if (this.ownTextOnly) for (const b of this.blockLists[index]) if (b.inside) (inner[b.inside] = inner[b.inside] || []).push(this.blockState[index].nodes.get(b.id));
+        // Synth3: a block outside every region or inside an exclude is gone whatever its text: a
+        // contents list repeats the section headings, so its text alone still looks kept.
+        let removed = () => false;
+        if (this.structural) {
+            const doc = this.pages[index], all = list => list.flatMap(sel => { try { return v3.matches(doc, sel); } catch { return []; } });
+            const regions = all((rule.regions || []).map(r => r.selector)), excluded = all(rule.exclude || []);
+            removed = node => excluded.some(e => e === node || e.contains(node)) || !regions.some(r => r === node || r.contains(node) || node.contains(r));
+        }
         for (const [block, { label, cue }] of Object.entries(this.labels[index])) {
             const node = this.blockState[index].nodes.get(block), skip = inner[block] || [];
             const characters = Math.max(0, map.measure(node).characters - skip.reduce((n, c) => n + map.measure(c).characters, 0));
             if (skip.length && !characters) continue;
-            const present = kept(node, map, output, skip);
+            const present = !removed(node) && kept(node, map, output, skip);
             if (label === 'content') {
                 summary.contentCharacters += characters;
                 if (present) contentKept += characters;
@@ -226,7 +234,9 @@ class SynthViews extends Read2Views {
     }
     score(rule) {
         let gate;
-        try { gate = Views.prototype.preview.call(this, rule); } catch { return null; }
+        // The gate's verdict only: the full preview (cues, alternatives) is not needed to score and
+        // ran a 7 GB heap out on dev-09's 3 MB pages with tighten (attempt 4, ld 309685).
+        try { gate = v3.gate(this.pages, rule, { inventories: this.inventories, baselines: this.baselines, check: this.check }); } catch { return null; }
         if (!gate.accepted) return null;
         const checks = this.pages.map((_, i) => this.readingCheck(i, rule));
         if (checks.some(c => c.error)) return null;
@@ -299,6 +309,9 @@ class SynthViews extends Read2Views {
 // notice elements nested in any block are read as their own blocks (dev-02 demo banner inside the
 // title/price block); surplus of 20+ characters counts (a 28-character 'recently viewed' heading).
 const TIGHTEN_SCORES = 50, TIGHTEN_POOL = 12;
+// Layout and utility classes (Tailwind, Bootstrap grid) name no widget: a.flex on dev-01 (attempt 4).
+const UTILITY = /^(flex|inline|block|grid|hidden|relative|absolute|sticky|fixed|rounded|shadow|border|container|row|col|clearfix|pull|float|overflow|truncate|group|peer|items|justify|content|self|gap|space|font|text|leading|tracking|bg|w|h|min|max|p[xytrbl]?|m[xytrbl]?|d|order|z|top|left|right|bottom|inset|transition|duration|ease|opacity|cursor|select|not-prose|prose|sr-only|visually-hidden|govuk-visually-hidden)(?:-|$)/;
+const utility = selector => { const classes = [...String(selector).matchAll(/\[class~="([^"]+)"\]|\.([\w-]+)/g)].map(m => m[1] || m[2]); return classes.length > 0 && classes.every(c => UTILITY.test(c)); };
 const NOTICE_CLASS = /^(alert|notice|announcement|banner)(?:[-_]|$)/i;
 const READ3_PROMPT = READ2_PROMPT.replace('ads, and metadata', 'ads, site-wide notices or warning banners, and metadata');
 const SYNTH2_GUIDANCE = SYNTH_GUIDANCE.replace('(40+ characters)', '(20+ characters)') + ` Exclude the clutter widget itself by its own class, not a layout column or container around it: an exclude that also removes content on either page is replaced by narrower selectors.`;
@@ -339,19 +352,23 @@ class Synth2Views extends SynthViews {
             const outer = (() => { try { return v3.matches(this.pages[i], exclude); } catch { return []; } })();
             for (const { node } of this.covered(i, exclude, 'clutter')) {
                 const nodes = [node];
-                for (let up = node.parentElement; up && !outer.includes(up) && up.tagName !== 'BODY'; up = up.parentElement) nodes.push(up);
+                // Ancestors only up to (not including) the exclude's own element: never step out of it.
+                if (!outer.includes(node)) for (let up = node.parentElement; up && !outer.includes(up) && up.tagName !== 'BODY'; up = up.parentElement) nodes.push(up);
                 for (const child of node.children) { nodes.push(child); for (const grand of child.children) nodes.push(grand); }
                 for (const n of nodes) {
                     if (this.maps[i].measure(n).characters < NESTED_MIN) continue;
-                    for (const h of this.selectorHints(n)) if (h !== exclude && !fragile(h)) pool.set(h, 0);
+                    for (const h of this.selectorHints(n)) if (h !== exclude && !fragile(h) && !utility(h)) pool.set(h, 0);
                 }
             }
         }
         const ranked = [];
         for (const selector of pool.keys()) {
             if (this.pages.some(d => !v3.validSelector(selector, d))) continue;
-            const counts = this.pages.map(d => v3.matches(d, selector).length);
+            const found = this.pages.map(d => v3.matches(d, selector)), counts = found.map(m => m.length);
             if (counts.every(n => !n) || counts.some(n => n > maxMatches)) continue;
+            // Step down only: on the seeds every match lies inside an element the exclude matched.
+            const outer = this.pages.map(d => { try { return v3.matches(d, exclude); } catch { return []; } });
+            if (found.some((m, i) => m.some(n => !outer[i].some(o => o === n || o.contains(n))))) continue;
             let clutter = 0, bad = false;
             for (const i of this.pages.keys()) {
                 const blocks = this.covered(i, selector);
@@ -411,4 +428,13 @@ class Synth2Views extends SynthViews {
     }
 }
 
-module.exports = { Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+// 2026-12-14, 16d attempt 5 (method 2, iteration 3): synth2 with tighten bounded to the exclude's
+// own element and no utility classes (attempt 4 bugs: a backup named the title/price block on
+// dev-02, a.flex on dev-01), and block presence decided by structure as well as text (dev-06: the
+// contents list was labelled clutter on both seeds but never excluded because its link texts
+// repeat the section headings, so removing it showed no gain; p3 has 55 entries, clutter 11%).
+class Synth3Views extends Synth2Views {
+    get structural() { return true; }
+}
+
+module.exports = { Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

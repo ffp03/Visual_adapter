@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { Synth3Views, utility, Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -298,4 +298,37 @@ test('synth2 replaces an exclude that removes content on a seed with narrow clut
     assert.equal(views.readingCheck(0, shopRule('div.alert')).summary.contentKeptShare, 1);
     // A layout-column exclude that loses nothing gets the widget's own selector as a backup.
     assert.ok(out.rule.exclude.includes('div.side') && out.rule.exclude.some(e => /toc/.test(e)), JSON.stringify(out.rule.exclude));
+});
+
+test('synth2 tighten never steps out of the excluded element and skips utility classes', () => {
+    for (const sel of ['a[class~="flex"]', 'a[class~="rounded-lg"]', 'div.col-sm-6', 'div[class~="not-prose"]', '.mt-4.flex']) assert.equal(utility(sel), true, sel);
+    for (const sel of ['nav[class~="toc"]', 'label[class~="addon"]', 'div.alert', 'section.related-products', 'h2']) assert.equal(utility(sel), false, sel);
+    const views = shopViews();
+    for (const d of views.pages) d.querySelector('.buy').classList.add('product-main');
+    const out = views.synthesize(shopRule('div.alert', 'div.side'));
+    // No backup may name the title/price block that holds the notice.
+    assert.ok(!out.rule.exclude.some(e => /buy|product-main/.test(e)), JSON.stringify(out.rule.exclude));
+    for (const n of out.notes.tightened.filter(n => n.backup)) assert.ok(/toc/.test(n.backup), JSON.stringify(n));
+});
+
+test('synth3 counts an excluded contents list as removed although its link texts repeat the headings', () => {
+    const page = n => new JSDOM(`<!doctype html><body><main class="doc"><h1>Guide ${n}</h1>
+        <nav class="toc"><span>Contents</span> <a href="#o">Overview</a> <a href="#e">Eligibility</a> <a href="#a">Applying</a> <a href="#p">Appeals</a></nav>
+        <div class="body"><h2>Overview</h2><p>${'This guide explains who can apply and how decisions are made. '.repeat(4)}</p>
+        <h2>Eligibility</h2><p>${'You can apply if you live in the area and meet the income rules. '.repeat(4)}</p>
+        <h2>Applying</h2><p>${'Send the form with your documents to the office by post or online. '.repeat(4)}</p>
+        <h2>Appeals</h2><p>${'You can appeal within thirty days of the decision letter. '.repeat(4)}</p></div></main></body>`, { url: 'https://gov.example/guide/' + n }).window.document;
+    const docRule = (...exclude) => ({ schemaVersion: 3, name: 'Guide', applicability: { hostname: 'gov.example', anchors: [{ selector: 'main.doc', min: 1, max: 1 }] },
+        regions: [{ role: 'body', selector: 'main.doc', multiple: false, required: true }], exclude, reveal: [],
+        provenance: { model: 'scripted', inductionPages: 2, createdAt: '2026-12-14T00:00:00Z' } });
+    const make = Cls => { const v = new Cls([1, 2].map(page), options);
+        for (const i of [0, 1]) { const l = {}; for (const b of v.blockLists[i]) l[b.id] = b.tag === 'h1' ? 'title' : /^Contents/.test(b.cue) ? 'clutter' : 'content'; v.setLabels(i, l); }
+        assert.ok(Object.values(v.labels[0]).some(x => x.label === 'clutter'), JSON.stringify(v.blockLists[0])); return v; };
+    const text = make(Synth2Views), structure = make(Synth3Views);
+    // By text alone the removed list still looks kept; by structure it is gone.
+    assert.ok(text.readingCheck(0, docRule('nav.toc')).summary.clutterCharactersInOutput > 0);
+    assert.equal(structure.readingCheck(0, docRule('nav.toc')).summary.clutterCharactersInOutput, 0);
+    assert.equal(structure.readingCheck(0, docRule('nav.toc')).summary.contentKeptShare, 1);
+    // So synthesis now repairs it.
+    assert.ok(structure.synthesize(docRule()).rule.exclude.some(e => /toc/.test(e)));
 });

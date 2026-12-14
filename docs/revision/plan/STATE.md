@@ -28,6 +28,8 @@
 
 Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cjs; layout maps workspace/revision/analysis/2026-12-13-layout/out (qwen_layout.py, fix_tiles.py, mark_blank.py, draw_check.py); lab check workspace/revision/ld/layout-check.{cjs,sh}; lab script workspace/revision/ld/m16b-lab.sh; clean-up stage workspace/revision/analysis/2026-12-12-clutter/stage. Progress: REVISION-PROGRESS.md START HERE line (M16 DONE and later segments).
 
+- [x] Research (journal 11): published loop = rule checked against the model's own first reading (XPath Agent, AutoCrawler). Proposed arm 'reading check' (~6 req/site); awaiting owner on 16d + trial
+
 ## Running
 
 None (gap diagnosis done; eval-23 lab job cancelled after 53 min, preview scores from the local run used).

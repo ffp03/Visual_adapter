@@ -12,7 +12,7 @@ Answer the AIIPCC69233 reviewers with new evidence and a revised paper (done; ow
 
 ## Milestones
 
-Registered plan: milestones.json (evidence there). 14-16 done; 16b (agent fed, trial on development sites, owner checks) doing; 16c (40 evaluation sites) todo; 17 (durability, owner OK) todo.
+Registered plan: milestones.json (evidence there). 14-16c done (16b on 6 of the 12 dev sites, scope open; 16c ran block judging, not the fed agent: 88/120 usable alone vs today's agent 94, 91 vs 103 with clean-up). 17 (durability, live capture needs owner OK) todo. Owner 2026-12-14: "We need to narrow down focus on improving agent capability"; proposed 16d (agent alone reaches 103/120 usable) asked 2026-12-14, no answer yet. Active now: offline gap diagnosis (no model calls).
 
 ## Approaches
 
@@ -34,7 +34,7 @@ Registered plan: milestones.json (evidence there). 14-16 done; 16b (agent fed, t
 - 2026-12-13 Goal text: make tool reliability the current Purpose in PLAN.md (manuscript scope kept as history; hosting and study logistics outside scope: owner "how reliable it is so we can actually have human testing on it"). Needs the owner's yes to the exact text.
 - 2026-12-13 Clean-up role: hand-written clean-up only as a switchable safety net (owner's "a", 2026-12-12); automatic use on every page and offline title/price repair not chosen.
 - 2026-12-13 16b scope: 6 development sites instead of the registered 12 (budget); owner to accept or ask for the other 6.
-- 2026-12-13 Next after 16b: (i) 16c fed agent on 40 evaluation sites, ~215 requests; (ii) reduced-input trial on development sites (main-area outline + flagged blocks, context on request), which the manager favours as it answers the owner's size question; (iii) two instruction fixes on dev-10/dev-11. Evidence: attempts.md shift 5; fed matched today's agent + clean-up at 17/18 usable with two more clean pages.
+- (Retired 2026-12-14: 16c ran block judging by owner 'a'; superseded by the agent-capability direction.) 2026-12-13 Next after 16b: (i) 16c fed agent on 40 evaluation sites, ~215 requests; (ii) reduced-input trial on development sites (main-area outline + flagged blocks, context on request), which the manager favours as it answers the owner's size question; (iii) two instruction fixes on dev-10/dev-11. Evidence: attempts.md shift 5; fed matched today's agent + clean-up at 17/18 usable with two more clean pages.
 - 2026-12-13 Exposure note for the 120-page results: the clean-up (M16) was designed on these pages and the feed (16b) was refined while looking at several evaluation sites; report 16c with that disclosed, keep the 6-site trial and fresh captures (M17) as separate evidence.
 
 ### Rejected proposals

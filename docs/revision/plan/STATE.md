@@ -20,8 +20,8 @@
 - [x] Owner chose a; forum rerun: usable 17/18, clean 16, clutter .017 (best arm); 16b done; journal 8b
 - [x] 16c: eval layout maps (671 slices, 25 repaired); dry run; block judging on 40 eval sites (116 req $0.175, 39/40 rules); usable 88/120 alone, 91 + clean-up vs today's 94 / 103; broken pages explained (journal 9). 16c done: today's agent + clean-up stays best
 - [x] Owner 2026-12-14: "Our most gain is from rules. The agent is under untilzies. We need to narrow down focus on improving agent capability" (Decision Log)
-- [ ] Gap diagnosis, no model calls: agent alone fails 26/120 eval pages (22 involve clutter: clutter 15, order+clutter 7; price 2, content+price 1, content 1); clean-up turns 9 usable, 12 clean (8 sites). Per failing page: remaining clutter, seen on p1/p2 or page-specific, selectable site-wide, gate refusal (M10 transcripts: find under workspace/revision/ld-out-m10*, dev-runs/m10). Output: causes table -> lever per cause
-- [ ] Proposed milestone 16d (needs owner OK): agent capability: agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 dev sites first
+- [x] Gap diagnosis (journal 10; stage/diag-gap/causes.txt): 21 of 26 failing pages (9 sites) had the clutter or missing price already in the agent's own preview of its 2 learning pages, in stably named blocks on both pages; gate refused nothing (output mode); 3 sites submitted after one preview. 5 pages not visible to the agent (2 hidden repeated copies, 3 unseen sections/layouts). Upper bound agent alone 115/120. Lever: agent judges its own preview (fed arm targets this); hidden copies -> rule runner (code)
+- [ ] Proposed milestone 16d (question SENT to the owner 2026-12-14 before compaction; no answer yet): agent capability: agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 dev sites first. Budget (ledger 2026-12-14): 56 requests overall left but the dev share has 2 left (999/1001); one arm on 12 dev sites ~50-65 requests (past 4-5.3/site) -> needs new owner approval; correct the earlier 'fits in the 56' claim to the owner
 - [x] Real dev trial (56 requests, $0.08; fed usable 17/18 clean 13 vs today's 16/18, 11; journal entry 5): ld submit --only dilab-5080 --secret DEEPSEEK_API_KEY workspace/revision/ld/m16b-lab.sh (SPLIT=dev SITES=dev-02,dev-04,dev-08,dev-09,dev-10,dev-11 ARMS=ctl,fed CONC=2); merge ledger (prefix check); score ctl vs fed with score-v2 (dev refs corpus/dev/<site>/<id>/reference.json); by eye; show owner (16b owner check)
 
 ## Where the work is
@@ -30,13 +30,13 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-- ld m16b-judge-dry (dry run, no key) from workspace/revision/ld-pack-m16b -> out-jdry/. Check: `cd workspace/revision/ld-pack-m16b && ld wait 309453; ld pull 309453; ld pull 309453; ls out-jdry/run/sites; ld logs 309453 | grep site-done`
+None (gap diagnosis done; eval-23 lab job cancelled after 53 min, preview scores from the local run used).
 
 ## Open questions for the user
 
-Owner directed (2026-12-13): improve the method before expanding; layout first. 6-vs-12 scope and the Purpose text change still open (not blocking).
-
-- [ ] Owner check of the 16b trial; on go: 16c fed agent on the 40 eval sites (~215 requests) from ld-pack-m16b (add corpus/eval + freeze manifest pages), score v6 rules vs + clean-up vs fed (+ clean-up)
+- 16d proposal (sent 2026-12-14 before compaction, no answer): agent alone reaches 103/120 usable on the 40 sites; levers trialled on the 12 dev sites first. Needs new request approval: dev share has 2 left.
+- 6-vs-12 dev-site scope and the Purpose text change still open (not blocking).
+- M17 live capture behind separate approval.
 
 ## Results this shift (6)
 
@@ -51,11 +51,8 @@ Owner directed (2026-12-13): improve the method before expanding; layout first. 
 
 ## Proposed (waiting for the owner)
 
-- Block judging from layout (agent labels layout blocks content/clutter/title/price; code compiles the rule; check on an unseen page), dev trial ~40 requests.
-- 16c: fed agent on the 40 evaluation sites (~215 requests, 215 left). Disclose exposure: M16 designed the clean-up on these 120 pages and 16b refined the feed while looking at several evaluation sites; report the 40-site comparison with that exposure; denominators labelled (rule output vs including basic-reader fallback).
-- Reduced-input trial (manager favours, answers the owner's size question): on development sites, send only the main-area outline plus flagged blocks, with surrounding context on request; compare to the full outline. Budget conflict: ~60 requests + 16c ~215 exceeds the 244 left.
-- Two instruction fixes (keep title region; prefer narrower container) re-tried on dev-10/dev-11 (~12 requests).
-- Accept 6-site scope for 16b, or run the other 6 development sites (~56 requests).
+- (Superseded 2026-12-14: block judging done in 16b/16c; 16c fed-agent run replaced by block judging; options now follow the gap diagnosis.) Candidate levers, conditional on the diagnosis: fed agent on eval (dev evidence only), self-check of the rule's own preview, reduced input, stronger model, executor-level hidden-duplicate removal.
+- Accept 6-site scope for 16b, or run the other 6 development sites.
 - M17 stays behind separate live-capture approval.
 
 ## Reporting rules (carry forward)

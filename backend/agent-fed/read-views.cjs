@@ -19,13 +19,14 @@ READING CHECK. Each preview page has readingCheck. missing lists title, price or
 const norm = s => v3.norm(s.replace(/[\u200B-\u200D\u2060\uFEFF]/g, ''));
 // Exclusions can break a long prose block in the middle. Match its normalized text nodes
 // separately, counting repeated pieces only as often as they occur in the rendered text.
-function kept(node, map, output) {
+function kept(node, map, output, skip = []) {
     const text = norm(map.measure(node).text);
     if (text && output.includes(text)) return true;
     const walker = node.ownerDocument.createTreeWalker(node, 4), offsets = new Map();
     let total = 0, found = 0;
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
         if (!map.allowed.has(t.parentElement) || t.parentElement.closest('input,textarea,select,button')) continue;
+        if (skip.some(n => n.contains(t))) continue;
         const part = norm(t.nodeValue);
         if (!part) continue;
         total += part.length;
@@ -68,9 +69,14 @@ class ReadViews extends withBlocks(Views) {
         // Weight content blocks by size. Titles and prices are separate, with null for unknown.
         const summary = { contentCharacters: 0, contentKeptShare: null, clutterCharactersInOutput: 0, titleKept: null, priceKept: null };
         let contentKept = 0;
+        // Synth2: a parent block is judged on its own text, without the blocks listed inside it.
+        const inner = {};
+        if (this.ownTextOnly) for (const b of this.blockLists[index]) if (b.inside) (inner[b.inside] = inner[b.inside] || []).push(this.blockState[index].nodes.get(b.id));
         for (const [block, { label, cue }] of Object.entries(this.labels[index])) {
-            const node = this.blockState[index].nodes.get(block), { characters } = map.measure(node);
-            const present = kept(node, map, output);
+            const node = this.blockState[index].nodes.get(block), skip = inner[block] || [];
+            const characters = Math.max(0, map.measure(node).characters - skip.reduce((n, c) => n + map.measure(c).characters, 0));
+            if (skip.length && !characters) continue;
+            const present = kept(node, map, output, skip);
             if (label === 'content') {
                 summary.contentCharacters += characters;
                 if (present) contentKept += characters;
@@ -149,11 +155,13 @@ class Read2Views extends ReadViews {
         let budget = NESTED_MAX;
         for (const node of this.blocks(index)) {
             out.push({ node });
-            if (map.measure(node).characters < NESTED_PARENT) continue;
+            const big = map.measure(node).characters >= NESTED_PARENT;
+            if (!big && !this.nestedAnySize) continue;
             const found = [];
             for (const el of node.querySelectorAll('*')) {
                 if (!map.allowed.has(el) || found.some(f => f.contains(el))) continue;
-                const widget = NESTED.has(el.tagName) || NESTED_ROLES.test(el.getAttribute('role') || '') || flagged.has(el);
+                const widget = (big && (NESTED.has(el.tagName) || NESTED_ROLES.test(el.getAttribute('role') || '') || flagged.has(el)))
+                    || (this.nestedAnySize && this.nestedAnySize(el));
                 if (widget && map.measure(el).characters >= NESTED_MIN) found.push(el);
             }
             // Largest first within the page budget, then in document order.
@@ -175,7 +183,7 @@ class Read2Views extends ReadViews {
         response.pages.forEach((page, i) => {
             const c = page.readingCheck;
             if (!c || c.error) return;
-            const big = c.surplus.filter(s => s.characters >= 40).length;
+            const big = c.surplus.filter(s => s.characters >= (this.surplusMin || 40)).length;
             if (big) problems.push(`p${i + 1}:surplus:${big}`);
             if (c.summary.titleKept === false) problems.push(`p${i + 1}:missing-title`);
             if (c.summary.priceKept === false) problems.push(`p${i + 1}:missing-price`);
@@ -194,6 +202,9 @@ class Read2Views extends ReadViews {
 // each remaining surplus block, stepping back through at most 4 ancestors to a precise selector
 // (1-5 matches), kept only when no page loses title, price or more than 0.5% of its content.
 const REPAIR_SCORES = 40;
+// No page loses title, price or more than 0.5% of its content going from scored rule b to a.
+const safe = (a, b) => a.checks.every((c, i) => (c.summary.contentKeptShare ?? 1) >= (b.checks[i].summary.contentKeptShare ?? 1) - 0.005
+    && !(c.summary.titleKept === false && b.checks[i].summary.titleKept !== false) && !(c.summary.priceKept === false && b.checks[i].summary.priceKept !== false));
 // Numbered class or id tokens (page-builder slots, section-10) hold different content on other
 // pages of a site: dev-09 lost its description on p3/p5 to excludes learnt on p1/p2.
 const FRAGILE = /(?:[.#][\w-]*\d[\w-]*)|\[(?:class~?|id)=["'][^"']*\d[^"']*["']\]/;
@@ -220,17 +231,15 @@ class SynthViews extends Read2Views {
         const checks = this.pages.map((_, i) => this.readingCheck(i, rule));
         if (checks.some(c => c.error)) return null;
         let score = 0;
-        for (const { summary: c } of checks) score += (c.contentKeptShare ?? 1) - 2 * c.clutterCharactersInOutput / Math.max(1, c.contentCharacters)
+        for (const { summary: c } of checks) score += 1 - (this.contentWeight || 1) * (1 - (c.contentKeptShare ?? 1)) - 2 * c.clutterCharactersInOutput / Math.max(1, c.contentCharacters)
             - (c.titleKept === false ? 1 : 0) - (c.priceKept === false ? 1 : 0);
         return { score, checks };
     }
     repair(start) {
         let best = start, tries = 0;
         const notes = [];
-        const safe = (a, b) => a.checks.every((c, i) => (c.summary.contentKeptShare ?? 1) >= (b.checks[i].summary.contentKeptShare ?? 1) - 0.005
-            && !(c.summary.titleKept === false && b.checks[i].summary.titleKept !== false) && !(c.summary.priceKept === false && b.checks[i].summary.priceKept !== false));
         for (const [i] of this.pages.entries()) {
-            for (const entry of best.checks[i].surplus.filter(e => e.characters >= 40)) {
+            for (const entry of best.checks[i].surplus.filter(e => e.characters >= (this.surplusMin || 40))) {
                 const node = this.blockState[i].nodes.get(entry.block), size = this.maps[i].measure(node).characters;
                 let fixed = false;
                 for (let up = node, depth = 0; up && up.tagName !== 'BODY' && depth <= 4 && !fixed; up = up.parentElement, depth++) {
@@ -270,12 +279,136 @@ class SynthViews extends Read2Views {
         // Stable candidates first, then by score on both pages.
         const unstable = c => (c.rule.exclude || []).some(fragile);
         list.sort((a, b) => unstable(a) - unstable(b) || b.score - a.score);
-        const { best, notes } = this.repair(list[0]);
+        const tightened = this.tighten ? this.tighten(list[0]) : { best: list[0], notes: null };
+        const { best, notes } = this.repair(tightened.best);
         const subKey = JSON.stringify({ ...submitted, provenance: undefined });
         const sub = list.find(c => JSON.stringify({ ...c.rule, provenance: undefined }) === subKey);
         return { rule: best.rule, notes: { candidates: list.length, chosen: list[0].from, scores: list.map(c => [c.from, +c.score.toFixed(4)]),
-            submittedScore: sub ? +sub.score.toFixed(4) : null, finalScore: +best.score.toFixed(4), repairs: notes } };
+            submittedScore: sub ? +sub.score.toFixed(4) : null, finalScore: +best.score.toFixed(4), repairs: notes, ...(tightened.notes ? { tightened: tightened.notes } : {}) } };
     }
 }
 
-module.exports = { SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+// 2026-12-14, 16d attempt 4 (method 2, AutoCrawler iteration 2: step-down as well as step-back).
+// Attempt 3 kept '.convx__addons-panel' on dev-09 although it removed the specifications on seed
+// p2 (the agent resubmitted; synthesis only added excludes), and on dev-06 a layout-column exclude
+// held the contents list on the seeds but not on p3. Tighten: an exclude that removes reading
+// content on a seed is replaced by the narrowest stable selectors of the clutter it covered (the
+// covered blocks, their ancestors inside the match and descendants two levels down); an exclude
+// that loses nothing gets up to two precise backup selectors naming the clutter widget itself, kept
+// when they cost nothing on the seeds. Content loss weighs 3x in the synthesis score. Alert and
+// notice elements nested in any block are read as their own blocks (dev-02 demo banner inside the
+// title/price block); surplus of 20+ characters counts (a 28-character 'recently viewed' heading).
+const TIGHTEN_SCORES = 50, TIGHTEN_POOL = 12;
+const NOTICE_CLASS = /^(alert|notice|announcement|banner)(?:[-_]|$)/i;
+const READ3_PROMPT = READ2_PROMPT.replace('ads, and metadata', 'ads, site-wide notices or warning banners, and metadata');
+const SYNTH2_GUIDANCE = SYNTH_GUIDANCE.replace('(40+ characters)', '(20+ characters)') + ` Exclude the clutter widget itself by its own class, not a layout column or container around it: an exclude that also removes content on either page is replaced by narrower selectors.`;
+class Synth2Views extends SynthViews {
+    get readPrompt() { return READ3_PROMPT; }
+    get surplusMin() { return 20; }
+    get contentWeight() { return 3; }
+    nestedAnySize(el) {
+        return /^(alert|status)$/.test(el.getAttribute('role') || '') || [...el.classList].some(c => NOTICE_CLASS.test(c));
+    }
+    get ownTextOnly() { return true; }
+    // The innermost labelled block containing node, if any.
+    blockAround(i, node) {
+        let best = null;
+        for (const [block, entry] of Object.entries(this.labels[i])) {
+            const n = this.blockState[i].nodes.get(block);
+            if (n && n !== node && n.contains(node) && (!best || best.node.contains(n))) best = { block, node: n, label: entry.label };
+        }
+        return best;
+    }
+    // Reading blocks of page i inside (or equal to) an element matched by selector.
+    covered(i, selector, label) {
+        let within;
+        try { within = v3.matches(this.pages[i], selector); } catch { return []; }
+        const out = [];
+        for (const [block, entry] of Object.entries(this.labels[i])) {
+            if (label && entry.label !== label) continue;
+            const node = this.blockState[i].nodes.get(block);
+            if (node && within.some(m => m === node || m.contains(node))) out.push({ block, node, label: entry.label, characters: this.maps[i].measure(node).characters });
+        }
+        return out;
+    }
+    // Narrow stable selectors around the clutter blocks an exclude covers, ranked by the clutter
+    // characters they cover on the seeds; any that covers a content, title or price block is dropped.
+    narrowFor(exclude, maxMatches) {
+        const pool = new Map();
+        for (const i of this.pages.keys()) {
+            const outer = (() => { try { return v3.matches(this.pages[i], exclude); } catch { return []; } })();
+            for (const { node } of this.covered(i, exclude, 'clutter')) {
+                const nodes = [node];
+                for (let up = node.parentElement; up && !outer.includes(up) && up.tagName !== 'BODY'; up = up.parentElement) nodes.push(up);
+                for (const child of node.children) { nodes.push(child); for (const grand of child.children) nodes.push(grand); }
+                for (const n of nodes) {
+                    if (this.maps[i].measure(n).characters < NESTED_MIN) continue;
+                    for (const h of this.selectorHints(n)) if (h !== exclude && !fragile(h)) pool.set(h, 0);
+                }
+            }
+        }
+        const ranked = [];
+        for (const selector of pool.keys()) {
+            if (this.pages.some(d => !v3.validSelector(selector, d))) continue;
+            const counts = this.pages.map(d => v3.matches(d, selector).length);
+            if (counts.every(n => !n) || counts.some(n => n > maxMatches)) continue;
+            let clutter = 0, bad = false;
+            for (const i of this.pages.keys()) {
+                const blocks = this.covered(i, selector);
+                for (const b of blocks) if (b.label === 'clutter') clutter += b.characters; else bad = true;
+                // A match inside a block (an add-on label in a panel block) takes that block's label.
+                for (const m of v3.matches(this.pages[i], selector)) {
+                    if (blocks.some(b => m.contains(b.node))) continue;
+                    const host = this.blockAround(i, m);
+                    if (host?.label === 'clutter') clutter += this.maps[i].measure(m).characters; else if (host) bad = true;
+                }
+            }
+            if (!bad && clutter) ranked.push({ selector, clutter });
+        }
+        return ranked.sort((a, b) => b.clutter - a.clutter).slice(0, TIGHTEN_POOL).map(r => r.selector);
+    }
+    tighten(start) {
+        let best = start, tries = 0;
+        const notes = [];
+        const scoreOf = rule => (tries++, this.score(rule));
+        for (const exclude of [...(start.rule.exclude || [])]) {
+            if (tries >= TIGHTEN_SCORES || !(best.rule.exclude || []).includes(exclude)) continue;
+            const without = { ...best.rule, exclude: best.rule.exclude.filter(e => e !== exclude) }, scoredWithout = scoreOf(without);
+            if (!scoredWithout) continue;
+            const losesContent = scoredWithout.checks.some((c, i) => (c.summary.contentKeptShare ?? 1) > (best.checks[i].summary.contentKeptShare ?? 1) + 0.005
+                || (c.summary.titleKept !== false && best.checks[i].summary.titleKept === false) || (c.summary.priceKept !== false && best.checks[i].summary.priceKept === false));
+            if (losesContent) {
+                // Replace: greedy narrow excludes on the rule without the lossy one.
+                let current = { rule: without, ...scoredWithout };
+                const added = [];
+                for (let round = 0; round < 3; round++) {
+                    let pick = null;
+                    for (const selector of this.narrowFor(exclude, 40)) {
+                        if ((current.rule.exclude || []).includes(selector) || tries >= TIGHTEN_SCORES) continue;
+                        const rule = { ...current.rule, exclude: [...(current.rule.exclude || []), selector] }, scored = scoreOf(rule);
+                        if (scored && scored.score > (pick ? pick.score : current.score) + 1e-6 && safe(scored, current)) pick = { rule, ...scored, selector };
+                    }
+                    if (!pick) break;
+                    added.push(pick.selector); current = pick;
+                }
+                if (current.score > best.score + 1e-6) { best = { rule: current.rule, score: current.score, checks: current.checks }; notes.push({ replaced: exclude, by: added }); }
+                else notes.push({ lossy: exclude, kept: true });
+            } else {
+                // Backup: name the clutter widget itself as well, when it costs nothing on the seeds.
+                const outer = this.pages.map(d => { try { return v3.matches(d, exclude); } catch { return []; } });
+                let added = 0;
+                for (const selector of this.narrowFor(exclude, 5)) {
+                    if (added >= 2 || tries >= TIGHTEN_SCORES || (best.rule.exclude || []).includes(selector)) continue;
+                    // A selector matching exactly the exclude's own elements adds nothing.
+                    const same = this.pages.every((d, i) => { const m = v3.matches(d, selector); return m.length === outer[i].length && m.every(n => outer[i].includes(n)); });
+                    if (same) continue;
+                    const rule = { ...best.rule, exclude: [...best.rule.exclude, selector] }, scored = scoreOf(rule);
+                    if (scored && scored.score >= best.score - 1e-6 && safe(scored, best)) { best = { rule, ...scored }; added++; notes.push({ backup: selector, of: exclude }); }
+                }
+            }
+        }
+        return { best, notes };
+    }
+}
+
+module.exports = { Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

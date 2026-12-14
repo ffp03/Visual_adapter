@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -242,4 +242,60 @@ test('numbered class or id excludes are fragile; synth prefers a stable repaired
     const out = views.synthesize(specRule('details.slot-7'));
     assert.deepEqual(out.rule.exclude, ['details[class~="tests"]']);
     assert.match(out.notes.chosen, /-stable$/);
+});
+
+// 2026-12-14 attempt 4 (synth2): a shop whose add-ons panel class also wraps the specifications.
+function shop(n, withSpecs) {
+    const prose = '<p class="about">This keyboard has a gasket mount and a solid aluminium case for typing.</p>'.repeat(5);
+    const addons = '<div class="panel"><label class="addon">Silent switch pack Brown / 45 Switches $10.39</label><label class="addon">Coiled cable Light Purple / Straight $11.99</label></div>';
+    const specs = withSpecs ? '<div class="panel"><div class="specs">Size 121 x 327mm Front Height 21 mm Back Height 34.8 mm Weight 1528 g Battery 4000 mAh Rechargeable</div></div>' : '';
+    return new JSDOM(`<!doctype html><body><main class="item">
+        <div class="buy"><h1>Keyboard ${n}</h1><span class="price">$1${n}9.00</span><div class="alert alert-warning" role="alert">Warning! This is a demo website and prices are not real.</div></div>
+        <div class="about-text">${prose}</div>${addons}${specs}
+        <div class="side"><nav class="toc">Contents Overview Features Specifications Downloads Support Contact</nav></div>
+    </main></body>`, { url: 'https://kb.example/products/' + n });
+}
+const shopRule = (...exclude) => ({ schemaVersion: 3, name: 'Product', applicability: { hostname: 'kb.example', anchors: [{ selector: 'main.item', min: 1, max: 1 }] },
+    regions: [{ role: 'body', selector: 'main.item', multiple: false, required: true }], exclude, reveal: [],
+    provenance: { model: 'scripted', inductionPages: 2, createdAt: '2026-12-14T00:00:00Z' } });
+function shopViews() {
+    const docs = [shop(1, false).window.document, shop(2, true).window.document];
+    const views = new Synth2Views(docs, options);
+    for (const i of [0, 1]) {
+        const page = {};
+        for (const b of views.blockLists[i]) page[b.id] = b.tag === 'h1' ? 'title' : /\$1\d9/.test(b.cue) && b.tag === 'span' ? 'price'
+            : /^(Warning|Silent|Coiled|Contents)/.test(b.cue) ? 'clutter' : 'content';
+        views.setLabels(i, page);
+    }
+    return views;
+}
+
+test('synth2 reads a notice nested in a small block as its own block and names notices in the prompt', () => {
+    const views = shopViews();
+    const alert = views.blockLists[0].find(b => /Warning/.test(b.cue) && b.inside);
+    assert.ok(alert, JSON.stringify(views.blockLists[0].map(b => [b.id, b.tag, b.cue.slice(0, 30), b.inside])));
+    assert.equal(views.readPrompt, READ3_PROMPT);
+    assert.match(READ3_PROMPT, /warning banners/);
+    // Read2 keeps its earlier blocks: no split of the small block.
+    const docs = [shop(1, false).window.document, shop(2, true).window.document];
+    assert.ok(!new Read2Views(docs, options).blockLists[0].some(b => /Warning/.test(b.cue) && b.inside));
+});
+
+test('synth2 replaces an exclude that removes content on a seed with narrow clutter selectors', () => {
+    const views = shopViews();
+    const submitted = shopRule('div.panel', 'div.side', 'div.alert');
+    const lossy = views.readingCheck(1, submitted);
+    assert.ok(lossy.summary.contentKeptShare < 0.97, JSON.stringify(lossy.summary));
+    const out = views.synthesize(submitted);
+    assert.ok(!out.rule.exclude.includes('div.panel'), JSON.stringify([out.rule.exclude, out.notes, views.blockLists.map(l => l.map(b => [b.id, b.tag, b.cue.slice(0, 25), b.inside]))]));
+    assert.ok(out.rule.exclude.some(e => /addon/.test(e)), JSON.stringify(out.rule.exclude));
+    const check = views.readingCheck(1, out.rule);
+    assert.equal(check.summary.contentKeptShare, 1);
+    assert.deepEqual(check.surplus, []);
+    assert.ok(out.notes.tightened.some(n => n.replaced === 'div.panel'), JSON.stringify(out.notes.tightened));
+    // The notice exclude stays: its parent block is judged on its own text (title and price).
+    assert.ok(out.rule.exclude.includes('div.alert'), JSON.stringify(out.rule.exclude));
+    assert.equal(views.readingCheck(0, shopRule('div.alert')).summary.contentKeptShare, 1);
+    // A layout-column exclude that loses nothing gets the widget's own selector as a backup.
+    assert.ok(out.rule.exclude.includes('div.side') && out.rule.exclude.some(e => /toc/.test(e)), JSON.stringify(out.rule.exclude));
 });

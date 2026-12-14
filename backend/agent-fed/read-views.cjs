@@ -61,10 +61,12 @@ class ReadViews extends withBlocks(Views) {
         this.labels[index] = page;
         return skipped;
     }
-    readingCheck(index, rule) {
-        let output;
-        try { output = norm(v3.text(v3.render(this.pages[index], rule))); }
-        catch { return { error: 'render-failed' }; }
+    readingCheck(index, rule, rendered) {
+        let output = rendered;
+        if (output === undefined) {
+            try { output = norm(v3.text(v3.render(this.pages[index], rule))); }
+            catch { return { error: 'render-failed' }; }
+        }
         const map = this.maps[index], missing = [], surplus = [];
         // Weight content blocks by size. Titles and prices are separate, with null for unknown.
         const summary = { contentCharacters: 0, contentKeptShare: null, clutterCharactersInOutput: 0, titleKept: null, priceKept: null };
@@ -233,12 +235,20 @@ class SynthViews extends Read2Views {
         return result;
     }
     score(rule) {
-        let gate;
-        // The gate's verdict only: the full preview (cues, alternatives) is not needed to score and
-        // ran a 7 GB heap out on dev-09's 3 MB pages with tighten (attempt 4, ld 309685).
-        try { gate = v3.gate(this.pages, rule, { inventories: this.inventories, baselines: this.baselines, check: this.check }); } catch { return null; }
-        if (!gate.accepted) return null;
-        const checks = this.pages.map((_, i) => this.readingCheck(i, rule));
+        // With the output check the gate accepts exactly when the rule validates, every region
+        // matches and the output is not empty (G2-G6 are advisory). v3.gate itself retained about
+        // 300 MB per call on dev-09's 3 MB pages (ld 309694/309699), so scoring renders once per page
+        // and reuses that text; the fed loop still gates the synthesized rule in full.
+        const outputs = [];
+        for (const doc of this.pages) {
+            try {
+                if (v3.validate(rule, doc).reasons.length) return null;
+                const text = norm(v3.text(v3.render(doc, rule)));
+                if (!text) return null;
+                outputs.push(text);
+            } catch { return null; }
+        }
+        const checks = this.pages.map((_, i) => this.readingCheck(i, rule, outputs[i]));
         if (checks.some(c => c.error)) return null;
         let score = 0;
         for (const { summary: c } of checks) score += 1 - (this.contentWeight || 1) * (1 - (c.contentKeptShare ?? 1)) - 2 * c.clutterCharactersInOutput / Math.max(1, c.contentCharacters)

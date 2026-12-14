@@ -194,7 +194,20 @@ class Read2Views extends ReadViews {
 // each remaining surplus block, stepping back through at most 4 ancestors to a precise selector
 // (1-5 matches), kept only when no page loses title, price or more than 0.5% of its content.
 const REPAIR_SCORES = 40;
+// Numbered class or id tokens (page-builder slots, section-10) hold different content on other
+// pages of a site: dev-09 lost its description on p3/p5 to excludes learnt on p1/p2.
+const FRAGILE = /(?:[.#][\w-]*\d[\w-]*)|\[(?:class~?|id)=["'][^"']*\d[^"']*["']\]/;
+const fragile = selector => FRAGILE.test(String(selector).replace(/:nth-[\w-]+\([^)]*\)/g, ''));
+const SYNTH_GUIDANCE = READ2_GUIDANCE + ` Exclude selectors must not depend on numbered class or id names (for example a builder slot or section with a digit in its name): such slots hold different content on other pages. A submit with one is returned once; use a stable descriptive class, attribute or a narrower region.`;
 class SynthViews extends Read2Views {
+    reviewSubmit(rule) {
+        const review = super.reviewSubmit(rule), bad = (rule.exclude || []).filter(fragile);
+        if (!bad.length || (this.fragileWarned && !review)) return review;
+        this.fragileWarned = true;
+        const reasons = [...(review?.reasons || []), `fragile-exclude:${bad.length}`];
+        const response = review?.response || this.preview(rule);
+        return { reasons, response: { ...response, fragileExcludes: bad, submitRefused: `${review ? response.submitRefused + ' ' : ''}Fragile excludes with numbered class or id names: ${bad.join(', ')}. Replace them with stable selectors, or submit the same rule again to keep it.` } };
+    }
     preview(rule) {
         const result = super.preview(rule);
         if (result.accepted) (this.candidates = this.candidates || []).push(rule);
@@ -222,7 +235,7 @@ class SynthViews extends Read2Views {
                 let fixed = false;
                 for (let up = node, depth = 0; up && up.tagName !== 'BODY' && depth <= 4 && !fixed; up = up.parentElement, depth++) {
                     if (depth && this.maps[i].measure(up).characters > 1.5 * size + 50) break;
-                    for (const selector of this.selectorHints(up)) {
+                    for (const selector of this.selectorHints(up).filter(h => !fragile(h))) {
                         if (tries >= REPAIR_SCORES) return { best, notes };
                         const count = v3.matches(this.pages[i], selector).length;
                         if (count < 1 || count > 5 || (best.rule.exclude || []).includes(selector)) continue;
@@ -244,10 +257,19 @@ class SynthViews extends Read2Views {
             if (seen.has(key)) continue;
             seen.add(key);
             const scored = this.score(rule);
-            if (scored) list.push({ rule, from: rule === submitted ? 'submitted' : 'preview-' + (k + 1), ...scored });
+            const from = rule === submitted ? 'submitted' : 'preview-' + (k + 1);
+            if (scored) list.push({ rule, from, ...scored });
+            // The same rule without fragile excludes, to be repaired with stable selectors only.
+            const kept = (rule.exclude || []).filter(e => !fragile(e));
+            if (kept.length < (rule.exclude || []).length) {
+                const stripped = { ...rule, exclude: kept }, scoredStripped = this.score(stripped);
+                if (scoredStripped) list.push({ rule: stripped, from: from + '-stable', ...scoredStripped });
+            }
         }
         if (!list.length) return null;
-        list.sort((a, b) => b.score - a.score);
+        // Stable candidates first, then by score on both pages.
+        const unstable = c => (c.rule.exclude || []).some(fragile);
+        list.sort((a, b) => unstable(a) - unstable(b) || b.score - a.score);
         const { best, notes } = this.repair(list[0]);
         const sub = list.find(c => c.from === 'submitted');
         return { rule: best.rule, notes: { candidates: list.length, chosen: list[0].from, scores: list.map(c => [c.from, +c.score.toFixed(4)]),
@@ -255,4 +277,4 @@ class SynthViews extends Read2Views {
     }
 }
 
-module.exports = { SynthViews, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+module.exports = { SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

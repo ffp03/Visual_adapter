@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { SynthViews, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -223,4 +223,23 @@ test('synth keeps the best candidate and repairs remaining surplus with a precis
     assert.deepEqual(views.readingCheck(0, out.rule).surplus, []);
     // Nothing to repair: the cleared rule is kept as it is.
     assert.deepEqual(views.synthesize(specRule('details.tests')).notes.repairs, []);
+});
+
+test('numbered class or id excludes are fragile; synth prefers a stable repaired rule', () => {
+    for (const sel of ['div[class~="pf-24_"]', '.convx__section-10', '#block-7', 'div[id="x2"]']) assert.equal(fragile(sel), true, sel);
+    for (const sel of ['h2', 'li:nth-child(2)', 'details[class~="tests"]', '.product-media', 'ul.breadcrumb']) assert.equal(fragile(sel), false, sel);
+    const docs = [1, 2].map(n => spec(n).window.document);
+    for (const d of docs) d.querySelector('details').classList.add('slot-7');
+    const views = new SynthViews(docs, options);
+    for (const i of [0, 1]) {
+        const page = {};
+        for (const b of views.blockLists[i]) page[b.id] = b.tag === 'h1' ? 'title' : b.tag === 'details' ? 'clutter' : 'content';
+        views.setLabels(i, page);
+    }
+    const first = views.reviewSubmit(specRule('details.slot-7'));
+    assert.deepEqual(first.reasons, ['fragile-exclude:1']);
+    assert.equal(views.reviewSubmit(specRule('details.slot-7')), null);
+    const out = views.synthesize(specRule('details.slot-7'));
+    assert.deepEqual(out.rule.exclude, ['details[class~="tests"]']);
+    assert.match(out.notes.chosen, /-stable$/);
 });

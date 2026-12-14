@@ -255,6 +255,8 @@ class SynthViews extends Read2Views {
             - (c.titleKept === false ? 1 : 0) - (c.priceKept === false ? 1 : 0);
         return { score, checks };
     }
+    // A precise selector: 1-5 matches on the page.
+    repairable(i, selector, count) { return count <= 5; }
     repair(start) {
         let best = start, tries = 0;
         const notes = [];
@@ -267,7 +269,7 @@ class SynthViews extends Read2Views {
                     for (const selector of this.selectorHints(up).filter(h => !fragile(h))) {
                         if (tries >= REPAIR_SCORES) return { best, notes };
                         const count = v3.matches(this.pages[i], selector).length;
-                        if (count < 1 || count > 5 || (best.rule.exclude || []).includes(selector)) continue;
+                        if (count < 1 || !this.repairable(i, selector, count) || (best.rule.exclude || []).includes(selector)) continue;
                         tries++;
                         const rule = { ...best.rule, exclude: [...(best.rule.exclude || []), selector] }, scored = this.score(rule);
                         if (scored && scored.score > best.score + 1e-6 && safe(scored, best)) {
@@ -545,4 +547,38 @@ class CrossViews extends Synth3Views {
     }
 }
 
-module.exports = { CrossViews, Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+// 2026-12-14, 16d attempt 7 (method 3, iteration 2): repair may also use a selector with many matches
+// when every match on both seeds is reading clutter. Attempt 6, dev-07: both readings labelled the
+// W3C test blocks clutter on p2, the writer submitted without excluding them, and repair took only
+// selectors with 1-5 matches, so details.wpt-tests-block (many on p2, ~1,400 on p4) never came in.
+const REPEATED_MAX = 400;
+class Cross2Views extends CrossViews {
+    repairable(i, selector, count) {
+        if (count <= 5) return true;
+        if (count > REPEATED_MAX) return false;
+        this.clutterOnlyCache = this.clutterOnlyCache || new Map();
+        if (!this.clutterOnlyCache.has(selector)) this.clutterOnlyCache.set(selector, this.clutterOnly(selector));
+        return this.clutterOnlyCache.get(selector);
+    }
+    // Every match on every seed is, or lies in, a clutter block, and holds no other block; some clutter.
+    clutterOnly(selector) {
+        let clutter = 0;
+        for (const i of this.pages.keys()) {
+            let found;
+            try { found = v3.matches(this.pages[i], selector); } catch { return false; }
+            if (found.length > REPEATED_MAX) return false;
+            const blocks = this.covered(i, selector);
+            if (blocks.some(b => b.label !== 'clutter')) return false;
+            clutter += blocks.reduce((n, b) => n + b.characters, 0);
+            for (const m of found) {
+                if (blocks.some(b => m.contains(b.node))) continue;
+                const host = this.blockAround(i, m);
+                if (!host || host.label !== 'clutter') return false;
+                clutter += this.maps[i].measure(m).characters;
+            }
+        }
+        return clutter > 0;
+    }
+}
+
+module.exports = { Cross2Views, CrossViews, Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

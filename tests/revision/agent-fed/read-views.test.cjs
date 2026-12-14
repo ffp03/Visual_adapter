@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { CrossViews, Synth3Views, utility, Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { Cross2Views, CrossViews, Synth3Views, utility, Synth2Views, READ3_PROMPT, SynthViews, fragile, ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -379,4 +379,22 @@ test('cross: a single region on an anonymous paragraph is allowed several matche
     const held = page(3, 3);
     assert.throws(() => v3.render(held, docRule), /G1:region-count:1:3/);
     assert.doesNotThrow(() => v3.render(held, out.rule));
+});
+
+test('cross2: repair takes a repeated widget selector when every match on both seeds is reading clutter', () => {
+    const page = n => new JSDOM(`<!doctype html><body><main class="spec"><h1>Nesting ${n}</h1>
+        <section class="body">${Array.from({ length: 8 }, (_, k) => `<p>${'Nested style rules are written inside other rules and apply to descendants. '.repeat(2)}</p><details class="tests"><summary>Tests</summary>nest-00${k}.html (live test) (source)</details>`).join('')}</section>
+        <aside class="note"><details class="example"><summary>Example</summary>This example shows a nested rule with an ampersand selector.</details></aside>
+    </main></body>`, { url: 'https://spec.example/nest/' + n }).window.document;
+    const make = Cls => { const v = new Cls([1, 2].map(page), options);
+        for (const i of [0, 1]) { const l = {}; for (const b of v.blockLists[i]) l[b.id] = b.tag === 'h1' ? 'title' : /^Tests/.test(b.cue) ? 'clutter' : 'content'; v.setLabels(i, l); }
+        return v; };
+    const old = make(CrossViews), wide = make(Cross2Views);
+    assert.ok(!old.synthesize(specRule()).rule.exclude.some(e => /tests/.test(e)));
+    // Bare details also matches the example in the note (content).
+    assert.equal(wide.clutterOnly('details'), false);
+    assert.equal(wide.clutterOnly('details[class~="tests"]'), true);
+    const out = wide.synthesize(specRule());
+    assert.deepEqual(out.rule.exclude, ['details[class~="tests"]'], JSON.stringify(out.notes));
+    for (const i of [0, 1]) { const c = wide.readingCheck(i, out.rule); assert.equal(c.summary.contentKeptShare, 1); assert.deepEqual(c.surplus, []); }
 });

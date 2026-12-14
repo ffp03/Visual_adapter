@@ -465,7 +465,8 @@ const REPEATABLE = new Set(['P', 'LI', 'DD', 'DT', 'TR', 'TD', 'BLOCKQUOTE', 'FI
 const anonymous = el => REPEATABLE.has(el.tagName) && !el.id && !el.classList.length;
 const VARIANT_INVALID = { summary: { contentCharacters: 0, contentKeptShare: 0, clutterCharactersInOutput: 0, titleKept: false, priceKept: false }, missing: [], surplus: [], invalid: true };
 class CrossViews extends Synth3Views {
-    // Groups of sibling elements sharing tag and slot stem, each a list of { el, kind, token }.
+    // Groups of elements sharing tag and slot stem anywhere on the page, each a list of { el, kind, token }
+    // in document order. Not by parent or depth: RFC appendices C and E sit in wrapper divs, D does not.
     slotGroups(i) {
         this.slotCache = this.slotCache || [];
         if (this.slotCache[i]) return this.slotCache[i];
@@ -474,15 +475,13 @@ class CrossViews extends Synth3Views {
             const tokens = [...(el.id ? [['id', el.id]] : []), ...[...el.classList].map(c => ['class', c])];
             for (const [kind, token] of tokens) {
                 const m = SLOT.exec(token);
-                if (!m || !el.parentElement) continue;
-                let byParent = groups.get(el.parentElement);
-                if (!byParent) groups.set(el.parentElement, byParent = new Map());
+                if (!m) continue;
                 const key = `${el.tagName}|${kind}|${m[1]}|${m[3]}`;
-                (byParent.get(key) || byParent.set(key, []).get(key)).push({ el, kind, token });
+                (groups.get(key) || groups.set(key, []).get(key)).push({ el, kind, token });
             }
         }
         const out = [];
-        for (const byParent of groups.values()) for (const list of byParent.values())
+        for (const list of groups.values())
             if (list.length >= 2 && new Set(list.map(e => e.token)).size === list.length && new Set(list.map(e => e.el)).size === list.length) out.push(list);
         return (this.slotCache[i] = out);
     }

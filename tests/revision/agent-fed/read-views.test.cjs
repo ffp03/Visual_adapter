@@ -338,7 +338,7 @@ const v3 = require('../../../extension/procedure-v3.js');
 test('cross: an exclude naming an ordinal slot is replaced by the clutter widget itself', () => {
     const page = n => new JSDOM(`<!doctype html><body><main class="rfc"><h1>Protocol ${n}</h1>
         <section id="section-1"><p>${'The client sends a request line followed by header fields and a body. '.repeat(5)}</p></section>
-        <section id="appendix-A"><h2>Acknowledgements</h2><p>${'Thanks to the working group members who reviewed earlier drafts. '.repeat(3)}</p></section>
+        <div id="acks"><section id="appendix-A"><h2>Acknowledgements</h2><p>${'Thanks to the working group members who reviewed earlier drafts. '.repeat(3)}</p></section></div>
         <section id="appendix-B"><div class="index">Index A C D absolute-form Section 3 chunked Section 6 close Section 9</div></section>
     </main></body>`, { url: 'https://rfc.example/rfc' + n }).window.document;
     const rfcRule = (...exclude) => ({ schemaVersion: 3, name: 'RFC', applicability: { hostname: 'rfc.example', anchors: [{ selector: 'main.rfc', min: 1, max: 1 }] },

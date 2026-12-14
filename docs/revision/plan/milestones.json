@@ -179,6 +179,18 @@
       ]
     },
     {
+      "id": "16d",
+      "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 development sites first",
+      "status": "doing",
+      "owner_checks": true,
+      "check": "First trial: reading-check arm vs today's agent on the 6 untried dev sites (dev-01,03,05,06,07,12), scorer v2 usable/clean + by eye, within +80 requests / $0.15 (owner r 2026-12-14); owner sees it before widening. Final: agent alone >= 103/120 usable on the 40 eval sites (separate approval).",
+      "evidence": "Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11.",
+      "read": [
+        "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
+        ".research/personal/findings/llm-web-extraction-rule-induction/"
+      ]
+    },
+    {
       "id": "17",
       "title": "Durability: saved rules applied to fresh captures of the 40 sites",
       "status": "todo",

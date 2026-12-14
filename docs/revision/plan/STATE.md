@@ -32,11 +32,11 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-None (gap diagnosis done; eval-23 lab job cancelled after 53 min, preview scores from the local run used).
+- Codex build of the reading-check arm (brief scratchpad codex-read-arm.md, log codex-read-arm.out; codex-remote run, effort high). On finish: review patch, apply, node --test tests/revision/agent-fed/*.test.cjs, offline dry run on ld (ARMS=ctl,read SITES=dev-01,dev-03,dev-05,dev-06,dev-07,dev-12), then paid trial (+80 req / $0.15 approved, owner r 2026-12-14).
 
 ## Open questions for the user
 
-- 16d proposal (sent 2026-12-14 before compaction, no answer): agent alone reaches 103/120 usable on the 40 sites; levers trialled on the 12 dev sites first. Needs new request approval: dev share has 2 left.
+- 16d APPROVED (owner r 2026-12-14) with the reading-check trial and +80 requests / $0.15.
 - 6-vs-12 dev-site scope and the Purpose text change still open (not blocking).
 - M17 live capture behind separate approval.
 

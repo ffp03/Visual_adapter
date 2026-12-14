@@ -104,6 +104,18 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             accounting.failures++;ledger.outcome(generated.ledgerId,'invalid',['final-turn-must-submit']);history.push({turn,action:action.action,outcome:'invalid'});
             return finish(false,'final-turn-must-submit');
         }
+        if(action.action==='submit' && views.reviewSubmit && turn<maxTurns) {
+            // Read2 (2026-12-14): a submit whose reading check is not cleared comes back once as a preview.
+            const review=views.reviewSubmit(action.rule);
+            if(review) {
+                ledger.outcome(generated.ledgerId,'reading-refused',review.reasons);
+                history.push({turn,action:'submit',outcome:'reading-refused',reasons:review.reasons});
+                actionLog.push(JSON.stringify({turn,...action,outcome:'reading-refused'}));
+                observation={response:review.response,remainingTurns:maxTurns-turn,mustSubmit:turn===maxTurns-1};
+                onEvent({event:'action-result',site,mode,provider:runner.provider,turn,action:'submit',outcome:'reading-refused'});
+                continue;
+            }
+        }
         if(action.action==='submit') {
             const gate=v3.gate(pages,action.rule,{inventories:views.inventories,mode,baselines:views.baselines,check});
             const outcome=gate.accepted ? 'accepted' : gate.reasons.some(r=>r.includes('runtime-error')) ? 'runtime-error' : (gate.reasons.some(r=>r.includes('G1:')) ? 'invalid' : 'gate-rejected');

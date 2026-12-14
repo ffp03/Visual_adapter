@@ -39,12 +39,13 @@ class ReadViews extends withBlocks(Views) {
     constructor(pages, options) {
         super(pages, options);
         this.labels = pages.map(() => ({}));
-        this.blockLists = pages.map((_, i) => this.blocks(i).map(node => {
+        this.blockLists = pages.map((_, i) => this.readingBlocks(i).map(({ node, inside }) => {
             const { text, characters } = this.maps[i].measure(node);
             return { id: this.blockId(i, node), tag: node.tagName.toLowerCase(), characters,
-                cue: redact(text).slice(0, 100), flag: this.flagFor(i, node) || undefined };
+                cue: redact(text).slice(0, 100), flag: this.flagFor(i, node) || undefined, inside };
         }));
     }
+    readingBlocks(index) { return this.blocks(index).map(node => ({ node })); }
     setLabels(index, labels) {
         if (!labels || typeof labels !== 'object' || Array.isArray(labels)) throw Error('invalid-labels');
         // A stray id or label skips that entry only; one slip should not discard the page's reading.
@@ -110,7 +111,7 @@ class ReadViews extends withBlocks(Views) {
 async function prepareReading({ views, pages, request, ledger, accounting, history }) {
     for (const [i, doc] of pages.entries()) {
         const turn = 'reading-p' + (i + 1);
-        const messages = [{ role: 'system', content: READ_PROMPT }, { role: 'user', content: JSON.stringify({
+        const messages = [{ role: 'system', content: views.readPrompt || READ_PROMPT }, { role: 'user', content: JSON.stringify({
             hostname: doc.location.hostname, page: i + 1, blocks: views.blockLists[i] }) }];
         const { generated, failure } = await request(turn, messages);
         if (failure) return failure;
@@ -128,4 +129,61 @@ async function prepareReading({ views, pages, request, ledger, accounting, histo
     }
 }
 
-module.exports = { ReadViews, prepareReading, READ_PROMPT, READ_GUIDANCE };
+// 2026-12-14, 16d attempt 2 (method 1, XPath Agent, iteration 2). The first trial showed that the
+// reading cannot point at clutter nested inside a large content block (W3C test listings, one
+// block for a whole spec page) and that the writer submits with surplus still listed. Read2 lists
+// widget-like parts nested in large blocks as their own blocks (marked inside=<parent>), names
+// the reference guideline's clutter kinds in the reading prompt, and returns a submit whose
+// reading check is not cleared once as a preview (XPath Agent's Missing/Surplus rounds); the same
+// rule submitted again is kept.
+const READ2_PROMPT = READ_PROMPT.replace('consent or embed placeholders and ads.',
+    'consent or embed placeholders and ads, and metadata or tooling around the text: update or change history, last-updated logs, author bios, page feedback, print/email prompts, test or implementation-status listings. A block marked inside=<id> is nested in block <id>; label it separately (clutter inside content is common).');
+const READ2_GUIDANCE = READ_GUIDANCE + ` A submit whose reading check still lists surplus blocks (40+ characters), a missing title or price, or less than 97% of the content is returned once as a preview with submitRefused; fix it and submit, or submit the same rule again to keep it.`;
+const NESTED = new Set(['DETAILS', 'ASIDE', 'NAV', 'FORM', 'IFRAME', 'FOOTER', 'HEADER']);
+const NESTED_ROLES = /^(complementary|navigation|banner|contentinfo|search|dialog)$/;
+const NESTED_MIN = 20, NESTED_PARENT = 1000, NESTED_MAX = 60;
+class Read2Views extends ReadViews {
+    get readPrompt() { return READ2_PROMPT; }
+    readingBlocks(index) {
+        const map = this.maps[index], flagged = this.flags[index], out = [];
+        let budget = NESTED_MAX;
+        for (const node of this.blocks(index)) {
+            out.push({ node });
+            if (map.measure(node).characters < NESTED_PARENT) continue;
+            const found = [];
+            for (const el of node.querySelectorAll('*')) {
+                if (!map.allowed.has(el) || found.some(f => f.contains(el))) continue;
+                const widget = NESTED.has(el.tagName) || NESTED_ROLES.test(el.getAttribute('role') || '') || flagged.has(el);
+                if (widget && map.measure(el).characters >= NESTED_MIN) found.push(el);
+            }
+            // Largest first within the page budget, then in document order.
+            const keep = new Set(found.sort((a, b) => map.measure(b).characters - map.measure(a).characters).slice(0, Math.max(0, budget)));
+            budget -= keep.size;
+            const parent = this.blockId(index, node);
+            for (const el of node.querySelectorAll('*')) if (keep.has(el)) out.push({ node: el, inside: parent });
+        }
+        return out;
+    }
+    reviewSubmit(rule) {
+        this.refused = this.refused || new Set();
+        const key = JSON.stringify(rule);
+        if (this.refused.has(key) || this.refused.size >= 2) return null;
+        const response = this.preview(rule);
+        if (!response.accepted) return null; // the gate decides
+        const problems = [];
+        response.pages.forEach((page, i) => {
+            const c = page.readingCheck;
+            if (!c || c.error) return;
+            const big = c.surplus.filter(s => s.characters >= 40).length;
+            if (big) problems.push(`p${i + 1}:surplus:${big}`);
+            if (c.summary.titleKept === false) problems.push(`p${i + 1}:missing-title`);
+            if (c.summary.priceKept === false) problems.push(`p${i + 1}:missing-price`);
+            if (c.summary.contentKeptShare !== null && c.summary.contentKeptShare < 0.97) problems.push(`p${i + 1}:missing-content`);
+        });
+        if (!problems.length) return null;
+        this.refused.add(key);
+        return { reasons: problems, response: { ...response, submitRefused: `Reading check not cleared (${problems.join(', ')}). Fix the listed surplus/missing blocks and submit, or submit this same rule again to keep it.` } };
+    }
+}
+
+module.exports = { ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

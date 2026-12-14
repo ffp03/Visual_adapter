@@ -6,7 +6,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { JSDOM } = require('jsdom');
 const { BudgetError, hash } = require('../../../backend/agent/ledger.cjs');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
-const { ReadViews, READ_GUIDANCE, READ_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
+const { ReadViews, Read2Views, READ_GUIDANCE, READ_PROMPT, READ2_PROMPT, prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { runSite, FedRegistry } = require('../../../backend/agent-fed/fed-run.cjs');
 
 const options = { mode: 'P4', check: 'output' };
@@ -165,4 +165,44 @@ test('a stray block id or label skips only that entry', () => {
     assert.equal(skipped, 2);
     assert.deepEqual(Object.keys(views.labels[0]), [ids[0]]);
     assert.throws(() => views.setLabels(1, { b999: 'content' }), /invalid-labels/);
+});
+
+// 2026-12-14, 16d attempt 2: widgets nested in a large prose block get their own reading block,
+// and an uncleared submit comes back once.
+function spec(n) {
+    const para = '<p>Flex items are laid out along the main axis of the flex container in order.</p>';
+    return new JSDOM(`<!doctype html><body><main class="spec"><h1>Flex ${n}</h1>
+        <section class="body">${para.repeat(10)}<blockquote>${para}<details class="tests"><summary>Tests</summary>flex-001.html (live test) (source) flex-002.html</details></blockquote>${para.repeat(6)}</section>
+    </main></body>`, { url: 'https://spec.example/flex/' + n });
+}
+const specRule = (...exclude) => ({ schemaVersion: 3, name: 'Spec', applicability: { hostname: 'spec.example', anchors: [{ selector: 'main.spec', min: 1, max: 1 }] },
+    regions: [{ role: 'body', selector: 'main.spec', multiple: false, required: true }], exclude, reveal: [],
+    provenance: { model: 'scripted', inductionPages: 2, createdAt: '2026-12-14T00:00:00Z' } });
+
+test('read2 lists a nested widget inside a large block and names guideline clutter kinds', () => {
+    const docs = [1, 2].map(n => spec(n).window.document);
+    const views = new Read2Views(docs, options), list = views.blockLists[0];
+    const nested = list.find(b => b.tag === 'details');
+    assert.ok(nested, JSON.stringify(list));
+    assert.ok(list.some(b => b.id === nested.inside && b.characters > nested.characters));
+    assert.match(READ2_PROMPT, /test or implementation-status listings/);
+    assert.equal(views.readPrompt, READ2_PROMPT);
+    assert.equal(new ReadViews(docs, options).blockLists[0].some(b => b.tag === 'details'), false);
+});
+
+test('read2 returns an uncleared submit once, keeps it when resubmitted, and passes a cleared one', () => {
+    const docs = [1, 2].map(n => spec(n).window.document);
+    const views = new Read2Views(docs, options);
+    for (const i of [0, 1]) {
+        const page = {};
+        for (const b of views.blockLists[i]) page[b.id] = b.tag === 'h1' ? 'title' : b.tag === 'details' ? 'clutter' : 'content';
+        views.setLabels(i, page);
+    }
+    const first = views.reviewSubmit(specRule());
+    assert.deepEqual(first.reasons, ['p1:surplus:1', 'p2:surplus:1']);
+    assert.match(first.response.submitRefused, /submit this same rule again/);
+    assert.equal(views.reviewSubmit(specRule()), null);
+    const cleared = new Read2Views(docs, options);
+    cleared.labels = views.labels;
+    assert.equal(cleared.reviewSubmit(specRule('details.tests')), null);
 });

@@ -16,5 +16,23 @@
     "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-2[2-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-30/*/reference-lint.json | wc -l (45 = done)",
     "on_result": "lint all 45, read notes dev-annotation-notes-dev-22.md, spot-check 2 references by eye; report actual Codex usage",
     "id": "b6cd9f63d3a64fb39fe257233c24aaa4"
+  },
+  {
+    "what": "16e dry run ld 309857 (18 new dev sites, ctl+cross2, no key)",
+    "check": "ld jobs | grep 309857",
+    "on_result": "36 sites x arms ok in out-e-dry/run/rows.jsonl -> submit paid run (STATE.md Running line)",
+    "id": "e3a5ca33ba54499da9291efe32693d96"
+  },
+  {
+    "what": "16e paid baselines ld 309858 (dev-13..30, ctl+cross2, DeepSeek; pack out-e-base; started 05:02 UTC)",
+    "check": "ld jobs | grep 309858; ld logs 309858 | grep -c site-done (36 = done)",
+    "on_result": "ld pull twice; merge ledger from out-e-base/stage/workspace/revision/ledger.jsonl with prefix check; score once references are linted",
+    "id": "c80543e2943e47358f875d197e29a5d1"
+  },
+  {
+    "what": "16e dev-27 replacement: Codex refs worker (tag 6dfe4662, 45 min) + ld 309861 baselines ctl+cross2 (out-e-base27)",
+    "check": "systemctl list-units --no-legend | grep codex-job; ld jobs | grep 309861",
+    "on_result": "merge ledger (prefix check), copy run to results/m16e-base27-dev; lint whole dev corpus (node tests/revision/capture/check-reference.cjs --json, read-only), spot-check 2 references by eye; score",
+    "id": "f0803b71ec6f41a7bec08e1489d02203"
   }
 ]

@@ -1,8 +1,20 @@
 [
- {
-  "what": "16e capture of 17 new dev sites (local Playwright Chromium, tracked bg task; started 03:58 UTC 2026-12-15)",
-  "check": "tail workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt; ls workspace/revision/corpus/dev | wc -l",
-  "on_result": "replace any rejected site (respect robots; no bypass), spot-check one screenshot per page type, lock the check set (sites.json set=check) before tuning; then 2 reference workers via sudo codex-job on claude-host (documented codex-remote route for git-ignored data; captures stay in place) with briefs workspace/revision/briefs/WP-E1-dev-13.md and WP-E1-dev-22.md after codex-budget GO, announced with the 5%/day threshold",
-  "id": "16e-capture"
- }
+  {
+    "what": "16e capture of 17 new dev sites (local Playwright Chromium, tracked bg task; started 03:58 UTC 2026-12-15)",
+    "check": "tail workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt; ls workspace/revision/corpus/dev | wc -l",
+    "on_result": "replace any rejected site (respect robots; no bypass), spot-check one screenshot per page type, lock the check set (sites.json set=check) before tuning; then 2 reference workers via sudo codex-job on claude-host (documented codex-remote route for git-ignored data; captures stay in place) with briefs workspace/revision/briefs/WP-E1-dev-13.md and WP-E1-dev-22.md after codex-budget GO, announced with the 5%/day threshold",
+    "id": "16e-capture"
+  },
+  {
+    "what": "16e reference worker dev-13..dev-21 (sudo codex-job tag b01b0c3e, effort high, timeout 3 h; started 04:24 UTC 2026-12-15)",
+    "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-1[3-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-2[01]/*/reference-lint.json | wc -l (45 = done)",
+    "on_result": "lint all 45 (validateReference + L1-L6), read notes workspace/revision/corpus/dev-annotation-notes-dev-13.md, spot-check 2 references by eye; report actual Codex usage",
+    "id": "f31a02c5b1e74ea693aa4e7e0d543f7a"
+  },
+  {
+    "what": "16e reference worker dev-22..dev-30 (sudo codex-job tag b8d432e2, effort high, timeout 3 h; started 04:25 UTC 2026-12-15)",
+    "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-2[2-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-30/*/reference-lint.json | wc -l (45 = done)",
+    "on_result": "lint all 45, read notes dev-annotation-notes-dev-22.md, spot-check 2 references by eye; report actual Codex usage",
+    "id": "b6cd9f63d3a64fb39fe257233c24aaa4"
+  }
 ]

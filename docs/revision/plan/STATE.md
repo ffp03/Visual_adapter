@@ -47,7 +47,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Nothing running (2026-12-15 05:55 UTC). 16e complete except the owner check; owner report sent (journal entry 15).
+Nothing running (2026-12-15 06:20 UTC). 16e done (owner R); 16d resumed, next the cross3 lever trial (shifts/2026-12-15-14.md Next). Check: `ld jobs | head -5; systemctl list-units --no-legend | grep codex-job`
 
 Note: finished.json 'exit 1' entries for 309704/309710/309722 are follow-up monitor exits; the ld jobs themselves ended done (exit 0).
 

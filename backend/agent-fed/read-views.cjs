@@ -222,13 +222,19 @@ const fragile = selector => FRAGILE.test(String(selector).replace(/:nth-[\w-]+\(
 const SYNTH_GUIDANCE = READ2_GUIDANCE + ` Exclude selectors must not depend on numbered class or id names (for example a builder slot or section with a digit in its name): such slots hold different content on other pages. A submit with one is returned once; use a stable descriptive class, attribute or a narrower region.`;
 class SynthViews extends Read2Views {
     reviewSubmit(rule) {
-        const review = super.reviewSubmit(rule), bad = (rule.exclude || []).filter(fragile);
+        const review = super.reviewSubmit(rule), bad = (rule.exclude || []).filter(e => this.unstableExclude(e));
         if (!bad.length || (this.fragileWarned && !review)) return review;
         this.fragileWarned = true;
         const reasons = [...(review?.reasons || []), `fragile-exclude:${bad.length}`];
         const response = review?.response || this.preview(rule);
-        return { reasons, response: { ...response, fragileExcludes: bad, submitRefused: `${review ? response.submitRefused + ' ' : ''}Fragile excludes with numbered class or id names: ${bad.join(', ')}. Replace them with stable selectors, or submit the same rule again to keep it.` } };
+        return { reasons, response: { ...response, fragileExcludes: bad, submitRefused: `${review ? response.submitRefused + ' ' : ''}${this.unstableNote}: ${bad.join(', ')}. Replace them with stable selectors, or submit the same rule again to keep it.` } };
     }
+    // Hooks (2026-12-15, cross3): which excludes are unstable, and which selector hints repair and
+    // tighten may use. The defaults keep the earlier arms as they ran.
+    unstableExclude(selector) { return fragile(selector); }
+    get unstableNote() { return 'Fragile excludes with numbered class or id names'; }
+    repairHintOk(selector) { return !fragile(selector); }
+    narrowHintOk(selector) { return !fragile(selector) && !utility(selector); }
     preview(rule) {
         const result = super.preview(rule);
         if (result.accepted) (this.candidates = this.candidates || []).push(rule);
@@ -266,7 +272,7 @@ class SynthViews extends Read2Views {
                 let fixed = false;
                 for (let up = node, depth = 0; up && up.tagName !== 'BODY' && depth <= 4 && !fixed; up = up.parentElement, depth++) {
                     if (depth && this.maps[i].measure(up).characters > 1.5 * size + 50) break;
-                    for (const selector of this.selectorHints(up).filter(h => !fragile(h))) {
+                    for (const selector of this.selectorHints(up).filter(h => this.repairHintOk(h))) {
                         if (tries >= REPAIR_SCORES) return { best, notes };
                         const count = v3.matches(this.pages[i], selector).length;
                         if (count < 1 || !this.repairable(i, selector, count, entry.block) || (best.rule.exclude || []).includes(selector)) continue;
@@ -291,7 +297,7 @@ class SynthViews extends Read2Views {
             const from = rule === submitted ? 'submitted' : 'preview-' + (k + 1);
             if (scored) list.push({ rule, from, ...scored });
             // The same rule without fragile excludes, to be repaired with stable selectors only.
-            const kept = (rule.exclude || []).filter(e => !fragile(e));
+            const kept = (rule.exclude || []).filter(e => !this.unstableExclude(e));
             if (kept.length < (rule.exclude || []).length) {
                 const stripped = { ...rule, exclude: kept }, scoredStripped = this.score(stripped);
                 if (scoredStripped) list.push({ rule: stripped, from: from + '-stable', ...scoredStripped });
@@ -299,7 +305,7 @@ class SynthViews extends Read2Views {
         }
         if (!list.length) return null;
         // Stable candidates first, then by score on both pages.
-        const unstable = c => (c.rule.exclude || []).some(fragile);
+        const unstable = c => (c.rule.exclude || []).some(e => this.unstableExclude(e));
         list.sort((a, b) => unstable(a) - unstable(b) || b.score - a.score);
         const tightened = this.tighten ? this.tighten(list[0]) : { best: list[0], notes: null };
         const { best, notes } = this.repair(tightened.best);
@@ -369,7 +375,7 @@ class Synth2Views extends SynthViews {
                 for (const child of node.children) { nodes.push(child); for (const grand of child.children) nodes.push(grand); }
                 for (const n of nodes) {
                     if (this.maps[i].measure(n).characters < NESTED_MIN) continue;
-                    for (const h of this.selectorHints(n)) if (h !== exclude && !fragile(h) && !utility(h)) pool.set(h, 0);
+                    for (const h of this.selectorHints(n)) if (h !== exclude && this.narrowHintOk(h)) pool.set(h, 0);
                 }
             }
         }
@@ -586,4 +592,68 @@ class Cross2Views extends CrossViews {
     }
 }
 
-module.exports = { Cross2Views, CrossViews, Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };
+// 2026-12-15, 16d cross3 (lever trial on the 10 new tuning sites, after 16e). Selectors that name no
+// widget hold content on other pages of a site while costing nothing on the two seeds:
+//  - Tailwind classes behind a responsive or state prefix escaped the utility filter: tighten added
+//    div[class~="md:items-start"] and div.flex.flex-col.md:flex-row as backups on dev-17 (iFixit);
+//  - repair had no utility filter: div.mb-md / div.mb-sm wrapped the title on eval-12;
+//  - bare generic class names: div.section (eval-30), div.location (eval-38);
+//  - a bare tag under a container: section#product-overview ul matched one list on seed p1 and every
+//    feature list on p3-p5 (dev-17, 434-789 reference characters per page).
+// Weak selectors are never added by tighten or repair; the writer's weak excludes are refused once
+// at submit (like numbered ones), and synthesis prefers the candidate without them.
+const GENERIC = /^(sections?|locations?|wrapper|wrap|inner|outer|layout|columns?|regions?|area|holder|box|block|main|page|body|contents?|panel|module|component|element|part|items?|list|stack|cluster|cell|unit)$/;
+const NAMED_TAGS = new Set(['aside', 'nav', 'footer', 'header', 'form', 'button', 'iframe', 'dialog', 'noscript', 'select', 'input', 'svg', 'script', 'style', 'template', 'video', 'audio', 'object', 'embed']);
+// Split a selector into compounds and the combinators before them, outside brackets and parentheses.
+function compounds(selector) {
+    const out = [];
+    let depth = 0, cur = '', comb = ' ';
+    for (const ch of String(selector).trim()) {
+        if (ch === '[' || ch === '(') depth++;
+        if (ch === ']' || ch === ')') depth--;
+        if (!depth && /[\s>+~]/.test(ch)) {
+            if (cur) { out.push({ comb, text: cur }); cur = ''; comb = ' '; }
+            if (ch !== ' ' && !/\s/.test(ch)) comb = ch;
+            continue;
+        }
+        cur += ch;
+    }
+    if (cur) out.push({ comb, text: cur });
+    return out;
+}
+const weakOne = selector => {
+    const parts = compounds(selector);
+    if (!parts.length) return false;
+    const last = parts.at(-1);
+    // Drop pseudo-classes and their arguments (:has(...), :not(...)) outside attribute brackets.
+    let subject = '', depth = 0, skip = 0;
+    for (let k = 0; k < last.text.length; k++) {
+        const ch = last.text[k];
+        if (ch === '[') depth++;
+        if (ch === ']') depth--;
+        if (!depth && ch === ':' && last.text[k - 1] !== '\\') { skip = 1; continue; }
+        if (skip) { if (ch === '(') skip++; else if (ch === ')') { skip--; if (skip === 1) skip = 0; continue; } else if (skip === 1 && /[.#[]/.test(ch)) skip = 0; else continue; }
+        subject += ch;
+    }
+    if (/#/.test(subject.replace(/\[[^\]]*\]/g, ''))) return false;
+    const attrs = [...subject.matchAll(/\[\s*([\w-]+)\s*([~|^$*]?=)?\s*(?:"([^"]*)"|'([^']*)'|([^\]\s]*))?\s*\]/g)];
+    if (attrs.some(a => a[1] !== 'class')) return false;
+    const classes = [...attrs.flatMap(a => (a[3] ?? a[4] ?? a[5] ?? '').split(/\s+/)), ...[...subject.replace(/\[[^\]]*\]/g, '').matchAll(/\.((?:\\.|[\w-])+)/g)].map(m => m[1].replace(/\\/g, ''))].filter(Boolean);
+    const tag = (/^[a-z][\w-]*/i.exec(subject) || [''])[0].toLowerCase();
+    if (!classes.length) {
+        if (!tag || tag.includes('-') || NAMED_TAGS.has(tag)) return false;
+        // A bare tag right after an id'd element (h2#sotd + div) is one element.
+        const prev = parts.at(-2);
+        return !(last.comb === '+' && prev && /#/.test(prev.text.replace(/\[[^\]]*\]/g, '')));
+    }
+    return classes.map(c => c.replace(/^(?:[\w-]+:)+/, '').replace(/^!/, '')).every(c => UTILITY.test(c) || GENERIC.test(c) || /[[\]/]/.test(c));
+};
+const weak = selector => String(selector).split(',').some(s => s.trim() && weakOne(s));
+class Cross3Views extends Cross2Views {
+    unstableExclude(selector) { return fragile(selector) || weak(selector); }
+    get unstableNote() { return 'Unstable excludes (numbered class or id names, layout or utility classes such as flex or md:..., generic names such as section, or a bare tag such as ul inside a container; they match different content on other pages)'; }
+    repairHintOk(selector) { return !fragile(selector) && !weak(selector); }
+    narrowHintOk(selector) { return !fragile(selector) && !weak(selector); }
+}
+
+module.exports = { Cross3Views, weak, Cross2Views, CrossViews, Synth3Views, utility, Synth2Views, SYNTH2_GUIDANCE, READ3_PROMPT, SynthViews, SYNTH_GUIDANCE, fragile, ReadViews, Read2Views, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE };

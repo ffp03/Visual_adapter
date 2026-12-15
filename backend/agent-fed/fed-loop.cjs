@@ -36,7 +36,7 @@ function parseAction(result) {
     return action;
 }
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
-    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare } = {}) {
+    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false } = {}) {
     if (!runner || typeof runner.generate !== 'function') throw Error('runner-required');
     if(policy==='runtime'&&!require('../agent/runtime.cjs').isRuntimeLedger(ledger))throw new BoundaryError('runtime-guard-required');
     const owned=[];let records;
@@ -69,13 +69,20 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
         accounting.costEstimate+=result.costEstimate||0;
         if(usage) { accounting.reportedUsageRequests++;accounting.promptTokens+=usage.prompt;accounting.completionTokens+=usage.completion;accounting.cachedTokens+=usage.cached; }
     }
-    async function request(turn, messages) {
+    async function request(turn, messages, retried = false) {
         try {
             onEvent({event:'request-start',site,mode,provider:runner.provider,turn});
-            const generated = await ledger.run(runner,messages,{...provenance, policy, experimentPolicy:mode,site,...(pageIds?{pageIds,pageSourceHashes:records.map(p=>p.sha256)}:{}),turn });
+            const generated = await ledger.run(runner,messages,{...provenance, policy, experimentPolicy:mode,site,...(pageIds?{pageIds,pageSourceHashes:records.map(p=>p.sha256)}:{}),turn:retried?turn+'-retry':turn });
             account(turn, generated, true);
             return { generated };
         } catch (error) {
+            // 2026-12-15 (16d cross3): an empty or cut-off reply (dev-20 turn 1: 558 reasoning tokens,
+            // no content; eval-22 output limit) is asked again once with a short-reply note. The
+            // failed request counts as a request, not a turn.
+            if (retryIncomplete && !retried && (error.message==='provider-incomplete-action' || error.code==='output-limit')) {
+                account('retry', error, true); accounting.failures++; history.push({turn,outcome:'retried',reason:error.message});
+                return request(turn, [...messages,{role:'user',content:JSON.stringify({error:error.message,note:'Your previous reply was empty or cut off. Reply now with the JSON answer only, kept short; keep any reasoning brief.'})}], true);
+            }
             account(turn, error, !['BudgetError','BoundaryError'].includes(error.name));
             const outcome=error.name==='BoundaryError'?'boundary':error.name==='BudgetError'?'budget':error.code==='output-limit'?'output-limit':'provider-error';
             accounting.failures++; history.push({turn,outcome,reason:error.message});

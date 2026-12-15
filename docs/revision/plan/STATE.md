@@ -75,3 +75,5 @@ Note: finished.json 'exit 1' entries for 309704/309710/309722 are follow-up moni
 ## Paid-run submit line (attempt 6, copy for attempt 7 with cross2/out-cross2)
 
 `cd /home/randy/Dev/Visual_adapter && cmp workspace/revision/ledger.jsonl workspace/revision/ld-pack-m16b/workspace/revision/ledger.jsonl && diff -rq backend/agent-fed workspace/revision/ld-pack-m16b/backend/agent-fed && cd workspace/revision/ld-pack-m16b && S=$(python3 -c "print(','.join(f'dev-{i:02d}' for i in range(1,13)))") && ld submit --name m16d-cross-dev --only dilab-5080 --reason "DeepSeek route" --secret DEEPSEEK_API_KEY --mem 14G --cpus 2 --outputs out-cross --expect 40m -- bash -c "mkdir -p out-cross/run && env STAGE=out-cross SPLIT=dev SITES=$S ARMS=cross OUT=out-cross/run CONC=2 HEAP=11000 bash workspace/revision/ld/m16b-lab.sh"`
+
+Capture result 2026-12-15 ~04:2x UTC: 17 of 18 new sites captured with 5 pages each (dev-13..dev-29). dev-30 (openlibrary.org subjects, check set, Listing) rejected by L5 (redirect away from the requested family) on its first page: replace with another public listing site (robots respected), then continue 16e.

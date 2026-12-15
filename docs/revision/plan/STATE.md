@@ -54,7 +54,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-16d cross3 DRY RUN on ld (10 new tuning sites, no key, out-c3dry) started 2026-12-15 15:2x UTC; then the paid trial (same line with --only dilab-5080 --reason "DeepSeek route" --secret DEEPSEEK_API_KEY, no DRY, out-c3), then m16d-after.sh <job> out-c3 cross3 and m16e-report.py vs cross2 18/30. Check: `ld jobs | head -5; systemctl list-units --no-legend | grep codex-job`
+16d cross3 PAID TRIAL ld 309974 (10 new tuning sites, out-c3) started 2026-12-15 14:28 UTC; dry run 309973 clean (6/10 scripted accepted, refusals = placeholder-rule sites as in 16e). After: m16d-after.sh 309974 out-c3 cross3 (running as a background wait: merges ledger, scores stage/m16d-out-c3-P4-cross3), then m16e-report.py cross3 vs cross2 18/30.
 
 Note: finished.json 'exit 1' entries for 309704/309710/309722 are follow-up monitor exits; the ld jobs themselves ended done (exit 0).
 

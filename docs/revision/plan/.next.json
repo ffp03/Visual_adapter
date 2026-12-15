@@ -1,6 +1,6 @@
 {
-  "step": "16d (resumed, owner R 2026-12-15): diagnose cross2 fails on the 10 new tuning sites from saved run files (no model calls): dev-20 refused rule, dev-17 content loss + kept panels, dev-21/26/29 borderline clutter; pick one lever; smallest trial on the 10 new tuning sites",
-  "at": "2026-12-15T13:25:12.484699+00:00",
+  "step": "16d lever trial cross3 on the 10 new tuning sites (see shifts/2026-12-15-14.md Next): utility-class filter for tighten backups/repair excludes + one retry on cut-off replies; offline synthesis replay on saved cross2 readings first (dev-17), then dry run, then paid trial (~80 requests ~$0.15) vs cross2 18/30; check sites after",
+  "at": "2026-12-15T13:26:58.371039+00:00",
   "decision_digest": "963da7476ca894cc99ea718a7bcaeceab139f4928685b381bac5aa9cb25a0fa9",
   "done": false
 }

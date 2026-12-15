@@ -1,6 +1,6 @@
 {
-  "step": "16e owner check: owner report sent (site list, baselines, questions 1 accept 16e / 2 next for 16d / 3 goal text). On the answer: record Decision Log, tick 16e (plan.py done), then 16d per the choice",
-  "at": "2026-12-15T05:51:56.416473+00:00",
-  "decision_digest": "140c667c782914af22cbad09f9facd1945ca116623f47a9c7ba9c0c76a9061e1",
+  "step": "16d (resumed, owner R 2026-12-15): diagnose cross2 fails on the 10 new tuning sites from saved run files (no model calls): dev-20 refused rule, dev-17 content loss + kept panels, dev-21/26/29 borderline clutter; pick one lever; smallest trial on the 10 new tuning sites",
+  "at": "2026-12-15T13:25:12.484699+00:00",
+  "decision_digest": "963da7476ca894cc99ea718a7bcaeceab139f4928685b381bac5aa9cb25a0fa9",
   "done": false
 }

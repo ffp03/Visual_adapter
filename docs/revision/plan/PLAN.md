@@ -5,6 +5,10 @@ state and history stay in REVISION-PROGRESS.md (repository root).
 
 ## Purpose / Big Picture (owner's words)
 
+Current purpose (owner "R" 2026-12-15 to this exact text): Make the site-rule agent reliable enough for human testing ('how reliable it is so we can actually have human testing on it', owner 2026-12-12), measured on held-out pages of the 40 evaluation sites and the 30 development sites with the 2026-12-14 pass rule, and on fresh captures (milestone 17). The manuscript revision is kept as history; hosting and user-study logistics are outside scope.
+
+History (manuscript revision, done; owner 2026-12-12 "the publication is done but we are working on the tool for real use"):
+
 Goal (confirmed 2026-11-20, extended 2026-11-23): answer the AIIPCC69233 reviewers with new
 evidence and a revised paper by the submission deadline 2026-11-26. Redesign how rules are
 generated and evaluated so the agent's contribution can be measured fairly ("improve the agent's
@@ -84,3 +88,4 @@ Done means:
 - 2026-12-14 Owner (after journal 12, reading check 16/18 = today's agent; options A fix + trial on harder dev sites / B widen / C stop): "So I want you to be a thomas and try out up to three method from literature and for each method you can go up to three iterations to for fixing bugs for adapting them for our purpose. So you have about nine attempts in total. And you don't need to stop and wait me for approval. You already have the approval for iterate up to those nine iterations. And your goal is to achieve the near perfect result. For example, with less than 10% clutter, it should achieve 95% it should have passed 95% of the pages" (read as: work autonomously; up to 3 literature methods x 3 iterations = 9 attempts, model calls for them approved; target: >=95% of pages pass with clutter < 10%).
 - 2026-12-15 Owner (after journal 13: cross2 34/36 twice, 2 fails reading-vs-reference; questions 1 A run cross2 on the 40 eval sites with +300 requests / +$0.30 to $4.72 cap (rec) / B ninth dev attempt / C stop; 2 A keep references, report the two pages as disagreements (rec) / B owner reviews them): "r" = 1A and 2A: 40-site cross2 run approved, budget 3,487 requests and $4.72; references unchanged.
 - 2026-12-15 Owner (after journal 14, cross2 on the eval sites usable 88 / pass 77 vs today alone 94 / 86; options A close 16d / B offline replay / C enlarge the dev set; then asked how the dev pages were chosen): "grow the dev set to match the eval mix. you can go ahead with $10 budget on api" (read as: C; new development sites and pages captured to match the evaluation category mix; API budget $10 for this work).
+- 2026-12-15 Owner (after journal 15: 16e done, 30 dev sites, ctl 56/90 vs cross2 67/90; questions 1 A accept 16e (rec) / B review references; 2 A 16d: tune on the 22 tuning sites against the failure kinds, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites then the 40 eval sites, within the remaining $10 (rec) / B stop tuning, cross2 + clean-up, go to 17 / C stop; 3 A set the Purpose to the quoted reliability text (rec) / B other wording): "R" = 1A, 2A, 3A.

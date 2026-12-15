@@ -180,10 +180,10 @@
     },
     {
       "id": "16d",
-      "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 development sites first",
-      "status": "todo",
+      "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 22 tuning development sites first (smallest trial on the 10 new ones), confirmed on the 8 check sites",
+      "status": "doing",
       "owner_checks": true,
-      "check": "Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK.",
+      "check": "Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e).",
       "evidence": "Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11. First trial 2026-12-14 (journal 12): ctl vs read on dev-01,03,05,06,07,12, 60 requests $0.094 (ctl 22, read 38); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055, content 1.000 both; same 2 fails (dev-06-p3 update history the model's reading calls content, reference boilerplate; dev-07-p4 W3C test annotations nested inside content blocks, page 1 one block); agent submitted with listed surplus on all 6 sites. Scores stage/m16d-P4-{ctl,read}/ablate.csv, report stage/m16d-report.py. Owner check pending. 2026-12-14/15: nine-attempt programme on the 12 dev sites, best cross2 34/36 twice (attempts.md); on the 40 eval sites cross2 alone usable 88 / pass 77 vs today alone 94 / 86, + clean-up 103 / 97 (journal 14): dev gains did not carry over. Resumes on the grown development set (16e). Owner 'r' 2026-12-15 approved the 40-site cross2 run (budget 3,487 requests / $4.72) and kept the references; the owner check in 'check' is answered (journal 13/14); the next step is 16e, after which 16d resumes. Owner's words were 'up to nine iterations'; the +750-request envelope was the agent's translation.",
       "read": [
         "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
@@ -193,10 +193,10 @@
     {
       "id": "16e",
       "title": "Development set grown to the evaluation mix: 18 new sites (30 in all) matching the 40 evaluation sites' page types, 5 pages each, references drafted blind and lint-clean; 8 new sites held aside as a check set; today's agent and cross2 scored on it",
-      "status": "doing",
+      "status": "done",
       "owner_checks": true,
       "check": "Owner 2026-12-15: \"grow the dev set to match the eval mix. you can go ahead with $10 budget on api\". Done when: 18 new public sites (no evaluation hosts) captured fresh (5 pages, one template, robots respected), every page's reference drafted blind under guideline v2 and passing validateReference + lint L1-L6; per-type counts within one of 0.75 x the evaluation mix; 8 of the new sites marked check-only (never used to tune); today's agent and cross2 scored on the 22 tuning sites and the 8 check sites (pass rule as 16d). Owner sees the site list and the two baselines. API spend within $10 (ledger).",
-      "evidence": "2026-12-15: 18 new sites x 5 pages captured (dev-30 Open Library -> CTAN, dev-27 Paul Graham -> Norvig; robots respected, no bypass); type mix within one of 0.75 x eval (synonym labels merged); check set dev-14,18,19,22,23,25,28,30; 90 references blind (3 Codex jobs), 90/90 lint pass, hashes in dev-manifest; 2 checked by eye. Baselines pass (16d rule, fallback = fail): ctl old12 28/36, new tune 15/30, check 13/24, all 56/90; cross2 34/36, 15/30, 18/24, 67/90; usable 63 vs 73; clutter .071 vs .061. Spend 222 requests $0.33 (ledger $4.99). Journal 15. Waiting for owner check.",
+      "evidence": "2026-12-15: 18 new sites x 5 pages captured (dev-30 Open Library -> CTAN, dev-27 Paul Graham -> Norvig; robots respected, no bypass); type mix within one of 0.75 x eval (synonym labels merged); check set dev-14,18,19,22,23,25,28,30; 90 references blind (3 Codex jobs), 90/90 lint pass, hashes in dev-manifest; 2 checked by eye. Baselines pass (16d rule, fallback = fail): ctl old12 28/36, new tune 15/30, check 13/24, all 56/90; cross2 34/36, 15/30, 18/24, 67/90; usable 63 vs 73; clutter .071 vs .061. Spend 222 requests $0.33 (ledger $4.99). Journal 15. Waiting for owner check. | owner \"R\" 2026-12-15: accepted. | CORRECTION 2026-12-15 (report keyed fallbacks by page id across both agents): ctl 59/90 (new tune 18/30), usable 66; cross2 70/90 (new tune 18/30), usable 76; check and old-12 unchanged (journal 15b).",
       "read": [
         "docs/revision/DESIGN-2026-11.md",
         "tests/revision/capture/DECISIONS.md"
@@ -215,5 +215,5 @@
       ]
     }
   ],
-  "goal_sha256_of_purpose_section": "4b5fc60695779049fdb4b83f4e3bd237c6e4d192678308efd24c873a0d8bcda1"
+  "goal_sha256_of_purpose_section": "ef06eb5cbaa5e22e0c5550720954a48dd7ae0d883ca3c56131a274983978d707"
 }

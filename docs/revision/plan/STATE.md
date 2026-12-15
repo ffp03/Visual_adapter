@@ -30,6 +30,10 @@
 
 - [x] 16e grown development set (owner R 2026-12-15): 30 sites (22 tune, 8 check), 90 blind references lint-clean, baselines ctl 59/90 vs cross2 70/90 (journal 15, 15b)
 - [ ] 16d cross3 lever trial on the 10 new tuning sites: utility-class filter for tighten/repair selectors + one retry on cut-off replies; offline replay first, dry run, paid (~80 requests), compare cross2 18/30; then the 8 check sites
+  - [x] Diagnosis (no model calls): dev-20 turn 1 was an empty reply (558 reasoning tokens of a 16,384 cap, no content: 'incomplete', not truncation); dev-17 loses content two ways: (a) `section#product-overview ul` (agent's own, bare tag under a container) matches 1 list on seed p1 but every feature list on p3-p5 (434-789 reference chars per page); (b) Description/Specifications/Kit contents sit in closed radix accordion panels inside the region, dropped by the renderer unless revealed (and the heading text is inside buttons, always dropped): a separate failure kind (hidden accordion content), not fixed by cross3.
+  - [x] Code (commit 8880fa8, 56 tests pass): Cross3Views: weak selectors = utility classes incl. responsive/state prefixes (md:, lg:), generic names (section, location, wrapper...), bare tag subjects under a container (except named tags aside/nav/footer/header/form... and `#id + tag`); never added by tighten or repair; writer's weak excludes refused once at submit and stripped in synthesis (stable-first, like numbered ones). fed-loop retryIncomplete (cross3 only): an empty or cut-off reply is asked again once with a short-reply note (a request, not a turn). Earlier arms unchanged (hooks default to old behaviour; test).
+  - [x] No-model replay of the 22 tuning sites (diag-in/c3-replay.{cjs,sh}, make-c3-input.py; replay 1 archived ld-pack-m16b/archive/diag-out-c3-v1-2026-12-15: it picked the attempt-8 run where readings were identical and replayed invalid previews; also showed section:has(#id), hr, not-prose wrongly weak -> fixed, commit 972931d). Replay 2 (diag-out-c3): Cross2Views reproduced the saved cross2 rule on 21/21 sites. Cross3 changed 3 sites. Scores (stage/data-m16d-c3r-P4-{cross2r,cross3r}, ld/c3-replay-after.sh): pass unchanged, new 10 18/30, old 12 34/36 (higher better); dev-17 content .70-.75 -> .86-.94 (feature lists kept) but still fails (clutter .26-.28 promos not on the seeds; sale bar named only by Tailwind classes; accordion specs hidden); dev-02 clutter 0 -> .06-.07 (ul.row no longer excluded; still passes); dev-07 unchanged. Remaining new-site fails: dev-20 no rule (3; the retry targets it), dev-21/26/29 borderline clutter .10-.14 = micro widgets nested in content blocks (quantity, code-language tabs, review helpful) or not on the seeds (result counters on 350-char listing outputs, 'learn more' box); the reading saw no surplus on the seeds, so synthesis cannot reach them.
+  - [ ] Dry run + paid trial on the 10 new tuning sites (~80 requests ~$0.15) vs cross2 18/30; then check sites
 
 ## Where the work is
 
@@ -50,7 +54,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Nothing running (2026-12-15 06:20 UTC). 16e done (owner R); 16d resumed, next the cross3 lever trial (shifts/2026-12-15-14.md Next). Check: `ld jobs | head -5; systemctl list-units --no-legend | grep codex-job`
+16d cross3 DRY RUN on ld (10 new tuning sites, no key, out-c3dry) started 2026-12-15 15:2x UTC; then the paid trial (same line with --only dilab-5080 --reason "DeepSeek route" --secret DEEPSEEK_API_KEY, no DRY, out-c3), then m16d-after.sh <job> out-c3 cross3 and m16e-report.py vs cross2 18/30. Check: `ld jobs | head -5; systemctl list-units --no-legend | grep codex-job`
 
 Note: finished.json 'exit 1' entries for 309704/309710/309722 are follow-up monitor exits; the ld jobs themselves ended done (exit 0).
 

@@ -37,5 +37,65 @@
       "bash workspace/revision/ld/m16d-after.sh 309722 out-cross cross, then stage/m16d-pass.py with @rows fallback counting; record a6"
     ],
     "acknowledged": true
+  },
+  {
+    "what": "16e capture of 17 new dev sites (local Playwright Chromium, tracked bg task; started 03:58 UTC 2026-12-15)",
+    "check": "tail workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt; ls workspace/revision/corpus/dev | wc -l",
+    "on_result": "replace any rejected site (respect robots; no bypass), spot-check one screenshot per page type, lock the check set (sites.json set=check) before tuning; then 2 reference workers via sudo codex-job on claude-host (documented codex-remote route for git-ignored data; captures stay in place) with briefs workspace/revision/briefs/WP-E1-dev-13.md and WP-E1-dev-22.md after codex-budget GO, announced with the 5%/day threshold",
+    "id": "16e-capture",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "17/18 captured; dev-30 rejected (replaced by CTAN, captured 5/5)",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e reference worker dev-13..dev-21 (sudo codex-job tag b01b0c3e, effort high, timeout 3 h; started 04:24 UTC 2026-12-15)",
+    "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-1[3-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-2[01]/*/reference-lint.json | wc -l (45 = done)",
+    "on_result": "lint all 45 (validateReference + L1-L6), read notes workspace/revision/corpus/dev-annotation-notes-dev-13.md, spot-check 2 references by eye; report actual Codex usage",
+    "id": "f31a02c5b1e74ea693aa4e7e0d543f7a",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "45/45 references pass lint",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e reference worker dev-22..dev-30 (sudo codex-job tag b8d432e2, effort high, timeout 3 h; started 04:25 UTC 2026-12-15)",
+    "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-2[2-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-30/*/reference-lint.json | wc -l (45 = done)",
+    "on_result": "lint all 45, read notes dev-annotation-notes-dev-22.md, spot-check 2 references by eye; report actual Codex usage",
+    "id": "b6cd9f63d3a64fb39fe257233c24aaa4",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "40/45 pass; dev-27 Paul Graham unannotatable (image titles) -> site replaced",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e dry run ld 309857 (18 new dev sites, ctl+cross2, no key)",
+    "check": "ld jobs | grep 309857",
+    "on_result": "36 sites x arms ok in out-e-dry/run/rows.jsonl -> submit paid run (STATE.md Running line)",
+    "id": "e3a5ca33ba54499da9291efe32693d96",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "36/36 ran; scripted rule refused on 5 sites (expected)",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e paid baselines ld 309858 (dev-13..30, ctl+cross2, DeepSeek; pack out-e-base; started 05:02 UTC)",
+    "check": "ld jobs | grep 309858; ld logs 309858 | grep -c site-done (36 = done)",
+    "on_result": "ld pull twice; merge ledger from out-e-base/stage/workspace/revision/ledger.jsonl with prefix check; score once references are linted",
+    "id": "c80543e2943e47358f875d197e29a5d1",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "done: 208 requests $0.31, ledger merged",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e dev-27 replacement: Codex refs worker (tag 6dfe4662, 45 min) + ld 309861 baselines ctl+cross2 (out-e-base27)",
+    "check": "systemctl list-units --no-legend | grep codex-job; ld jobs | grep 309861",
+    "on_result": "merge ledger (prefix check), copy run to results/m16e-base27-dev; lint whole dev corpus (node tests/revision/capture/check-reference.cjs --json, read-only), spot-check 2 references by eye; score",
+    "id": "f0803b71ec6f41a7bec08e1489d02203",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "Norvig dev-27: 5/5 references pass; ld 309861 done 14 requests $0.017",
+    "status": "done",
+    "acknowledged": true
   }
 ]

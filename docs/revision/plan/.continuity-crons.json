@@ -1,5 +1,5 @@
 {
   "1bc4139c-3167-4435-b628-e6594e69eeb2": [
-    "[watchdog] Check the 16e capture of 17 new dev sites (started ~03:58 UTC, ~20-30 min): tail workspace/revision/corpus-grow/capture-log.txt; count REJECT lines; replace rejected sites, then plan references (Codex worker, guideline v2 + lint)."
+    "[watchdog] 16e dev-27 Codex refs job (tag 6dfe4662, started ~05:09 UTC, 45-min stop rule, 1 h timeout; post-job ACL sweep may add ~30 min, issue load-dispatcher#177). Check ls workspace/revision/corpus/dev/dev-27/*/reference-lint.json; if 5 pass: verify hashes, score dev-27 (build-m16b-data from results/m16e-base27-dev, ld scoring ctl+cross2), rerun stage/m16e-report.py on all 30, owner report (goal + milestone status, site list, both baselines, pending goal-text question)."
   ]
 }

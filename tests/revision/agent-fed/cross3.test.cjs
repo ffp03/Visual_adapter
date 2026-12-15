@@ -28,7 +28,8 @@ test('weak selectors: utility (with responsive prefixes), generic names and bare
         'div.mb-md', 'div.section', 'div.location', 'section#product-overview ul', 'main.flex > section', 'ul.row', '.md\\:flex-row',
         'section[class~="items-center"]:has(div[class~="mt-6"])', 'div > p', 'aside, div.wrapper'];
     const strong = ['h2#sotd + div', 'aside', 'devsite-toc', 'section[id^="ComponentSectionProductComparison"]', 'div[class*="Links-styles__LinksContainerStyled"]',
-        '.alert.alert-warning', 'div.sub-header:has(+ ul.row)', 'details.wpt-tests-block', 'div[data-component="tag-list-block"]', 'p#toc-nav', 'section.related-products'];
+        '.alert.alert-warning', 'div.sub-header:has(+ ul.row)', 'details.wpt-tests-block', 'div[data-component="tag-list-block"]', 'p#toc-nav', 'section.related-products',
+        'section:has(#External_links)', 'section:has(> h2[id="See_also"])', 'hr', 'div[class~="not-prose"]'];
     assert.deepEqual(weakOnes.filter(s => !weak(s)), []);
     assert.deepEqual(strong.filter(s => weak(s)), []);
 });

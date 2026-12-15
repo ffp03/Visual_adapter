@@ -603,7 +603,7 @@ class Cross2Views extends CrossViews {
 // Weak selectors are never added by tighten or repair; the writer's weak excludes are refused once
 // at submit (like numbered ones), and synthesis prefers the candidate without them.
 const GENERIC = /^(sections?|locations?|wrapper|wrap|inner|outer|layout|columns?|regions?|area|holder|box|block|main|page|body|contents?|panel|module|component|element|part|items?|list|stack|cluster|cell|unit)$/;
-const NAMED_TAGS = new Set(['aside', 'nav', 'footer', 'header', 'form', 'button', 'iframe', 'dialog', 'noscript', 'select', 'input', 'svg', 'script', 'style', 'template', 'video', 'audio', 'object', 'embed']);
+const NAMED_TAGS = new Set(['aside', 'nav', 'footer', 'header', 'form', 'button', 'iframe', 'dialog', 'noscript', 'select', 'input', 'svg', 'script', 'style', 'template', 'video', 'audio', 'object', 'embed', 'hr', 'br']);
 // Split a selector into compounds and the combinators before them, outside brackets and parentheses.
 function compounds(selector) {
     const out = [];
@@ -626,9 +626,10 @@ const weakOne = selector => {
     if (!parts.length) return false;
     const last = parts.at(-1);
     // Drop pseudo-classes and their arguments (:has(...), :not(...)) outside attribute brackets.
-    let subject = '', depth = 0, skip = 0;
+    let subject = '', depth = 0, skip = 0, pseudo = '';
     for (let k = 0; k < last.text.length; k++) {
         const ch = last.text[k];
+        if (skip > 1) pseudo += ch;
         if (ch === '[') depth++;
         if (ch === ']') depth--;
         if (!depth && ch === ':' && last.text[k - 1] !== '\\') { skip = 1; continue; }
@@ -636,6 +637,8 @@ const weakOne = selector => {
         subject += ch;
     }
     if (/#/.test(subject.replace(/\[[^\]]*\]/g, ''))) return false;
+    // Named by what it holds: section:has(#See_also) is one section on any page (replay 2026-12-15, dev-04).
+    if (/#|\[id[~|^$*]?=/.test(pseudo)) return false;
     const attrs = [...subject.matchAll(/\[\s*([\w-]+)\s*([~|^$*]?=)?\s*(?:"([^"]*)"|'([^']*)'|([^\]\s]*))?\s*\]/g)];
     if (attrs.some(a => a[1] !== 'class')) return false;
     const classes = [...attrs.flatMap(a => (a[3] ?? a[4] ?? a[5] ?? '').split(/\s+/)), ...[...subject.replace(/\[[^\]]*\]/g, '').matchAll(/\.((?:\\.|[\w-])+)/g)].map(m => m[1].replace(/\\/g, ''))].filter(Boolean);
@@ -646,7 +649,8 @@ const weakOne = selector => {
         const prev = parts.at(-2);
         return !(last.comb === '+' && prev && /#/.test(prev.text.replace(/\[[^\]]*\]/g, '')));
     }
-    return classes.map(c => c.replace(/^(?:[\w-]+:)+/, '').replace(/^!/, '')).every(c => UTILITY.test(c) || GENERIC.test(c) || /[[\]/]/.test(c));
+    // not-prose is Tailwind's opt-out for non-article blocks inside prose (dev-01, dev-26): a widget marker.
+    return classes.map(c => c.replace(/^(?:[\w-]+:)+/, '').replace(/^!/, '')).every(c => c !== 'not-prose' && (UTILITY.test(c) || GENERIC.test(c) || /[[\]/]/.test(c)));
 };
 const weak = selector => String(selector).split(',').some(s => s.trim() && weakOne(s));
 class Cross3Views extends Cross2Views {

@@ -139,6 +139,26 @@
     ]
   },
   {
+    "id": "16d",
+    "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 development sites first",
+    "owner_checks": true,
+    "check": "Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK.",
+    "read": [
+      "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
+      ".research/personal/findings/llm-web-extraction-rule-induction/"
+    ]
+  },
+  {
+    "id": "16e",
+    "title": "Development set grown to the evaluation mix: 18 new sites (30 in all) matching the 40 evaluation sites' page types, 5 pages each, references drafted blind and lint-clean; 8 new sites held aside as a check set; today's agent and cross2 scored on it",
+    "owner_checks": true,
+    "check": "Owner 2026-12-15: \"grow the dev set to match the eval mix. you can go ahead with $10 budget on api\". Done when: 18 new public sites (no evaluation hosts) captured fresh (5 pages, one template, robots respected), every page's reference drafted blind under guideline v2 and passing validateReference + lint L1-L6; per-type counts within one of 0.75 x the evaluation mix; 8 of the new sites marked check-only (never used to tune); today's agent and cross2 scored on the 22 tuning sites and the 8 check sites (pass rule as 16d). Owner sees the site list and the two baselines. API spend within $10 (ledger).",
+    "read": [
+      "docs/revision/DESIGN-2026-11.md",
+      "tests/revision/capture/DECISIONS.md"
+    ]
+  },
+  {
     "id": "17",
     "title": "Durability: saved rules applied to fresh captures of the 40 sites",
     "owner_checks": true,

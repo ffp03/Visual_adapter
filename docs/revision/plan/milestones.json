@@ -181,13 +181,25 @@
     {
       "id": "16d",
       "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 12 development sites first",
-      "status": "doing",
+      "status": "todo",
       "owner_checks": true,
       "check": "Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK.",
-      "evidence": "Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11. First trial 2026-12-14 (journal 12): ctl vs read on dev-01,03,05,06,07,12, 60 requests $0.094 (ctl 22, read 38); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055, content 1.000 both; same 2 fails (dev-06-p3 update history the model's reading calls content, reference boilerplate; dev-07-p4 W3C test annotations nested inside content blocks, page 1 one block); agent submitted with listed surplus on all 6 sites. Scores stage/m16d-P4-{ctl,read}/ablate.csv, report stage/m16d-report.py. Owner check pending.",
+      "evidence": "Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11. First trial 2026-12-14 (journal 12): ctl vs read on dev-01,03,05,06,07,12, 60 requests $0.094 (ctl 22, read 38); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055, content 1.000 both; same 2 fails (dev-06-p3 update history the model's reading calls content, reference boilerplate; dev-07-p4 W3C test annotations nested inside content blocks, page 1 one block); agent submitted with listed surplus on all 6 sites. Scores stage/m16d-P4-{ctl,read}/ablate.csv, report stage/m16d-report.py. Owner check pending. 2026-12-14/15: nine-attempt programme on the 12 dev sites, best cross2 34/36 twice (attempts.md); on the 40 eval sites cross2 alone usable 88 / pass 77 vs today alone 94 / 86, + clean-up 103 / 97 (journal 14): dev gains did not carry over. Resumes on the grown development set (16e).",
       "read": [
         "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
         ".research/personal/findings/llm-web-extraction-rule-induction/"
+      ]
+    },
+    {
+      "id": "16e",
+      "title": "Development set grown to the evaluation mix: 18 new sites (30 in all) matching the 40 evaluation sites' page types, 5 pages each, references drafted blind and lint-clean; 8 new sites held aside as a check set; today's agent and cross2 scored on it",
+      "status": "doing",
+      "owner_checks": true,
+      "check": "Owner 2026-12-15: \"grow the dev set to match the eval mix. you can go ahead with $10 budget on api\". Done when: 18 new public sites (no evaluation hosts) captured fresh (5 pages, one template, robots respected), every page's reference drafted blind under guideline v2 and passing validateReference + lint L1-L6; per-type counts within one of 0.75 x the evaluation mix; 8 of the new sites marked check-only (never used to tune); today's agent and cross2 scored on the 22 tuning sites and the 8 check sites (pass rule as 16d). Owner sees the site list and the two baselines. API spend within $10 (ledger).",
+      "evidence": "",
+      "read": [
+        "docs/revision/DESIGN-2026-11.md",
+        "tests/revision/capture/DECISIONS.md"
       ]
     },
     {

@@ -1,6 +1,6 @@
 {
-  "step": "16d OWNER CHECK sent (journal 14): cross2 on 40 eval sites usable 88 / pass 77 vs today alone 94/86, + clean-up 103/97; target not reached; options A close 16d keep today + clean-up / B offline fix + no-model replay on saved eval readings (diagnostic only) / C enlarge dev set (new budget). No model calls ($4.67 of $4.72).",
-  "at": "2026-12-15T03:01:40.783314+00:00",
-  "decision_digest": "581d234df4697a65b83e177851ff6c2977c22c47af2e912c3bed4a57b077c731",
+  "step": "16e: grow the dev set (owner 2026-12-15, $10 API): pick 18 new sites matching the eval mix (no eval hosts), trial-capture 1 site with Playwright Chromium (Chrome channel absent on claude-host) and check it by eye, then capture the rest; references by a Codex worker under guideline v2 + lint; then baselines today's agent + cross2",
+  "at": "2026-12-15T03:44:37.807138+00:00",
+  "decision_digest": "140c667c782914af22cbad09f9facd1945ca116623f47a9c7ba9c0c76a9061e1",
   "done": false
 }

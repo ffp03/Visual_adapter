@@ -16,5 +16,17 @@
     "check": "ld jobs | grep 309732",
     "on_result": "after-script runs in bg (m16d-after.sh 309732 out-cross2b cross2); then m16d-pass.py with cross2b@rows; record a8; then owner report",
     "id": "7ad1bf525dc44ae79732fce834b3cfa4"
+  },
+  {
+    "what": "ld 309826: cross2 eval dry run (eval-23, eval-01, eval-39; no key)",
+    "check": "ld jobs | grep 309826",
+    "on_result": "if clean (3 sites accepted, no heap fault), submit the 40-site paid cross2 eval run",
+    "id": "72f6bc51c9944746814e85af886c7899"
+  },
+  {
+    "what": "ld 309827: 16d final cross2 on the 40 eval sites (owner r 2026-12-15), ~300 requests ~$0.50",
+    "check": "ld jobs | grep 309827",
+    "on_result": "after-script in bg (m16d-after.sh 309827 out-cross2-eval cross2); then compare usable/pass vs today's agent alone 94/120 and + clean-up 103/120 (m16c-report.py / m16d-pass.py on eval refs)",
+    "id": "5c8a33af8b2f44c48e4ea5c1203264de"
   }
 ]

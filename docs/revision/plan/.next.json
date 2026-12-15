@@ -1,6 +1,6 @@
 {
-  "step": "16d final: cross2 on the 40 eval sites (owner r 2026-12-15, budget 3,487 requests / $4.72): raise APPROVED in fed-run.cjs, sync pack, small no-key check on the largest eval site, paid run, score vs today's agent (94 alone / 103 + clean-up) and pass rate",
-  "at": "2026-12-15T02:18:12.512074+00:00",
+  "step": "16d OWNER CHECK sent (journal 14): cross2 on 40 eval sites usable 88 / pass 77 vs today alone 94/86, + clean-up 103/97; target not reached; options A close 16d keep today + clean-up / B offline fix + no-model replay on saved eval readings (diagnostic only) / C enlarge dev set (new budget). No model calls ($4.67 of $4.72).",
+  "at": "2026-12-15T03:01:40.783314+00:00",
   "decision_digest": "581d234df4697a65b83e177851ff6c2977c22c47af2e912c3bed4a57b077c731",
   "done": false
 }

@@ -1,32 +1,8 @@
 [
-  {
-    "what": "ld 309727: 16d attempt 7 no-model replay 2 (Cross vs Cross2 on a6 readings)",
-    "check": "ld jobs | grep 309727",
-    "on_result": "ld pull 309727 (ld-pack-m16b); compare diag-out9/log.txt; if dev-07 fixed and dev-12 unchanged, paid run arm cross2",
-    "id": "f61af3069ec34e358a38da126202a468"
-  },
-  {
-    "what": "ld 309729: 16d attempt 7 (cross2) paid run, 12 dev sites, ~90 requests ~$0.15",
-    "check": "ld jobs | grep 309729",
-    "on_result": "bash workspace/revision/ld/m16d-after.sh 309729 out-cross2 cross2, then stage/m16d-pass.py with cross2 @rows; record a7",
-    "id": "50d9ae3abad14ac49b205dc53f88ee0f"
-  },
-  {
-    "what": "ld 309732: 16d attempt 8 (cross2 repeat, same code, run-to-run variation) paid run, 12 dev sites, ~85 requests ~$0.13",
-    "check": "ld jobs | grep 309732",
-    "on_result": "after-script runs in bg (m16d-after.sh 309732 out-cross2b cross2); then m16d-pass.py with cross2b@rows; record a8; then owner report",
-    "id": "7ad1bf525dc44ae79732fce834b3cfa4"
-  },
-  {
-    "what": "ld 309826: cross2 eval dry run (eval-23, eval-01, eval-39; no key)",
-    "check": "ld jobs | grep 309826",
-    "on_result": "if clean (3 sites accepted, no heap fault), submit the 40-site paid cross2 eval run",
-    "id": "72f6bc51c9944746814e85af886c7899"
-  },
-  {
-    "what": "ld 309827: 16d final cross2 on the 40 eval sites (owner r 2026-12-15), ~300 requests ~$0.50",
-    "check": "ld jobs | grep 309827",
-    "on_result": "after-script in bg (m16d-after.sh 309827 out-cross2-eval cross2); then compare usable/pass vs today's agent alone 94/120 and + clean-up 103/120 (m16c-report.py / m16d-pass.py on eval refs)",
-    "id": "5c8a33af8b2f44c48e4ea5c1203264de"
-  }
+ {
+  "what": "16e capture of 17 new dev sites (local Playwright Chromium, tracked bg task; started 03:58 UTC 2026-12-15)",
+  "check": "tail workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt; ls workspace/revision/corpus/dev | wc -l",
+  "on_result": "replace any rejected site (respect robots; no bypass), spot-check one screenshot per page type, lock the check set (sites.json set=check) before tuning; then 2 reference workers via sudo codex-job on claude-host (documented codex-remote route for git-ignored data; captures stay in place) with briefs workspace/revision/briefs/WP-E1-dev-13.md and WP-E1-dev-22.md after codex-budget GO, announced with the 5%/day threshold",
+  "id": "16e-capture"
+ }
 ]

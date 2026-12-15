@@ -69,6 +69,9 @@ const dev = [
     'https://www.rfc-editor.org/rfc/rfc9112.html', 'https://www.rfc-editor.org/rfc/rfc9113.html',
     'https://www.rfc-editor.org/rfc/rfc9114.html'] }
 ];
+// 2026-12-15 (16e, owner: grow the dev set to the evaluation mix): extra development sites from a JSON list
+// (CAPTURE_EXTRA=<file>, entries {id, host, category, set, urls}); 'set' is tune or check.
+if(process.env.CAPTURE_EXTRA) for(const site of JSON.parse(require('node:fs').readFileSync(process.env.CAPTURE_EXTRA,'utf8'))) dev.push(site);
 const newEvalSites = [
   {host:'store.arduino.cc',category:'Product pages',seed:'https://store.arduino.cc/products/uno-r4-wifi'},
   {host:'shop.pimoroni.com',category:'Product pages',seed:'https://shop.pimoroni.com/products/raspberry-pi-5'},
@@ -427,7 +430,8 @@ async function main() {
   const siteArg = process.argv.find(arg=>arg.startsWith('--sites='));
   const selectedSites = siteArg ? new Set(siteArg.slice('--sites='.length).split(',').filter(Boolean)) : null;
   if (!['dev','eval'].includes(split)) throw new Error('usage: node capture.cjs dev|eval');
-  const browser = await chromium.launch({channel:'chrome',headless:true});
+  // CAPTURE_BROWSER=chromium: Playwright's Chromium where Google Chrome is not installed (claude-host, 2026-12-15).
+  const browser = await chromium.launch(process.env.CAPTURE_BROWSER==='chromium'?{headless:true}:{channel:'chrome',headless:true});
   const results=[];
   if(split==='eval') {
     const allSites=await evalCatalog(), rejected=[];

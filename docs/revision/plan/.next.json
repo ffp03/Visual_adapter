@@ -1,6 +1,6 @@
 {
-  "step": "16e: grow the dev set (owner 2026-12-15, $10 API): pick 18 new sites matching the eval mix (no eval hosts), trial-capture 1 site with Playwright Chromium (Chrome channel absent on claude-host) and check it by eye, then capture the rest; references by a Codex worker under guideline v2 + lint; then baselines today's agent + cross2",
-  "at": "2026-12-15T03:44:37.807138+00:00",
+  "step": "16e: 18 new sites chosen (workspace/revision/corpus-grow/sites.json; 10 tune, 8 check; robots-refusing and bot-blocking sites replaced); capture.cjs takes CAPTURE_EXTRA + CAPTURE_BROWSER=chromium; dev-13 trial capture checked by eye; remaining 17 capturing (bg); next: references by 2 Codex workers via sudo codex-job on claude-host (briefs workspace/revision/briefs/WP-E1-dev-13.md, WP-E1-dev-22.md; codex-budget GO), lint, then baselines ctl + cross2 on all 30 sites",
+  "at": "2026-12-15T03:55:57.743970+00:00",
   "decision_digest": "140c667c782914af22cbad09f9facd1945ca116623f47a9c7ba9c0c76a9061e1",
   "done": false
 }

@@ -12,11 +12,15 @@ Answer the AIIPCC69233 reviewers with new evidence and a revised paper (done; ow
 
 ## Milestones
 
-Registered plan: milestones.json (evidence there). 14-16c done (16b on 6 of the 12 dev sites, scope open; 16c ran block judging, not the fed agent: 88/120 usable alone vs today's agent 94, 91 vs 103 with clean-up). 17 (durability, live capture needs owner OK) todo. Owner 2026-12-14: "We need to narrow down focus on improving agent capability"; proposed 16d (agent alone reaches 103/120 usable) asked 2026-12-14, no answer yet. Active now: offline gap diagnosis (no model calls).
+Registered plan: milestones.json (evidence there). 14-16c done (16b on 6 of the 12 dev sites, scope open; 16c ran block judging, not the fed agent: 88/120 usable alone vs today's agent 94, 91 vs 103 with clean-up). 16d (agent alone reaches today's agent + clean-up, 103/120 usable, and the owner's 2026-12-14 target of >= 95% of held-out pages passing with clutter < 10%) is below target: nine-attempt programme (8 used) gave cross2 34/36 twice on the 12 dev sites, but on the 40 eval sites cross2 alone was usable 88 / pass 77 vs today alone 94 / 86 (owner "r" 2026-12-15 approved that run and kept both disputed references). Active now: 16e, owner 2026-12-15 "grow the dev set to match the eval mix. you can go ahead with $10 budget on api" (18 new sites, 10 tune + 8 check, blind references, baselines); 16d resumes after 16e. 17 (durability on fresh eval captures) todo, live capture needs the owner's separate OK.
 
 ## Approaches
 
 ### Confirmed
+- 2026-12-12 user ("a"): hand-written clean-up only as a switchable safety net; automatic use on every page and offline title/price repair not chosen (moved from Proposed, review 2026-12-15-13).
+- 2026-12-14 user: up to 3 literature methods x 3 iterations on the dev sites, target >= 95% of pages pass with clutter < 10% (the 750-request envelope under the existing dollar cap was the agent's translation, not the owner's words).
+- 2026-12-15 user ("r"): cross2 on the 40 eval sites, budget 3,487 requests / $4.72; references unchanged (dev-08-p4, dev-12-p3 reported as reading-vs-reference disagreements).
+- 2026-12-15 user: grow the dev set to match the eval mix, $10 API budget (16e).
 
 - 2026-12-12 user chose "a": the agent decides per site with fed evidence (clean-up flags, title/price checks) while writing rules; hand-written clean-up only as a switchable safety net; DeepSeek up to 300 requests and $2 (PLAN.md Decision Log).
 
@@ -32,7 +36,6 @@ Registered plan: milestones.json (evidence there). 14-16c done (16b on 6 of the 
 
 <!-- Give the date, proposed ruling, evidence from attempts, and the manager's opinion if consulted. -->
 - 2026-12-13 Goal text: make tool reliability the current Purpose in PLAN.md (manuscript scope kept as history; hosting and study logistics outside scope: owner "how reliable it is so we can actually have human testing on it"). Needs the owner's yes to the exact text.
-- 2026-12-13 Clean-up role: hand-written clean-up only as a switchable safety net (owner's "a", 2026-12-12); automatic use on every page and offline title/price repair not chosen.
 - 2026-12-13 16b scope: 6 development sites instead of the registered 12 (budget); owner to accept or ask for the other 6.
 - (Retired 2026-12-14: 16c ran block judging by owner 'a'; superseded by the agent-capability direction.) 2026-12-13 Next after 16b: (i) 16c fed agent on 40 evaluation sites, ~215 requests; (ii) reduced-input trial on development sites (main-area outline + flagged blocks, context on request), which the manager favours as it answers the owner's size question; (iii) two instruction fixes on dev-10/dev-11. Evidence: attempts.md shift 5; fed matched today's agent + clean-up at 17/18 usable with two more clean pages.
 - 2026-12-13 Exposure note for the 120-page results: the clean-up (M16) was designed on these pages and the feed (16b) was refined while looking at several evaluation sites; report 16c with that disclosed, keep the 6-site trial and fresh captures (M17) as separate evidence.

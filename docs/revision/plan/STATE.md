@@ -41,8 +41,9 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-- 16e capture of 17 new dev sites (local, tracked background task): log workspace/revision/corpus-grow/capture-log.txt; on result see running.json.
-- Note: finished.json 'exit 1' entries for 309704/309710/309722 are follow-up monitor exits; the ld jobs themselves ended done (exit 0).
+- 16e capture of 17 new dev sites (local, tracked background task); on result see running.json. Check: `tail -3 workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt`
+
+Note: finished.json 'exit 1' entries for 309704/309710/309722 are follow-up monitor exits; the ld jobs themselves ended done (exit 0).
 
 ## Open questions for the user
 

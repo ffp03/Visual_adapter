@@ -1,8 +1,1 @@
-[
-  {
-    "what": "16d selfcheck10 rerun NHS dev-28 + CTAN dev-30 (ld 310206, out-sc10b, CONC=1); after-script running",
-    "check": "ld jobs | grep -E '^310206 +running'",
-    "on_result": "combine with out-sc10; per-failure report on the 8 check sites; Q1 (eval money) is now the blocker",
-    "id": "6d20af35785d404da68b2722a621c0f9"
-  }
-]
+[]

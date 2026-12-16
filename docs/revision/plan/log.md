@@ -148,3 +148,5 @@
 - 2026-12-16T12:47:08.493962+00:00 Next: 16d: selfcheck10 paid on dev-26 + the 8 check sites (compare selfcheck6 20/24 on check sites); per-failure report; then decide eval (Q1)
 - 2026-12-16T12:48:31.987733+00:00 done: 16d selfcheck10 dry run clean (dev-23 accepted; dev-26 scripted-rule refusal as in every dry run)
 - 2026-12-16T13:08:53.305597+00:00 done: 16d selfcheck10 paid on dev-26 + check sites: Next.js fixed; 6 check sites same as selfcheck6; NHS/CTAN refused by worst-case reservation at cap 9.80 (cap -> 9.90)
+- 2026-12-16T13:14:53.701155+00:00 done: 16d selfcheck10 check sites complete: equal to selfcheck6 page for page (DFRobot p3, Godot x3 fail); spend $9.75 of $10
+- 2026-12-16T13:14:54.045039+00:00 Next: 16d: wait for the owner on Q1 (eval learning-page capture + money above the $10 for the 40-site selfcheck10 eval); the $10 is spent down to $0.25

@@ -1,6 +1,6 @@
 {
-  "step": "16d: selfcheck10 paid on dev-26 + the 8 check sites (compare selfcheck6 20/24 on check sites); per-failure report; then decide eval (Q1)",
-  "at": "2026-12-16T12:47:08.493962+00:00",
+  "step": "16d: wait for the owner on Q1 (eval learning-page capture + money above the $10 for the 40-site selfcheck10 eval); the $10 is spent down to $0.25",
+  "at": "2026-12-16T13:14:54.045039+00:00",
   "decision_digest": "442f0609ec7b170e8a958c985ac1dc11cc56e491e468c02a19331259dfeeb9ff",
   "done": false
 }

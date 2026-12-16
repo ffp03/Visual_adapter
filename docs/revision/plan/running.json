@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d recapture of dev learning pages (owner 2A, live approved): local Playwright Chromium, capture-learn.cjs p1,p2 + up to 5 candidates per site with positions.json into workspace/revision/corpus-learn/dev (~210 pages)",
-    "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/capture-log.jsonl",
-    "on_result": "check rejections/errors; then retry dev-04,dev-12 with corpus-learn/discovered-retry.json (capture-learn.cjs learn-sites.json discovered-retry.json dev-04,dev-12); node workspace/revision/corpus-learn/choose-learn.cjs (coverage choice of 3 extras); spot-check positions (5 pages OK at 06:25 UTC)",
-    "id": "a3b2e49563c240118f7efaa27e231d52"
+    "what": "16d selfcheck5 dry run on the 10 tuning sites (ld 310113) + capture retry dev-04/dev-12",
+    "check": "ld status 310113 2>&1 | tail -3; tail -3 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/capture-retry.out",
+    "on_result": "check dry trials (learningPages 5, findings name c-pages); then paid selfcheck5 on the 10 tuning sites (--only dilab-5080 --secret); after-script; score vs selfcheck 21/30",
+    "id": "75abe2d601b14cf18634de4ef0bba95c"
   }
 ]

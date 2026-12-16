@@ -138,6 +138,16 @@ function selfCheck(views, rule, options = {}) {
     }
     for (const [selector, pages] of losses) {
         const characters = Math.max(...pages.map(p => p.content));
+        // 2026-12-16 (16d debugging, iFixit dev-17): the comparison table was clutter on 4 learning
+        // pages and content on 1; 'removes content' made the agent drop a correct exclude. When most
+        // pages where the exclude removes text call that text clutter, report the disagreement.
+        const asContent = pages.filter(p => p.content > 0), asClutter = pages.filter(p => p.removed > 0 && p.content === 0);
+        if (views.groupFindings && characters && asClutter.length > asContent.length) {
+            const labels = Object.fromEntries([...asClutter.map(p => [p.page, 'clutter']), ...asContent.map(p => [p.page, 'content'])]);
+            add('reading-conflict', true, null, { selector: redact(selector), labels, characters, contentCues: asContent.map(p => ({ page: p.page, cue: p.cue })) },
+                `Readings call what this exclude removes clutter on ${asClutter.length} pages and content on ${asContent.length}. A rule treats it the same on every page: keep the exclude if it is the same widget everywhere, drop it only if the content cue is the page's own subject.`);
+            continue;
+        }
         if (characters) add('exclude-removes-content', characters >= 40, null, { selector: redact(selector), characters, pages },
             'Drop this exclude or narrow it to the clutter widget.');
     }

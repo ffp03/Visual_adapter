@@ -204,15 +204,44 @@ test('lenient parsing respects strings and escaped braces; old arms keep strict 
     }
 });
 
-test('one extra writer request is the hard limit, including an incomplete transport reply', async t => {
+// 2026-12-16 (16d debugging, BBC dev-08): a cut-off writer reply is asked again once; a second one ends the site.
+test('a cut-off writer reply is retried once; a second cut-off reply ends the site', async t => {
     let calls = 0;
     const runner = { provider: 'scripted', async generate() {
-        if (++calls === 2) throw Error('provider-incomplete-action');
+        if (++calls >= 2) throw Error('provider-incomplete-action');
         return { content: JSON.stringify({ action: 'submit', rule: rule() }) };
     } };
     const result = await runLoop({ pages: docs(t), runner, ledger, pageCount: 3, maxTurns: 1, check: 'output', selfcheck6: true,
         viewsClass: SelfCheck6Views, retryIncomplete: true });
-    assert.equal(calls, 2); assert.equal(result.reason, 'provider-error');
+    assert.equal(calls, 3); assert.equal(result.reason, 'provider-error');
+    let n = 0;
+    const flaky = { provider: 'scripted', async generate() {
+        if (++n === 2) throw Error('provider-incomplete-action');
+        return { content: JSON.stringify({ action: 'submit', rule: rule() }) };
+    } };
+    const ok = await runLoop({ pages: docs(t), runner: flaky, ledger, pageCount: 3, maxTurns: 1, check: 'output', selfcheck6: true,
+        viewsClass: SelfCheck6Views, retryIncomplete: true });
+    assert.equal(n, 3); assert.equal(ok.accepted, true);
+});
+
+// 2026-12-16 (16d debugging, iFixit dev-17): a comparison table read as clutter on most pages and as
+// content on one is a reading conflict to decide, not 'exclude removes content'.
+test('an exclude whose removed text most readings call clutter gets a reading-conflict fix finding', t => {
+    const table = n => `<section id="Compare-${1300 + n}"><h2>Which kit is right for you?</h2><table><tr><td>Magnetic cap, auto sleep, quality guarantee ${'feature row '.repeat(12)}</td></tr></table></section>`;
+    const pages = docs(t, n => product(n).replace('</main>', table(n) + '</main>'));
+    const views = new SelfCheck6Views(pages, options);
+    views.blockLists.forEach((blocks, i) => views.setLabels(i, Object.fromEntries(blocks.map(b => {
+        const text = views.blockState[i].nodes.get(b.id)?.textContent || '';
+        return [b.id, /Which kit/.test(text) && !/Product/.test(text) ? (i === 2 ? 'content' : 'clutter') : b.tag === 'h1' ? 'title' : 'content'];
+    }))));
+    const check = selfCheck(views, rule(['section[id^="Compare"]']));
+    const f = check.findings.find(x => x.kind === 'reading-conflict' && x.selector === 'section[id^="Compare"]');
+    assert.ok(f, JSON.stringify(check.findings.map(x => x.kind)));
+    assert.equal(f.severity, 'fix'); assert.equal(Object.values(f.labels).filter(l => l === 'clutter').length, 2);
+    assert.ok(!check.findings.some(x => x.kind === 'exclude-removes-content' && x.selector === 'section[id^="Compare"]'));
+    // Content on most pages stays a content-loss finding.
+    views.blockLists.forEach((blocks, i) => views.setLabels(i, Object.fromEntries(blocks.map(b => [b.id, b.tag === 'h1' ? 'title' : 'content']))));
+    assert.ok(selfCheck(views, rule(['section[id^="Compare"]'])).findings.some(x => x.kind === 'exclude-removes-content'));
 });
 
 test('findings group before the cap and sort fixes by total characters', t => {

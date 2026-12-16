@@ -109,9 +109,9 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             // 2026-12-15 (16d cross3): an empty or cut-off reply (dev-20 turn 1: 558 reasoning tokens,
             // no content; eval-22 output limit) is asked again once with a short-reply note. The
             // failed request counts as a request, not a turn.
-            // 2026-12-16 (16d debugging, owner): selfcheck6 reserves its one extra
-            // writer request for submit review; independent readings still retry.
-            if (retryIncomplete && !retried && (!selfcheck6 || typeof turn !== 'number') && (error.message==='provider-incomplete-action' || error.code==='output-limit')) {
+            // 2026-12-16 (16d debugging): selfcheck6 writer turns retry too; without it BBC dev-08 lost
+            // its whole rule when turn 6 spent the 16,384-token cap on reasoning (one such reply per run).
+            if (retryIncomplete && !retried && (error.message==='provider-incomplete-action' || error.code==='output-limit')) {
                 account('retry', error, true); accounting.failures++; history.push({turn,outcome:'retried',reason:error.message});
                 return request(turn, [...messages,{role:'user',content:JSON.stringify({error:error.message,note:'Your previous reply was empty or cut off. Reply now with the JSON answer only, kept short; keep any reasoning brief.'})}], true);
             }

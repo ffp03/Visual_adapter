@@ -1,6 +1,6 @@
 {
-  "step": "16d: selfcheck5 on check 8 + old 12 tuning running (ld 310121); then score, journal 20 to the owner; final 40-site eval needs owner OK and extra eval learning-page capture approval",
-  "at": "2026-12-16T07:16:32.042324+00:00",
-  "decision_digest": "18c33b10c7b9211f04a2be08378504a7d10b68166b01243dbd0ad62fbc2e2879",
+  "step": "16d debugging: wait for Codex selfcheck6 and ld 310121; review/test/commit selfcheck6, offline block check, dry run, paid on tuning sites; per-failure diagnosis (step-one input, tool use, effect) for the owner, not scores",
+  "at": "2026-12-16T07:46:45.270515+00:00",
+  "decision_digest": "442f0609ec7b170e8a958c985ac1dc11cc56e491e468c02a19331259dfeeb9ff",
   "done": false
 }

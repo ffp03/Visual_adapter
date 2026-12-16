@@ -4,5 +4,11 @@
     "check": "ld status 310121 2>&1 | tail -3; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc5b-after.out",
     "on_result": "m16e-report.py with rows ld-pack-m16b/out-sc5b/run/rows.jsonl; compare check 8 vs cross3 17/24, cross2 18/24; old 12 vs cross2 a8 34/36; journal 20",
     "id": "82902f118a584d6cb1b2e499751f5646"
+  },
+  {
+    "what": "16d Codex build selfcheck6 (grouped repeated-widget blocks, sel+pos per block, unpreviewed submit returned once, grouped findings, reading conflicts, lenient parse); brief scratch codex-six.md",
+    "check": "tail -5 /tmp/claude-1001/s/183504229841/scratchpad/codex-six.out",
+    "on_result": "apply patch from .git/codex-remote/<job>.patch, review, run node --test tests/revision/agent-fed/*.test.cjs in backend, commit; sync pack (code + learn-manifest with r1/r2/positions + their pages); offline block check on dev-17/21/26/29; dry run",
+    "id": "f8c8090befb5413dafbdeb103d1f3dc0"
   }
 ]

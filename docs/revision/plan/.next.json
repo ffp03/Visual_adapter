@@ -1,6 +1,6 @@
 {
-  "step": "16d: build+test free: (1) wrapper selector for selector-less blocks (H1, Godot), (2) repeated-text tie-breaker for reading conflicts (H2, DFRobot); measure offline on saved runs of 30 sites; Q2, Q3 open (Q3 budget for paid dev run)",
-  "at": "2026-12-16T19:04:49.460720+00:00",
+  "step": "16d: wait for owner Q4 (eval now with selfcheck12 + eval learning-page capture / one more wording trial / stop); Q2 open",
+  "at": "2026-12-16T19:22:11.479882+00:00",
   "decision_digest": "0ccbcbd747b7148755fb5f5ef001003694fcdee168adf08182ab4df3c6bde981",
   "done": false
 }

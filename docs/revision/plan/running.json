@@ -10,5 +10,11 @@
     "check": "ld jobs | grep -E '^310257 +running'",
     "on_result": "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12",
     "id": "03b858e889794e6a80c6d7806ecceff9"
+  },
+  {
+    "what": "Signal audit (repeated-verbatim, sparse-box) on selfcheck12 readings, 30 sites (ld 310260, out ld-pack-m16b/diag-out-sig)",
+    "check": "ld jobs | grep 310260",
+    "on_result": "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings",
+    "id": "87d9dc895f3e4acb85d887bbf2d776ab"
   }
 ]

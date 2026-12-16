@@ -127,5 +127,25 @@
     "result": "72 requests $0.09, 10/10 accepted, ledger 12,601 lines; pass 20/30, usable 26/30 vs cross2 18/30, 24/30",
     "status": "done",
     "acknowledged": true
+  },
+  {
+    "what": "16d self-check build + free detection test (ld 310069/310072/310083, scoring 310086-310090)",
+    "check": "stage/data-m16d-sc3-P4-*/ablate.csv",
+    "on_result": "journal 19",
+    "id": "7de17bbbbcdf4b17ab9932e2c6cffa14",
+    "finishedAt": "2026-12-16T06:20:00+00:00",
+    "result": "upper bound with every suggestion applied: cross2 70->73/90, cross3 37->43/54; fixes: hidden-text advisory per page, child/data-attribute safe excludes",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d selfcheck dry run + paid trial on the 10 new tuning sites (ld 310091, 310092) + ledger merge + scoring",
+    "check": "stage/m16d-out-sc-P4-selfcheck/ablate.csv; m16e-report.py",
+    "on_result": "owner check (journal 19)",
+    "id": "6abec66a89e242a98e3ce6e57e5ac651",
+    "finishedAt": "2026-12-16T06:35:00+00:00",
+    "result": "74 requests $0.21, 10/10 accepted, ledger 13,005; pass 21/30 usable 27/30 vs cross3 20/30 26/30",
+    "status": "done",
+    "acknowledged": true
   }
 ]

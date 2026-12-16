@@ -4,10 +4,5 @@
     "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/capture-log.jsonl",
     "on_result": "check rejections/errors; node workspace/revision/corpus-learn/choose-learn.cjs (coverage choice of 3 extras); spot-check positions alignment (scratch pos-align.cjs logic: skip noscript)",
     "id": "a3b2e49563c240118f7efaa27e231d52"
-  },
-  {
-    "what": "16d selfcheck paid trial on the 10 new tuning sites (ld 310092, owner r 1A step c, ~80 requests ~$0.12; dry run 310091 clean)",
-    "check": "ld logs 310092 2>&1 | tail -2",
-    "on_result": "bash workspace/revision/ld/m16d-after.sh 310092 out-sc selfcheck (merge ledger with prefix check, build data, score); report vs cross3 20/30 usable 26 with m16e-report.py; show owner before check sites"
   }
 ]

@@ -1,6 +1,6 @@
 {
-  "step": "16d: selfcheck paid trial on the 10 new tuning sites running (ld 310092); then after-script, score vs cross3 20/30, show the owner (journal 19) with the offline detection result and recapture status; check sites only after the owner sees it",
-  "at": "2026-12-16T05:58:13.719211+00:00",
+  "step": "Owner check (journal 19): wait for the answer on the next 16d step (A extra learning pages + self-check on the 10 tuning sites, rec / B self-check on the 8 check sites / C both). Meanwhile no model calls: finish the recapture (capture-learn.cjs; then choose-learn.cjs), spot-check positions, plan the 5-page reading",
+  "at": "2026-12-16T06:15:36.852385+00:00",
   "decision_digest": "c043b05cd278d7551ba264089f21a05ecda0c4f0766c5739b5cd39da7f055105",
   "done": false
 }

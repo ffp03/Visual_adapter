@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d Codex job building selfcheck9 (shortest-equivalent selectors, merged offer dedup, disclosure-button text); output scratch codex-sc9.out",
-    "check": "test -s /tmp/claude-1001/s/183504229841/scratchpad/codex-sc9.out && grep -q 'Patch:' /tmp/claude-1001/s/183504229841/scratchpad/codex-sc9.out",
-    "on_result": "review patch, tests, cap 9.80/+200, commit, sync pack, dry run, paid trial 8 tuning sites (out-sc9), then 8 check sites",
-    "id": "7a66a89d268f4b3abf6f509eecd3b803"
+    "what": "16d selfcheck9 dry run on 8 tuning sites (ld 310192, out-sc9dry)",
+    "check": "ld status 310192",
+    "on_result": "check accepted + over-specific-selector / short sel in dry trials; then paid out-sc9 with m16d-after.sh",
+    "id": "49519b92031e47159d7156757c59f549"
   }
 ]

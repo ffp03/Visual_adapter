@@ -1,6 +1,6 @@
 {
-  "step": "16d debugging: wait for Codex selfcheck6 and ld 310121; review/test/commit selfcheck6, offline block check, dry run, paid on tuning sites; per-failure diagnosis (step-one input, tool use, effect) for the owner, not scores",
-  "at": "2026-12-16T07:46:45.270515+00:00",
+  "step": "16d debugging: wait for Codex selfcheck6 and ld 310121 (pack learning data already resynced); review/test/commit selfcheck6, offline block check dev-17/21/26/29, dry run, paid on tuning sites; per-failure diagnosis (step-one input, tool use, effect), not scores",
+  "at": "2026-12-16T07:49:07.798542+00:00",
   "decision_digest": "442f0609ec7b170e8a958c985ac1dc11cc56e491e468c02a19331259dfeeb9ff",
   "done": false
 }

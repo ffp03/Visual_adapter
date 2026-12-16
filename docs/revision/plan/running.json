@@ -1,7 +1,7 @@
 [
   {
     "what": "16d selfcheck5 on 8 check + 12 older tuning sites (ld 310121, out-sc5b); after-script in background",
-    "check": "ld status 310121 2>&1 | tail -3; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc5b-after.out",
+    "check": "ld jobs 2>&1 | grep -E '^310121' ; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc5b-after.out",
     "on_result": "m16e-report.py with rows ld-pack-m16b/out-sc5b/run/rows.jsonl; compare check 8 vs cross3 17/24, cross2 18/24; old 12 vs cross2 a8 34/36; journal 20",
     "id": "82902f118a584d6cb1b2e499751f5646"
   },

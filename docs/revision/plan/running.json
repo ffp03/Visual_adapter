@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d selfcheck5 dry run on the 10 tuning sites (ld 310113) + capture retry dev-04/dev-12",
-    "check": "ld status 310113 2>&1 | tail -3; tail -3 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/capture-retry.out",
-    "on_result": "check dry trials (learningPages 5, findings name c-pages); then paid selfcheck5 on the 10 tuning sites (--only dilab-5080 --secret); after-script; score vs selfcheck 21/30",
+    "what": "16d selfcheck5 PAID trial on the 10 tuning sites (ld 310115, out-sc5; dry run 310113 clean: 5 pages read, findings name c-pages, same 4 scripted refusals as the 2-page dry)",
+    "check": "ld status 310115 2>&1 | tail -3",
+    "on_result": "bash workspace/revision/ld/m16d-after.sh 310115 out-sc5 selfcheck5; score vs selfcheck 21/30 (cross3 20/30); report to owner with the coverage result",
     "id": "75abe2d601b14cf18634de4ef0bba95c"
   }
 ]

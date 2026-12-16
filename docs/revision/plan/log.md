@@ -147,3 +147,4 @@
 - 2026-12-16T12:47:08.099283+00:00 done: 16d selfcheck9 paid trial diagnosed (keyboard fixed by short selectors; iFixit FAQ kept; Next.js tool contradiction -> selfcheck10)
 - 2026-12-16T12:47:08.493962+00:00 Next: 16d: selfcheck10 paid on dev-26 + the 8 check sites (compare selfcheck6 20/24 on check sites); per-failure report; then decide eval (Q1)
 - 2026-12-16T12:48:31.987733+00:00 done: 16d selfcheck10 dry run clean (dev-23 accepted; dev-26 scripted-rule refusal as in every dry run)
+- 2026-12-16T13:08:53.305597+00:00 done: 16d selfcheck10 paid on dev-26 + check sites: Next.js fixed; 6 check sites same as selfcheck6; NHS/CTAN refused by worst-case reservation at cap 9.80 (cap -> 9.90)

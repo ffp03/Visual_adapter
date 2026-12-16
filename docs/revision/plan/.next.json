@@ -1,6 +1,6 @@
 {
-  "step": "16d: selfcheck6 paid run on 22 tuning sites (ld 310146) -> per-failure diagnosis (step-one input, tool use, effect) for the owner; if good, confirm on the 8 check sites",
-  "at": "2026-12-16T09:00:06.005956+00:00",
+  "step": "16d: build selfcheck8 = selfcheck6 + structural selectors + no unstable alarm on clutter-only excludes + preview-first + anti-ping-pong (merged-rule offer; previewed submit with outstanding fix findings returned once), no reconcile; dry run, trial on the same 8 tuning sites (~$0.30), then 8 check sites (~$0.20); Q1 open",
+  "at": "2026-12-16T11:06:28.043516+00:00",
   "decision_digest": "442f0609ec7b170e8a958c985ac1dc11cc56e491e468c02a19331259dfeeb9ff",
   "done": false
 }

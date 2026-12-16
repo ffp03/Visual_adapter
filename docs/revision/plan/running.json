@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d selfcheck6 PAID on 22 tuning sites (ld 310146, out-sc6); after-script in background (scratch sc6-after.out)",
-    "check": "ld jobs 2>&1 | grep -E '^310146'; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc6-after.out",
-    "on_result": "m16e-report.py with stage/m16d-out-sc6-P4-selfcheck6/ablate.csv@ld-pack-m16b/out-sc6/run/rows.jsonl; per-failure diagnosis (step-one input, tool use incl. dropped-exclude/returned submits, effect) with diag-in scripts, policy P4-selfcheck6; report to owner per failure, not scores",
-    "id": "13ff497cb5ec4107abec4d348f26efda"
+    "what": "16d selfcheck6 on the 8 check sites (ld 310166, out-sc6c); after-script scratch sc6c-after.out",
+    "check": "ld jobs 2>&1 | grep -E '^310166'; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc6c-after.out",
+    "on_result": "m16e-report + per-failure diagnosis (step-one input, tool use, effect) vs selfcheck5 on the same pages; report to owner, not scores",
+    "id": "93defa22b0784582bea5ad19f13d83c3"
   }
 ]

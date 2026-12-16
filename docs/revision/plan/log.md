@@ -140,3 +140,5 @@
 - 2026-12-16T11:06:28.043516+00:00 Next: 16d: build selfcheck8 = selfcheck6 + structural selectors + no unstable alarm on clutter-only excludes + preview-first + anti-ping-pong (merged-rule offer; previewed submit with outstanding fix findings returned once), no reconcile; dry run, trial on the same 8 tuning sites (~$0.30), then 8 check sites (~$0.20); Q1 open
 - 2026-12-16T11:18:06.428336+00:00 done: 16d selfcheck8 built (Codex, reviewed; 123 agent-fed tests pass; commit 5fd6f03)
 - 2026-12-16T11:27:50.439192+00:00 done: 16d selfcheck8 dry run clean (8 sites; previewed-submit return fired on 8, merged-rule offer on 4; dev-12/26 scripted-rule artefact as before)
+- 2026-12-16T11:55:28.057385+00:00 done: 16d selfcheck8 paid trial scored and diagnosed per failure (keyboard: over-specific selector from step-one sel; iFixit: FAQ button text invisible to reading; W3C/Next.js fixed by offer/return)
+- 2026-12-16T11:55:28.416398+00:00 Next: 16d: selfcheck9 (shortest-equivalent selectors + merged-offer dedup + disclosure-button text in readings) build -> dry run -> paid trial on the same 8 tuning sites -> 8 check sites; Q1 open

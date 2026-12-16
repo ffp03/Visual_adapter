@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d selfcheck8 paid trial on dev-04,07,08,09,12,17,21,26 (ld 310178, out-sc8, ~$0.30); after-script running",
-    "check": "ld status 310178",
-    "on_result": "per-failure diagnosis vs selfcheck6 (stage/m16d-out-sc8-P4-selfcheck8); then 8 check sites",
-    "id": "b078f3290c6e46249a06f4cad297d71d"
+    "what": "16d Codex job building selfcheck9 (shortest-equivalent selectors, merged offer dedup, disclosure-button text); output scratch codex-sc9.out",
+    "check": "test -s /tmp/claude-1001/s/183504229841/scratchpad/codex-sc9.out && grep -q 'Patch:' /tmp/claude-1001/s/183504229841/scratchpad/codex-sc9.out",
+    "on_result": "review patch, tests, cap 9.80/+200, commit, sync pack, dry run, paid trial 8 tuning sites (out-sc9), then 8 check sites",
+    "id": "7a66a89d268f4b3abf6f509eecd3b803"
   }
 ]

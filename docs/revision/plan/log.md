@@ -127,3 +127,4 @@
 - 2026-12-16T08:01:46.275649+00:00 done: selfcheck5 on 8 check + 12 old tuning sites: 9 failing pages on 6 sites diagnosed (last-turn undo on 4 sites; unstable-selector false alarm; reading conflicts)
 - 2026-12-16T08:18:19.892619+00:00 done: selfcheck6 built (Codex), reviewed: early returned submit no longer forces submit; added dropped-exclude and all-pages stability; 100 tests; commit 39c5a0a
 - 2026-12-16T08:18:25.619218+00:00 Next: 16d debugging: offline selfcheck6 block check (ld 310129); then dry run selfcheck6 on tuning sites, raise runner cap within the $10, paid run on the 22 tuning sites; per-failure diagnosis (step-one input, tool use, effect)
+- 2026-12-16T08:39:52.950591+00:00 Next: 16d: selfcheck6 dry run (ld 310143) -> paid run on the 22 tuning sites -> per-failure diagnosis (step-one input, tool use, effect)

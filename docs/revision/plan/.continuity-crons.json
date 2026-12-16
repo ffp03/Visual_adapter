@@ -1,6 +1,5 @@
 {
   "1bc4139c-3167-4435-b628-e6594e69eeb2": [
-    "[watchdog] selfcheck5 on 8 check + 12 older tuning sites ld 310121 (expect ~60 min from 07:16 UTC) with after-script in background (scratchpad/sc5b-after.out). If not done, check ld status/logs 310121; when scored, compare with selfcheck/cross3/cross2 on check sites (cross3 17/24, cross2 18/24) and old 12 (cross2 a8 34/36), write journal 20.",
-    "[watchdog] Codex job selfcheck6 (background b89p9nsk8, started ~07:45 UTC, timeout 90 min): if finished, review the patch per running.json on_result; if not, check scratchpad/codex-six.out."
+    "[watchdog] offline block check ld 310129 (blocks6, started ~08:55 UTC, expect 15m): if the background wait has not reported, check ld jobs | grep 310129 and out-blocks6/blocks6.txt in workspace/revision/ld-pack-m16b; diagnose if stuck."
   ]
 }

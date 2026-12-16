@@ -1,7 +1,7 @@
 [
   {
-    "what": "16d offline selfcheck6 block check on 10 failing sites (ld 310129, out-blocks6; no model calls)",
-    "check": "ld jobs 2>&1 | grep -E '^310129'; tail -3 /home/randy/Dev/Visual_adapter/workspace/revision/ld-pack-m16b/out-blocks6/blocks6.txt",
+    "what": "16d offline selfcheck6 block check on 10 failing sites (ld 310136 rerun after fixes, out-blocks6; no model calls)",
+    "check": "ld jobs 2>&1 | grep -E '^310136'; ls /home/randy/Dev/Visual_adapter/workspace/revision/ld-pack-m16b/out-blocks6/",
     "on_result": "Read blocks6.txt: are statusline/vote/print-info/test lists/reward widgets their own grouped blocks with sel+pos on all learning pages; reading size; then dry run selfcheck6 on 22 tuning sites",
     "id": "91340d435dd94da3b5c40589f374cac1"
   }

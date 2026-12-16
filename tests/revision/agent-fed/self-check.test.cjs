@@ -84,17 +84,21 @@ test('unread text groups short controls without form values, noise or exclusions
 test('hidden content suggests revealing only the outermost widget and skips summary text', () => {
     const v = site(`<details class="specs"><summary>Dimensions</summary><p hidden>${note}</p></details>`);
     const f = finding(v, rule(), 'hidden-in-region');
-    assert.equal(f.readingLabel, 'content');
-    assert.equal(f.cue, note);
-    assert.match(f.advice, /reveal/);
-    assert.equal(f.selectors[0].selector, 'details[class~="specs"]');
-    assert.equal(selfCheck(v, rule()).fix, 2);
-    assert.equal(selfCheck(v, rule([], { reveal: ['.specs'] })).fix, 0);
+    // 2026-12-16: one advisory finding per page, never a fix (the scorer keeps hidden text).
+    assert.equal(f.severity, 'check');
+    assert.equal(f.count, 1);
+    assert.equal(f.items[0].readingLabel, 'content');
+    assert.equal(f.items[0].cue, note);
+    assert.equal(f.items[0].advice, 'reveal');
+    assert.equal(f.items[0].unrevealedContent, true);
+    assert.equal(f.items[0].selectors[0].selector, 'details[class~="specs"]');
+    assert.equal(selfCheck(v, rule()).fix, 0);
+    assert.equal(finding(v, rule([], { reveal: ['.specs'] }), 'hidden-in-region').items[0].unrevealedContent, false);
     for (const attr of ['hidden', 'aria-hidden="true"', 'style="display: none"', 'style="visibility:hidden"']) {
         const other = site(`<aside class="offer" ${attr}>${promo}</aside>`);
         const entry = finding(other, rule(), 'hidden-in-region');
         assert.equal(entry.severity, 'check');
-        assert.match(entry.advice, /exclude/);
+        assert.match(entry.items[0].advice, /exclude/);
     }
 });
 
@@ -174,4 +178,15 @@ test('scripted loop shows findings, refuses once and keeps the exact submitted r
     assert.match(requests[4].response.submitRefused, /Self-check found 2/);
     assert.deepEqual(result.selfCheckAtSubmit, requests[4].response.selfCheck);
     assert.deepEqual(result.rule, submitted);
+});
+
+test('safe excludes come from a child of the clutter block or a named data attribute (detection test 2026-12-16)', () => {
+    // DFRobot: the reading block is an unnamed section; the stable name sits on its child.
+    const v = site(`<section><div class="product-reward-points">${promo}</div></section>`);
+    const f = finding(v, rule(), 'clutter-kept');
+    assert.ok(f.safeExcludes.some(s => s.selector === 'div[class~="product-reward-points"]'), JSON.stringify(f));
+    assert.equal(f.severity, 'fix');
+    // Guardian: hashed classes, but data-component names the widget.
+    const g = site(`<section class="dcr-abc"><div data-component="most-viewed">${promo}</div></section>`);
+    assert.ok(finding(g, rule(), 'clutter-kept').safeExcludes.some(s => s.selector === 'div[data-component="most-viewed"]'));
 });

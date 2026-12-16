@@ -11,7 +11,7 @@ unstable-selector: replace numbered, layout/utility, generic or bare-tag selecto
 exclude-removes-content: narrow or drop the exclude.
 clutter-kept: verify safeExcludes and remove clutter.
 unread-output: inspect unlabelled text for controls.
-hidden-in-region: reveal content or exclude clutter.
+hidden-in-region (advisory): hidden text in a region; reveal it if it is content.
 empty-widget: exclude placeholders that may fill on other pages.
 altered-copy: allow repeated items or avoid shuffled slots.
 missing-title / missing-price: restore the missing block.
@@ -50,6 +50,16 @@ function scoreCopies(views, rule) {
     }
 }
 
+// Named data attributes that outline.cjs (frozen) does not offer: data-component="most-viewed",
+// data-link-name, data-section (news templates with hashed class names).
+const ATTRS = /^(data-(component|link-name|section|module|widget|block|type|name|role|test-?id|qa)|aria-label)$/;
+function attributeHints(node) {
+    const tag = node.tagName.toLowerCase(), out = [];
+    for (const { name, value } of node.attributes)
+        if (ATTRS.test(name) && /^[A-Za-z][\w -]{1,40}$/.test(value) && !/\d/.test(value)) out.push(`${tag}[${name}=${JSON.stringify(value)}]`);
+    return out.filter(h => redact(h) === h).slice(0, 3);
+}
+
 function selfCheck(views, rule, options = {}) {
     const { pages } = views, findings = [], cache = new Map(), safe = new Map(), widgetSafe = new Map();
     const regions = list(rule?.regions).map(r => r?.selector).filter(s => typeof s === 'string');
@@ -61,7 +71,7 @@ function selfCheck(views, rule, options = {}) {
     }
     function hints(nodes, accept = () => true) {
         const out = [];
-        for (const selector of new Set(nodes.flatMap(n => views.selectorHints(n)))) {
+        for (const selector of new Set(nodes.flatMap(n => [...views.selectorHints(n), ...attributeHints(n)]))) {
             if (!stable(selector)) continue;
             const found = matches(selector);
             if (!found || !found.some(m => m.length) || !accept(selector, found)) continue;
@@ -122,11 +132,15 @@ function selfCheck(views, rule, options = {}) {
             'Drop this exclude or narrow it to the clutter widget.');
     }
     for (const { i, block, characters, cue: text } of clutter.sort(largest).slice(0, 6)) {
-        const node = views.blockState[i].nodes.get(block), nodes = [node], map = views.maps[i];
+        const node = views.blockState[i].nodes.get(block), nodes = [node], map = views.maps[i], size = map.measure(node).characters;
         for (let up = node.parentElement; up && up !== pages[i].body && nodes.length < 4; up = up.parentElement) {
-            if (map.measure(up).characters > 1.5 * map.measure(node).characters + 50) break;
+            if (map.measure(up).characters > 1.5 * size + 50) break;
             nodes.push(up);
         }
+        // Detection test 2026-12-16: the stable name is often on a child of the reading block (DFRobot
+        // section > div.product-reward-points), so children and grandchildren holding most of its text count.
+        for (const child of node.children) for (const n of [child, ...child.children])
+            if (map.allowed.has(n) && map.measure(n).characters >= 0.6 * size) nodes.push(n);
         const safeExcludes = hints(nodes, s => {
             if (!safe.has(s)) safe.set(s, views.clutterOnly(s));
             return safe.get(s);
@@ -136,9 +150,18 @@ function selfCheck(views, rule, options = {}) {
     }
     for (const { node, page, ...data } of unread.sort(largest).slice(0, 5))
         add('unread-output', false, page, { ...data, selectors: hints([node]) }, 'Check for controls or other clutter.');
-    for (const { node, page, fix, ...data } of hidden.sort((a, b) => Number(b.fix) - Number(a.fix) || largest(a, b)).slice(0, 14))
-        add('hidden-in-region', fix, page, { ...data, selectors: hints([node]) },
-            data.readingLabel && data.readingLabel !== 'clutter' ? 'reveal this content and verify visibility.' : 'exclude if this is clutter.');
+    // One advisory finding per page (detection test 2026-12-16): the scorer and the rendered output keep
+    // hidden text, so per-element 'fix' findings filled the 14-finding cap on passing sites (9-14 each on
+    // dev-09, dev-15, dev-28) and would have cost refused submits without changing the result.
+    const hiddenByPage = new Map();
+    for (const h of hidden) (hiddenByPage.get(h.page) || hiddenByPage.set(h.page, []).get(h.page)).push(h);
+    for (const [page, items] of hiddenByPage) {
+        items.sort((a, b) => Number(b.fix) - Number(a.fix) || largest(a, b));
+        add('hidden-in-region', false, page, { count: items.length, characters: items.reduce((n, h) => n + h.characters, 0),
+            items: items.slice(0, 3).map(({ node, fix, page: _, ...data }) => ({ ...data, unrevealedContent: fix, selectors: hints([node]),
+                advice: data.readingLabel && data.readingLabel !== 'clutter' ? 'reveal' : 'exclude if clutter' })) },
+            'Hidden text stays in the output but is not shown to the reader: add a reveal for content, exclude clutter.');
+    }
     for (const { node, page, ...data } of widgets.sort(largest).slice(0, 14)) {
         const selectors = hints([node], (s, found) => {
             if (!widgetSafe.has(s)) widgetSafe.set(s, found.every((elements, i) =>

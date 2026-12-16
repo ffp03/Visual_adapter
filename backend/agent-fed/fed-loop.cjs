@@ -81,7 +81,7 @@ function checkedError(response, pageCount) {
 }
 
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
-    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2,selfcheck6=false,selectChecked=false } = {}) {
+    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2,selfcheck6=false,selectChecked=false,readingOnly=null } = {}) {
     if (!runner || typeof runner.generate !== 'function') throw Error('runner-required');
     if(policy==='runtime'&&!require('../agent/runtime.cjs').isRuntimeLedger(ledger))throw new BoundaryError('runtime-guard-required');
     const owned=[];let records;
@@ -139,10 +139,13 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             return { failure: finish(false,outcome,{fatal:!!error.fatal,error:error.message}) };
         }
     }
+    // 2026-12-16 (16d H1 judgment): readingOnly = page names to read; no writer turns, the labels are the result.
+    if (readingOnly) views.readingPages = readingOnly;
     if (prepare) {
         const failure = await prepare({ views, pages, request, ledger, accounting, history });
         if (failure) return failure;
     }
+    if (readingOnly) return finish(false, 'reading-only');
     // 2026-12-16 (16d debugging): every unpreviewed submit comes back as a preview while turns
     // remain (4 of 6 failing check/tuning sites undid a correct exclude in an unchecked change);
     // on the last turn one extra request is granted once.

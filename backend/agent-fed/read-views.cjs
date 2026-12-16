@@ -180,6 +180,8 @@ class ReadViews extends withBlocks(Views) {
 
 async function prepareReading({ views, pages, request, ledger, accounting, history }) {
     for (const [i, doc] of pages.entries()) {
+        // 2026-12-16 (16d H1 judgment): a reading-only check reads just the pages that have references.
+        if (views.readingPages && !views.readingPages.includes(views.pageName(i))) continue;
         const turn = 'reading-' + views.pageName(i);
         const messages = [{ role: 'system', content: views.readPrompt || READ_PROMPT }, { role: 'user', content: JSON.stringify({
             hostname: doc.location.hostname, page: i + 1, ...(views.pageNames ? { pageId: views.pageName(i) } : {}), blocks: views.blockLists[i] }) }];

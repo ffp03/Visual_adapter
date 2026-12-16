@@ -139,3 +139,4 @@
 - 2026-12-16T11:05:46.235766+00:00 Next: 16d: owner report on selfcheck7 (sent); next lever proposal: drop reconcile or restrict to single-label-per-page selectors + merged-rule tool against ping-pong; budget .13 left; Q1 pending
 - 2026-12-16T11:06:28.043516+00:00 Next: 16d: build selfcheck8 = selfcheck6 + structural selectors + no unstable alarm on clutter-only excludes + preview-first + anti-ping-pong (merged-rule offer; previewed submit with outstanding fix findings returned once), no reconcile; dry run, trial on the same 8 tuning sites (~$0.30), then 8 check sites (~$0.20); Q1 open
 - 2026-12-16T11:18:06.428336+00:00 done: 16d selfcheck8 built (Codex, reviewed; 123 agent-fed tests pass; commit 5fd6f03)
+- 2026-12-16T11:27:50.439192+00:00 done: 16d selfcheck8 dry run clean (8 sites; previewed-submit return fired on 8, merged-rule offer on 4; dev-12/26 scripted-rule artefact as before)

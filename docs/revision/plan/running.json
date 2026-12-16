@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d selfcheck8 dry run on dev-04,07,08,09,12,17,21,26 (ld 310174, out-sc8dry)",
-    "check": "ld status 310174",
-    "on_result": "check accepted rules and previewed-submit-returned/mergedRule in dry trials; then paid trial out-sc8 (~$0.30) with m16d-after.sh",
-    "id": "0f023361a23042ca9d70b1417188820f"
+    "what": "16d selfcheck8 paid trial on dev-04,07,08,09,12,17,21,26 (ld 310178, out-sc8, ~$0.30); after-script running",
+    "check": "ld status 310178",
+    "on_result": "per-failure diagnosis vs selfcheck6 (stage/m16d-out-sc8-P4-selfcheck8); then 8 check sites",
+    "id": "b078f3290c6e46249a06f4cad297d71d"
   }
 ]

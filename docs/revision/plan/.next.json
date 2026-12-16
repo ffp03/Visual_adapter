@@ -1,6 +1,6 @@
 {
-  "step": "16d: selfcheck6 dry run (ld 310143) -> paid run on the 22 tuning sites -> per-failure diagnosis (step-one input, tool use, effect)",
-  "at": "2026-12-16T08:39:52.950591+00:00",
+  "step": "16d: selfcheck6 paid run on 22 tuning sites (ld 310146) -> per-failure diagnosis (step-one input, tool use, effect) for the owner; if good, confirm on the 8 check sites",
+  "at": "2026-12-16T09:00:06.005956+00:00",
   "decision_digest": "442f0609ec7b170e8a958c985ac1dc11cc56e491e468c02a19331259dfeeb9ff",
   "done": false
 }

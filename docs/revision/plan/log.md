@@ -134,3 +134,4 @@
 - 2026-12-16T10:04:16.362986+00:00 Next: 16d: selfcheck6 on the 8 check sites (ld 310166) -> per-failure diagnosis for the owner
 - 2026-12-16T10:18:34.165753+00:00 done: 16d: selfcheck6 confirmed on the 8 check sites (20/24 vs sc5 19/24); per-failure report sent with Q1
 - 2026-12-16T10:18:34.328151+00:00 Next: 16d: step-one reading reconciliation (one extra reading request on cross-page label conflicts) + selectors for class-less blocks + preview-first guidance; tests; trial on tuning sites with conflicts, then the 8 check sites
+- 2026-12-16T10:41:40.757323+00:00 Next: 16d: selfcheck7 paid trial on 8 tuning sites (ld 310170) -> diagnosis; then the 8 check sites

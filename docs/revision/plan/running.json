@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "what": "16d selfcheck7 PAID trial on 8 tuning sites (ld 310170, out-sc7); after-script scratch sc7-after.out",
+    "check": "ld jobs 2>&1 | grep -E '^310170'; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc7-after.out",
+    "on_result": "per-failure diagnosis vs selfcheck6 on the same pages (reconcile decisions, structural sels, turn use); then selfcheck7 on the 8 check sites",
+    "id": "067fd90ca2674697bb9a777b87e57543"
+  }
+]

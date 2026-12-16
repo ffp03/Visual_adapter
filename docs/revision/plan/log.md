@@ -146,3 +146,4 @@
 - 2026-12-16T12:17:40.207159+00:00 done: 16d selfcheck9 dry run clean (6/8 accepted; dev-12/26 scripted artefact; add-ons sel now 'convx-addons'; over-specific-selector fires)
 - 2026-12-16T12:47:08.099283+00:00 done: 16d selfcheck9 paid trial diagnosed (keyboard fixed by short selectors; iFixit FAQ kept; Next.js tool contradiction -> selfcheck10)
 - 2026-12-16T12:47:08.493962+00:00 Next: 16d: selfcheck10 paid on dev-26 + the 8 check sites (compare selfcheck6 20/24 on check sites); per-failure report; then decide eval (Q1)
+- 2026-12-16T12:48:31.987733+00:00 done: 16d selfcheck10 dry run clean (dev-23 accepted; dev-26 scripted-rule refusal as in every dry run)

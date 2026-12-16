@@ -193,6 +193,7 @@ async function prepareReading({ views, pages, request, ledger, accounting, histo
         ledger.outcome(generated.ledgerId, outcome, outcome === 'invalid' ? ['invalid-reading'] : []);
         history.push({ turn, action: 'reading', outcome, labelled: Object.keys(views.labels[i]).length, blocks: views.blockLists[i].length, skipped });
     }
+    if (views.reconcileReadings) await views.reconcileReadings({ request, ledger, accounting, history });
 }
 
 // 2026-12-14, 16d attempt 2 (method 1, XPath Agent, iteration 2). The first trial showed that the

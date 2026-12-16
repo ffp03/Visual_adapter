@@ -74,10 +74,12 @@ function selfCheck(views, rule, options = {}) {
         if (!cache.has(s)) cache.set(s, pages.every(d => v3.validSelector(s, d)) ? pages.map(d => v3.matches(d, s)) : null);
         return cache.get(s);
     }
-    function hints(nodes, accept = () => true) {
+    function hints(nodes, accept = () => true, forClutter = false) {
         const out = [];
         for (const selector of new Set(nodes.flatMap(n => [...(views.readingSelector ? [views.readingSelector(n)].filter(Boolean) : []), ...views.selectorHints(n), ...attributeHints(n)]))) {
-            if (!stable(selector)) continue;
+            // Only a bounded structural reading hint can bypass the bare-tag filter.
+            // It still has to pass the cross-page clutterOnly check below.
+            if (!stable(selector) && !(forClutter && views.structuralSelectors?.get(selector))) continue;
             const found = matches(selector);
             if (!found || !found.some(m => m.length) || !accept(selector, found)) continue;
             out.push({ selector: redact(selector), matches: found.map(m => m.length) });
@@ -91,6 +93,7 @@ function selfCheck(views, rule, options = {}) {
         // 2026-12-16 (16d debugging, Guardian dev-19): a hashed class that names an element on every
         // learning page is stable for this site; flagging it made the agent drop a working exclude.
         if (views.groupFindings && found && found.every(m => m.length > 0)) continue;
+        if (field === 'exclude' && found && views.keepClutterExclude?.(selector)) continue;
         // An exact alternative must name the first match too.
         const first = found?.find(m => m.length)?.[0];
         const alternatives = first ? hints([first], (_, sets) => sets.every((m, i) =>
@@ -164,7 +167,7 @@ function selfCheck(views, rule, options = {}) {
         const safeExcludes = hints(nodes, s => {
             if (!safe.has(s)) safe.set(s, views.clutterOnly(s));
             return safe.get(s);
-        });
+        }, true);
         add('clutter-kept', safeExcludes.length, views.pageLabel(i), { block, characters, cue: cue(text), safeExcludes, ...(views.groupFindings ? { instances } : {}) },
             safeExcludes.length ? 'Verify and exclude this widget.' : 'Find a precise widget name or narrow the region.');
     }

@@ -348,8 +348,12 @@ async function dismissConsent(page) {
   });
 }
 
-async function capturePage(browser, split, site, url, index) {
-  const folder = pageFolder(split, site, index);
+// 2026-12-16 (16d recapture of learning pages, owner decision 2A): opts.folder writes to another
+// create-once folder; opts.positions also saves positions.json, one row per element of the saved
+// DOM in document order [tag, x, y, width, height, displayNone, visibilityHidden, opacityZero,
+// ariaHidden] in CSS pixels at the 1280 px viewport (page coordinates, measured at scroll 0).
+async function capturePage(browser, split, site, url, index, opts = {}) {
+  const folder = opts.folder || pageFolder(split, site, index);
   try {
     const [html,meta]=await Promise.all([fs.readFile(path.join(folder,'rendered-dom.html'),'utf8'),fs.readFile(path.join(folder,'meta.json'),'utf8').then(JSON.parse)]);
     const screenshot=await fs.readFile(path.join(folder,'screenshot.png'));
@@ -403,6 +407,15 @@ async function capturePage(browser, split, site, url, index) {
       head.insertBefore(base, head.firstChild);
       return '<!doctype html>\n' + document.documentElement.outerHTML;
     });
+    const positions = opts.positions ? await page.evaluate(() => {
+      const rows = [], sx = window.scrollX, sy = window.scrollY;
+      for (const el of document.documentElement.querySelectorAll('*')) {
+        const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        rows.push([el.tagName.toLowerCase(), Math.round(r.x + sx), Math.round(r.y + sy), Math.round(r.width), Math.round(r.height),
+          cs.display === 'none' ? 1 : 0, cs.visibility === 'hidden' || cs.visibility === 'collapse' ? 1 : 0, parseFloat(cs.opacity) === 0 ? 1 : 0, el.getAttribute('aria-hidden') === 'true' ? 1 : 0]);
+      }
+      return { viewport: { width: innerWidth, height: innerHeight }, page: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight }, columns: ['tag','x','y','width','height','displayNone','visibilityHidden','opacityZero','ariaHidden'], rows };
+    }) : null;
     const pageText = await page.locator('body').innerText().catch(()=> '');
     const screenshot = await page.screenshot({ fullPage:true, animations:'disabled', timeout:120000 });
     const sha256 = crypto.createHash('sha256').update(html).digest('hex');
@@ -413,6 +426,7 @@ async function capturePage(browser, split, site, url, index) {
     await fs.mkdir(folder, {recursive:false});
     await fs.writeFile(path.join(folder,'rendered-dom.html'), html, {flag:'wx'});
     await fs.writeFile(path.join(folder,'screenshot.png'), screenshot, {flag:'wx'});
+    if (positions) { meta.positions = { file:'positions.json', elements:positions.rows.length }; await fs.writeFile(path.join(folder,'positions.json'), JSON.stringify(positions), {flag:'wx'}); }
     await fs.writeFile(path.join(folder,'meta.json'), JSON.stringify(meta,null,2)+'\n', {flag:'wx'});
     return { folder, meta, html, title:meta.title };
   } finally { const last=page.url();await context.close();noteHostRequest(url);noteHostRequest(last); }

@@ -1,6 +1,6 @@
 {
-  "step": "16d general fixes for H1/H2 (loop always submits a checked rule, one accounting, advice severity; step-one sub-blocks/selectors for merged, selector-less and mixed clutter); re-run free audits; then one paid dev run",
-  "at": "2026-12-16T15:07:21.038581+00:00",
+  "step": "16d: read H1 v11 audit; align the reading prompt's content/clutter definitions with the reference guideline (general); reading-only paid check on r1/r2 (~$0.10) scored vs p1/p2 references; then selfcheck11 dry run + paid dev run",
+  "at": "2026-12-16T16:17:48.041150+00:00",
   "decision_digest": "0ccbcbd747b7148755fb5f5ef001003694fcdee168adf08182ab4df3c6bde981",
   "done": false
 }

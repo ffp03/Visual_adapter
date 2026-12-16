@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "what": "H1 audit with selfcheck11 views (ld 310231, out ld-pack-m16b/diag-out-h1v11; then ld pull 310231 and python3 diag-in/h1-report.py diag-out-h1v11 <stage>)",
+    "check": "ld jobs | grep -E '^310231 +running'",
+    "on_result": "pull, run h1-report.py on diag-out-h1v11, compare categories with diag-out-h1/report.txt (target >=80% of kept clutter separable with a clean selector)",
+    "id": "a19c9e90d42c454590ebd799d7c949f9"
+  }
+]

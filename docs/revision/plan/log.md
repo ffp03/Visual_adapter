@@ -156,3 +156,5 @@
 - 2026-12-16T15:07:04.639836+00:00 done: 16d hypotheses audits H1 and H2 (free): both not met; mechanisms in STATE
 - 2026-12-16T15:07:04.803147+00:00 Next: 16d general fixes for H1/H2 (loop always submits a checked rule, one accounting, advice severity; step-one sub-blocks/selectors for merged, selector-less and mixed clutter); re-run free audits; then one paid dev run
 - 2026-12-16T15:07:21.038581+00:00 Next: 16d general fixes for H1/H2 (loop always submits a checked rule, one accounting, advice severity; step-one sub-blocks/selectors for merged, selector-less and mixed clutter); re-run free audits; then one paid dev run
+- 2026-12-16T15:11:57.437016+00:00 Next: 16d selfcheck11 build (Codex, H2-a..d + H1-a..d general fixes); then local tests, H1 audit rerun with new views, offline H2-a selection replay on saved runs; then one paid dev run
+- 2026-12-16T16:17:48.041150+00:00 Next: 16d: read H1 v11 audit; align the reading prompt's content/clutter definitions with the reference guideline (general); reading-only paid check on r1/r2 (~$0.10) scored vs p1/p2 references; then selfcheck11 dry run + paid dev run

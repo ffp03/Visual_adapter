@@ -65,6 +65,7 @@ class ReadViews extends withBlocks(Views) {
         return this.pageNames ? result.map((p, i) => ({ ...p, pageId: this.pageName(i) })) : result;
     }
     readingBlocks(index) { return this.blocks(index).map(node => ({ node })); }
+    renderedText(output) { return v3.text(output); }
     setLabels(index, labels) {
         if (!labels || typeof labels !== 'object' || Array.isArray(labels)) throw Error('invalid-labels');
         // A stray id or label skips that entry only; one slip should not discard the page's reading.
@@ -146,7 +147,7 @@ class ReadViews extends withBlocks(Views) {
             pages: verdict.pages.map((v, i) => {
                 const budget = { remaining: 12000 }, output = this.pages[i].createElement('div');
                 output.innerHTML = v.html || '';
-                const text = norm(v3.text(output));
+                const text = norm(this.renderedText(output));
                 const readingCheck = text ? this.readingCheck(i, rule, text) : { error: 'render-failed' };
                 checks.push(readingCheck);
                 renderFailures.push(text ? null : v.reasons.filter(r => r !== 'output:empty').join(';') || 'empty-output');
@@ -163,7 +164,10 @@ class ReadViews extends withBlocks(Views) {
                     templateBlocksRetained: v.templateCoverage?.kept ?? 0,
                     missingUnique: (v.uniqueCoverage?.missing || []).slice(0, 40).map(b => ({ node: this.maps[i].ids.get(b.node), characters: b.characters, cue: this.cue(b.protectedText, budget) })),
                     output: [...output.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,dd,pre,blockquote,figcaption,img,table')].slice(0, i < 2 ? 40 : 20)
-                        .map(n => ({ tag: n.tagName.toLowerCase(), textLength: v3.text(n).length, cue: this.cue(v3.text(n), budget) })), readingCheck };
+                        .map(n => {
+                            const value = this.renderedText(n);
+                            return { tag: n.tagName.toLowerCase(), textLength: value.length, cue: this.cue(value, budget) };
+                        }), readingCheck };
             }) };
         if (this.collectPreviewChecks) this.previewChecks = { rule, checks, renderFailures };
         return result;
@@ -300,7 +304,7 @@ class SynthViews extends Read2Views {
         for (const doc of cached ? [] : this.pages) {
             try {
                 if (v3.validate(rule, doc).reasons.length) return null;
-                const text = norm(v3.text(v3.render(doc, rule)));
+                const text = norm(this.renderedText(v3.render(doc, rule)));
                 if (!text) return null;
                 outputs.push(text);
             } catch { return null; }
@@ -582,7 +586,7 @@ class CrossViews extends Synth3Views {
             try {
                 const doc = this.pages[i];
                 if (!v3.validate(rule, doc).reasons.length) {
-                    const text = norm(v3.text(v3.render(doc, rule)));
+                    const text = norm(this.renderedText(v3.render(doc, rule)));
                     if (text) { const c = this.readingCheck(i, rule, text); if (!c.error) check = c; }
                 }
             } catch { check = VARIANT_INVALID; } finally { undo(); }

@@ -211,7 +211,7 @@ class SelfCheck6Views extends SelfCheckViews {
         if (this.textCache[i]) return this.textCache[i];
         const labels = this.labelledNodes(i), pieces = new Map([...labels.keys()].map(n => [n, []])), map = this.maps[i];
         const visit = (node, host) => {
-            if (!map.allowed.has(node) || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(node.tagName)) return;
+            if (!map.allowed.has(node) || (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(node.tagName) && !this.disclosureButton?.(node))) return;
             if (labels.has(node)) host = node;
             for (const child of node.childNodes) {
                 if (child.nodeType === 1) visit(child, host);
@@ -223,7 +223,7 @@ class SelfCheck6Views extends SelfCheckViews {
     }
     readingCheck(i, rule, rendered) {
         let output;
-        try { output = norm(rendered === undefined ? v3.text(v3.render(this.pages[i], rule)) : rendered); }
+        try { output = norm(rendered === undefined ? this.renderedText(v3.render(this.pages[i], rule)) : rendered); }
         catch { return { error: 'render-failed' }; }
         const all = selectors => selectors.flatMap(s => { try { return v3.matches(this.pages[i], s); } catch { return []; } });
         const regions = new Set(all((rule.regions || []).map(r => r.selector))), excludes = new Set(all(rule.exclude || []));
@@ -319,9 +319,10 @@ class SelfCheck6Views extends SelfCheckViews {
     preview(rule) {
         const result = super.preview(rule);
         const now = new Set(Array.isArray(rule?.exclude) ? rule.exclude.filter(s => typeof s === 'string') : []);
+        const shortened = this.shortestSelector && new Set([...now].map(s => this.shortestSelector(s)));
         const dropped = [];
         for (const selector of this.lastExcludes || []) {
-            if (now.has(selector)) continue;
+            if (now.has(selector) || shortened?.has(this.shortestSelector(selector))) continue;
             let clutter = 0, content = 0;
             const pages = [];
             for (const i of this.pages.keys()) {

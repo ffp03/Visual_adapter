@@ -70,6 +70,15 @@ function selfCheck(views, rule, options = {}) {
     const conflicts = views.readingConflicts?.() || [];
     const finish = () => {
         const check = compact(views.groupFindings ? views.groupFindings(findings, conflicts) : findings, !!views.groupFindings);
+        // Like dropped-exclude, report each actionable replacement even on noisy pages.
+        if (views.shortestSelector) for (const selector of new Set([...excludes, ...regions])) {
+            const shorter = views.shortestSelector(selector);
+            if (shorter.length >= selector.length) continue;
+            check.findings.push({ kind: 'over-specific-selector', severity: 'fix', selector: redact(selector), shorter: redact(shorter),
+                advice: 'the same elements on every learning page; a shorter selector survives class changes between page versions' });
+            check.counts['over-specific-selector'] = (check.counts['over-specific-selector'] || 0) + 1;
+            check.fix++;
+        }
         const offer = views.mergedRule?.(rule, check.findings);
         if (offer) check.mergedRule = offer;
         return check;
@@ -80,14 +89,22 @@ function selfCheck(views, rule, options = {}) {
         return cache.get(s);
     }
     function hints(nodes, accept = () => true, forClutter = false) {
-        const out = [];
+        const out = [], offered = [];
         for (const selector of new Set(nodes.flatMap(n => [...(views.readingSelector ? [views.readingSelector(n)].filter(Boolean) : []), ...views.selectorHints(n), ...attributeHints(n)]))) {
             // Only a bounded structural reading hint can bypass the bare-tag filter.
             // It still has to pass the cross-page clutterOnly check below.
             if (!stable(selector) && !(forClutter && views.structuralSelectors?.get(selector))) continue;
             const found = matches(selector);
             if (!found || !found.some(m => m.length) || !accept(selector, found)) continue;
-            out.push({ selector: redact(selector), matches: found.map(m => m.length) });
+            const hint = redact(views.shortestSelector?.(selector) ?? selector);
+            if (views.shortestSelector) {
+                // A single-class attribute hint can reintroduce the very
+                // region suffix that the reading selector just discarded.
+                if (offered.some(sets => sets.every((m, i) =>
+                    m.length === found[i].length && m.every((el, k) => el === found[i][k])))) continue;
+                offered.push(found);
+            }
+            out.push({ selector: hint, matches: found.map(m => m.length) });
             if (out.length === 3) break;
         }
         return out;
@@ -223,7 +240,7 @@ function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, 
         }
     }
     function visit(node, host, active, conceal, group) {
-        if (!map.allowed.has(node) || /^(INPUT|TEXTAREA|SELECT|OPTION|BUTTON)$/.test(node.tagName)) return;
+        if (!map.allowed.has(node) || (/^(INPUT|TEXTAREA|SELECT|OPTION|BUTTON)$/.test(node.tagName) && !views.disclosureButton?.(node))) return;
         host = labels.get(node) || host;
         if (excluded.has(node)) active = new Set([...active, ...excluded.get(node)]);
         let own, summary;

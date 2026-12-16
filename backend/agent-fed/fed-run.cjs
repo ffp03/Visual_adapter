@@ -24,6 +24,7 @@ const { SelfCheckViews, SELFCHECK_GUIDANCE, SELFCHECK5_GUIDANCE } = require('./s
 const { SelfCheck6Views, READ6_PROMPT, SELFCHECK6_GUIDANCE } = require('./self-check6.cjs');
 const { SelfCheck7Views, READ7_PROMPT, RECONCILE7_PROMPT, SELFCHECK7_GUIDANCE } = require('./self-check7.cjs');
 const { SelfCheck8Views, READ8_PROMPT, SELFCHECK8_GUIDANCE } = require('./self-check8.cjs');
+const { SelfCheck9Views, READ9_PROMPT, SELFCHECK9_GUIDANCE } = require('./self-check9.cjs');
 const { LayoutViews, LAYOUT_GUIDANCE } = require('./layout-views.cjs');
 // Block-judging arm (2026-12-13): the agent labels blocks, code compiles the rule (judge-loop.cjs).
 const judge = () => require('./judge-loop.cjs');
@@ -36,7 +37,7 @@ function loadLayout(dir, pageId) {
     return { blocks: tiles.flatMap(t => t.blocks || []), height: last ? last.top + last.height : null, tiles: tiles.length, unreadTiles: tiles.filter(t => !t.parsed).length };
 }
 
-const APPROVED = Object.freeze({ dollars: 9.45, requests: 4737, dev: 3081, note: 'owner 2026-12-16 (standing: paid runs within the $10 without asking): +$0.05 to $9.45, +200 requests (dev share +200) for selfcheck7 on 8 tuning + 8 check sites; earlier: +$0.48 to $9.40 for selfcheck6 on the 8 check sites; earlier: +$1.20 to $8.92, +350 requests (dev share +350) for selfcheck6 on the 22 tuning sites (within the $10, no new ask); owner 2026-12-16 (after journal 19, chose A): "you still under the ten dollar budget ... keep running without asking me again": +$1.00 to $7.72 (within the $10) for selfcheck5 on the 8 check and 12 older tuning sites; owner 2026-12-15 "grow the dev set to match the eval mix. you can go ahead with $10 budget on api" (16e): baselines ctl + cross2 on the 18 new development sites, +700 requests (dev share +700) / +$2.00 to $6.72 (staged within the $10; estimate ~$0.8 from the ledger per-site cost); owner 2026-12-15 "r" (after journal 13): cross2 on the 40 evaluation sites, +300 requests (eval share) / +$0.30 to $4.72; owner 2026-12-14 (after journal 12): up to 3 literature methods x 3 iterations, model calls approved: +750 requests (dev share +750), dollars unchanged (fits the $4.42 cap); owner 2026-12-14 "r": +80 requests / +$0.15 (dev share +80) for the reading-check trial; owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26 (dev share 100, +25 on 2026-12-13 to finish the owner-approved ~40-request block-judging trial, +5 on 2026-12-13 owner "a" forum rerun)' });
+const APPROVED = Object.freeze({ dollars: 9.80, requests: 4937, dev: 3281, note: 'owner 2026-12-16 (standing: paid runs within the $10 without asking): +$0.35 to $9.80, +200 requests (dev share +200) for selfcheck9 on 8 tuning + 8 check sites; earlier: +$0.05 to $9.45, +200 requests (dev share +200) for selfcheck7 on 8 tuning + 8 check sites; earlier: +$0.48 to $9.40 for selfcheck6 on the 8 check sites; earlier: +$1.20 to $8.92, +350 requests (dev share +350) for selfcheck6 on the 22 tuning sites (within the $10, no new ask); owner 2026-12-16 (after journal 19, chose A): "you still under the ten dollar budget ... keep running without asking me again": +$1.00 to $7.72 (within the $10) for selfcheck5 on the 8 check and 12 older tuning sites; owner 2026-12-15 "grow the dev set to match the eval mix. you can go ahead with $10 budget on api" (16e): baselines ctl + cross2 on the 18 new development sites, +700 requests (dev share +700) / +$2.00 to $6.72 (staged within the $10; estimate ~$0.8 from the ledger per-site cost); owner 2026-12-15 "r" (after journal 13): cross2 on the 40 evaluation sites, +300 requests (eval share) / +$0.30 to $4.72; owner 2026-12-14 (after journal 12): up to 3 literature methods x 3 iterations, model calls approved: +750 requests (dev share +750), dollars unchanged (fits the $4.42 cap); owner 2026-12-14 "r": +80 requests / +$0.15 (dev share +80) for the reading-check trial; owner 2026-12-12 "a": +300 requests, +$2 over 2,057 / $2.26 (dev share 100, +25 on 2026-12-13 to finish the owner-approved ~40-request block-judging trial, +5 on 2026-12-13 owner "a" forum rerun)' });
 const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -60,7 +61,7 @@ class FedRegistry extends PageRegistry {
             ids.some(id => !/^dev-\d\d-c[1-9]$/.test(id) || !id.startsWith(siteId + '-c'))) throw Error('invalid-extra-learning-pages');
         return [...ids];
     }
-    // 2026-12-16 (16d debugging, owner): selfcheck6 through selfcheck8 opt into recaptured
+    // 2026-12-16 (16d debugging, owner): selfcheck6 through selfcheck9 opt into recaptured
     // seeds. Old arms still take frozen p1/p2 and the original extras list.
     learning(siteId) {
         const sites = this.learningManifest().manifest.sites.filter(s => s.siteId === siteId);
@@ -175,7 +176,7 @@ class DryRead extends DryRunner {
             });
             return { content: JSON.stringify({ decisions }), usage: null };
         }
-        if (![READ_PROMPT, READ2_PROMPT, READ3_PROMPT, READ6_PROMPT, READ7_PROMPT, READ8_PROMPT].includes(messages[0].content)) return super.generate(messages);
+        if (![READ_PROMPT, READ2_PROMPT, READ3_PROMPT, READ6_PROMPT, READ7_PROMPT, READ8_PROMPT, READ9_PROMPT].includes(messages[0].content)) return super.generate(messages);
         const { blocks } = JSON.parse(messages[1].content), labels = {};
         const heading = blocks.find(b => b.tag === 'h1');
         for (const b of blocks) labels[b.id] = b === heading ? 'title' : b.flag ? 'clutter' : 'content';
@@ -207,7 +208,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     const trialFile = path.join(siteDir, arm + '-trial.json');
     if (fs.existsSync(trialFile)) { onEvent({ event: 'site-already-done', site: site.siteId, arm }); return; }
     const experiment = 'm16b-fed-run:' + path.basename(out);
-    const recaptured = ['selfcheck6', 'selfcheck7', 'selfcheck8'].includes(arm);
+    const recaptured = ['selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9'].includes(arm);
     const multiPage = arm === 'selfcheck5' || recaptured;
     let extras = [], learning, learningError;
     if (arm === 'selfcheck5') try { extras = new FedRegistry({ split, root, learnManifest }).extras(site.siteId); }
@@ -216,7 +217,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     catch (error) { learningError = error; }
     // --dry keeps its scripted requests out of the shared ledger.
     const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, root, learnManifest, extras, learning, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
-    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8'].includes(arm) ? DryRead : DryRunner;
+    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9'].includes(arm) ? DryRead : DryRunner;
     const makeRunner = () => dry ? new Script(path.join(siteDir, arm + '-dry-preview.json')) : new (require('../agent/runners.cjs').DeepSeekRunner)({ ledger, thinking: true });
     let runner = multiPage ? null : makeRunner();
     const started = Date.now();
@@ -246,6 +247,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
                 : arm === 'selfcheck6' ? { pageCount: pageIds.length, viewsClass: SelfCheck6Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK6_GUIDANCE }
                 : arm === 'selfcheck7' ? { pageCount: pageIds.length, viewsClass: SelfCheck7Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK7_GUIDANCE }
                 : arm === 'selfcheck8' ? { pageCount: pageIds.length, viewsClass: SelfCheck8Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK8_GUIDANCE }
+                : arm === 'selfcheck9' ? { pageCount: pageIds.length, viewsClass: SelfCheck9Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK9_GUIDANCE }
                 : arm === 'synth2' ? { viewsClass: Synth2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH2_GUIDANCE }
                 : arm === 'synth' ? { viewsClass: SynthViews, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH_GUIDANCE }
                 : arm === 'read2' ? { viewsClass: Read2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + READ2_GUIDANCE }
@@ -278,7 +280,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
 async function main(argv) {
     const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
     const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
-    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5,selfcheck6,selfcheck7,selfcheck8 --out=DIR [--layouts=DIR]');
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5,selfcheck6,selfcheck7,selfcheck8,selfcheck9 --out=DIR [--layouts=DIR]');
     const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
     const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
     fs.mkdirSync(out, { recursive: true });
@@ -291,6 +293,7 @@ async function main(argv) {
     if (arms.includes('selfcheck6')) Object.assign(config.promptSha256, { selfcheck6: sha(base + SELFCHECK6_GUIDANCE), reading6: sha(READ6_PROMPT) });
     if (arms.includes('selfcheck7')) Object.assign(config.promptSha256, { selfcheck7: sha(base + SELFCHECK7_GUIDANCE), reading7: sha(READ7_PROMPT), reconcile7: sha(RECONCILE7_PROMPT) });
     if (arms.includes('selfcheck8')) Object.assign(config.promptSha256, { selfcheck8: sha(base + SELFCHECK8_GUIDANCE), reading8: sha(READ8_PROMPT) });
+    if (arms.includes('selfcheck9')) Object.assign(config.promptSha256, { selfcheck9: sha(base + SELFCHECK9_GUIDANCE), reading9: sha(READ9_PROMPT) });
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;

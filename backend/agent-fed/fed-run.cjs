@@ -21,6 +21,7 @@ const { runLoop, SYSTEM_PROMPT } = require('./fed-loop.cjs');
 const { FedViews, FED_GUIDANCE } = require('./fed-views.cjs');
 const { ReadViews, Read2Views, SynthViews, SYNTH_GUIDANCE, Synth2Views, Synth3Views, CrossViews, Cross2Views, Cross3Views, SYNTH2_GUIDANCE, READ3_PROMPT, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE } = require('./read-views.cjs');
 const { SelfCheckViews, SELFCHECK_GUIDANCE, SELFCHECK5_GUIDANCE } = require('./self-check.cjs');
+const { SelfCheck6Views, READ6_PROMPT, SELFCHECK6_GUIDANCE } = require('./self-check6.cjs');
 const { LayoutViews, LAYOUT_GUIDANCE } = require('./layout-views.cjs');
 // Block-judging arm (2026-12-13): the agent labels blocks, code compiles the rule (judge-loop.cjs).
 const judge = () => require('./judge-loop.cjs');
@@ -57,10 +58,21 @@ class FedRegistry extends PageRegistry {
             ids.some(id => !/^dev-\d\d-c[1-9]$/.test(id) || !id.startsWith(siteId + '-c'))) throw Error('invalid-extra-learning-pages');
         return [...ids];
     }
+    // 2026-12-16 (16d debugging, owner): only selfcheck6 opts into recaptured
+    // seeds. Old arms still take frozen p1/p2 and the original extras list.
+    learning(siteId) {
+        const sites = this.learningManifest().manifest.sites.filter(s => s.siteId === siteId);
+        if (sites.length !== 1) throw Error('invalid-learning-pages');
+        const ids = sites[0].learning;
+        if (ids === undefined) return [siteId + '-p1', siteId + '-p2', ...this.extras(siteId)];
+        if (!Array.isArray(ids) || ids.length !== 5 || new Set(ids).size !== 5 || ids.some(id =>
+            typeof id !== 'string' || !id.startsWith(siteId + '-') || !/^dev-\d\d-(?:r[12]|p[12]|c[1-9])$/.test(id))) throw Error('invalid-learning-pages');
+        return [...ids];
+    }
     resolve(id, policy) {
         policy = this.split === 'eval' ? 'eval' : (policy || 'dev');
-        if (policy !== 'dev' || typeof id !== 'string' || !/^dev-\d\d-c\d$/.test(id)) return super.resolve(id, policy);
-        if (!/^dev-\d\d-c[1-9]$/.test(id)) throw Error('development-page-id-required');
+        if (policy !== 'dev' || typeof id !== 'string' || !/^dev-\d\d-[cr]\d$/.test(id)) return super.resolve(id, policy);
+        if (!/^dev-\d\d-(?:c[1-9]|r[12])$/.test(id)) throw Error('development-page-id-required');
         const { manifest, manifestHash } = this.learningManifest();
         const found = manifest.sites.flatMap(s => (s.pages || []).filter(p => p.pageId === id).map(p => ({ p, s })));
         if (found.length !== 1) throw Error('page-not-in-development-manifest:' + id);
@@ -73,7 +85,13 @@ class FedRegistry extends PageRegistry {
         if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw Error('development-source-outside-corpus:' + id);
         const bytes = fs.readFileSync(file), sha256 = sha(bytes);
         if (sha256 !== p.sha256) throw Error('development-source-hash-mismatch:' + id);
-        return Object.freeze({ id, site: s.host, siteId: s.siteId, url, file, sha256, html: bytes.toString('utf8'), manifestHash });
+        let positionsFile;
+        if (p.positionsFile) {
+            const raw = p.positionsFile, fromRoot = path.resolve(this.root, raw), fromManifest = path.resolve(path.dirname(this.learnManifest), raw);
+            positionsFile = fs.realpathSync(path.isAbsolute(raw) ? raw : fs.existsSync(fromRoot) ? fromRoot : fs.existsSync(fromManifest) ? fromManifest : path.resolve(path.dirname(file), raw));
+            if (path.dirname(positionsFile) !== path.dirname(file)) throw Error('development-positions-outside-capture:' + id);
+        }
+        return Object.freeze({ id, site: s.host, siteId: s.siteId, url, file, sha256, html: bytes.toString('utf8'), manifestHash, ...(positionsFile ? { positionsFile } : {}) });
     }
     records(ids, policy) { return super.records(ids, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
     load(id, policy) { return super.load(id, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
@@ -94,16 +112,21 @@ class FedRegistry extends PageRegistry {
 }
 
 class FedLedger extends Ledger {
-    constructor({ split, siteId, label, experiment, deadline = Infinity, extras = [], learnManifest, ...options } = {}) {
+    constructor({ split, siteId, label, experiment, deadline = Infinity, extras = [], learning, learnManifest, ...options } = {}) {
         super(options);
         this.limits = { dollars: APPROVED.dollars, requests: APPROVED.requests, dev: APPROVED.dev };
         this.registry = new FedRegistry({ split, root: options.root, learnManifest });
         this.extras = extras.filter(id => split === 'dev' && /^dev-\d\d-c[1-9]$/.test(id) && id.startsWith(siteId + '-c'));
+        if (learning !== undefined) {
+            if (split !== 'dev' || !Array.isArray(learning) || !learning.length || learning.length > 5 || new Set(learning).size !== learning.length || learning.some(id =>
+                typeof id !== 'string' || !id.startsWith(siteId + '-') || !/^dev-\d\d-(?:p[12]|r[12]|c[1-9])$/.test(id))) throw new BoundaryError('induction-scope');
+            this.learning = [...learning];
+        }
         Object.assign(this, { split, siteId, label, experiment, deadline });
     }
     async run(runner, messages, metadata = {}) {
         if (Date.now() >= this.deadline) throw new BoundaryError('fed-run-deadline');
-        const allowed = [...[1, 2].map(i => this.siteId + '-p' + i), ...this.extras];
+        const allowed = this.learning || [...[1, 2].map(i => this.siteId + '-p' + i), ...this.extras];
         if (!metadata.pageIds?.length || metadata.pageIds.some(id => !allowed.includes(id))) throw new BoundaryError('induction-scope');
         return super.run(runner, messages, { ...metadata, policy: this.split === 'dev' ? 'dev' : 'eval', experimentPolicy: this.label, experiment: this.experiment });
     }
@@ -140,7 +163,7 @@ class DryRunner {
 // The two independent readings leave DryRunner's preview/submit sequence untouched.
 class DryRead extends DryRunner {
     async generate(messages) {
-        if (![READ_PROMPT, READ2_PROMPT, READ3_PROMPT].includes(messages[0].content)) return super.generate(messages);
+        if (![READ_PROMPT, READ2_PROMPT, READ3_PROMPT, READ6_PROMPT].includes(messages[0].content)) return super.generate(messages);
         const { blocks } = JSON.parse(messages[1].content), labels = {};
         const heading = blocks.find(b => b.tag === 'h1');
         for (const b of blocks) labels[b.id] = b === heading ? 'title' : b.flag ? 'clutter' : 'content';
@@ -172,21 +195,28 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     const trialFile = path.join(siteDir, arm + '-trial.json');
     if (fs.existsSync(trialFile)) { onEvent({ event: 'site-already-done', site: site.siteId, arm }); return; }
     const experiment = 'm16b-fed-run:' + path.basename(out);
-    let extras = [], learningError;
+    let extras = [], learning, learningError;
     if (arm === 'selfcheck5') try { extras = new FedRegistry({ split, root, learnManifest }).extras(site.siteId); }
     catch (error) { learningError = error; }
+    if (arm === 'selfcheck6') try { learning = new FedRegistry({ split, root, learnManifest }).learning(site.siteId); }
+    catch (error) { learningError = error; }
     // --dry keeps its scripted requests out of the shared ledger.
-    const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, root, learnManifest, extras, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
-    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5'].includes(arm) ? DryRead : DryRunner;
+    const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, root, learnManifest, extras, learning, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
+    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6'].includes(arm) ? DryRead : DryRunner;
     const makeRunner = () => dry ? new Script(path.join(siteDir, arm + '-dry-preview.json')) : new (require('../agent/runners.cjs').DeepSeekRunner)({ ledger, thinking: true });
-    let runner = arm === 'selfcheck5' ? null : makeRunner();
+    let runner = ['selfcheck5', 'selfcheck6'].includes(arm) ? null : makeRunner();
     const started = Date.now();
     let trial;
-    const pageIds = [...[1, 2].map(i => site.siteId + '-p' + i), ...extras];
+    const pageIds = learning || [...[1, 2].map(i => site.siteId + '-p' + i), ...extras];
     try {
         if (arm === 'selfcheck5') {
             if (learningError) throw learningError;
             if (!extras.length) throw Error('no-extra-learning-pages');
+            runner = makeRunner();
+        }
+        if (arm === 'selfcheck6') {
+            if (learningError) throw learningError;
+            if (pageIds.length < 3) throw Error('no-extra-learning-pages');
             runner = makeRunner();
         }
         trial = arm === 'judge'
@@ -199,6 +229,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
                 : arm === 'cross3' ? { viewsClass: Cross3Views, prepare: prepareReading, maxTurns, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH2_GUIDANCE }
                 : arm === 'selfcheck' ? { viewsClass: SelfCheckViews, prepare: prepareReading, maxTurns, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK_GUIDANCE }
                 : arm === 'selfcheck5' ? { pageCount: pageIds.length, viewsClass: SelfCheckViews, prepare: prepareReading, maxTurns, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK5_GUIDANCE }
+                : arm === 'selfcheck6' ? { pageCount: pageIds.length, viewsClass: SelfCheck6Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK6_GUIDANCE }
                 : arm === 'synth2' ? { viewsClass: Synth2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH2_GUIDANCE }
                 : arm === 'synth' ? { viewsClass: SynthViews, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH_GUIDANCE }
                 : arm === 'read2' ? { viewsClass: Read2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + READ2_GUIDANCE }
@@ -208,7 +239,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
         trial = { accepted: false, reason: 'runner-error:' + error.message, accounting: null };
     } finally { runner?.close?.(); }
     fs.writeFileSync(trialFile, JSON.stringify({ arm, siteId: site.siteId, accepted: trial.accepted, reason: trial.reason || null, reasons: trial.reasons || [],
-        ...(arm === 'selfcheck5' ? { learningPages: pageIds } : {}),
+        ...(['selfcheck5', 'selfcheck6'].includes(arm) ? { learningPages: pageIds } : {}),
         rule: trial.rule || null, labels: trial.labels || null, readingCheckAtSubmit: trial.readingCheckAtSubmit, selfCheckAtSubmit: trial.selfCheckAtSubmit, synthesis: trial.synthesis || null,
         compilerNotes: trial.compiled?.notes || null, endedBy: trial.endedBy || null, turns: trial.turns, accounting: trial.accounting, history: trial.history, promptHash: trial.promptHash, ms: Date.now() - started }, null, 1));
     for (const page of site.pages.slice(2)) {
@@ -231,7 +262,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
 async function main(argv) {
     const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
     const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
-    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5 --out=DIR [--layouts=DIR]');
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5,selfcheck6 --out=DIR [--layouts=DIR]');
     const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
     const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
     fs.mkdirSync(out, { recursive: true });
@@ -241,6 +272,7 @@ async function main(argv) {
             ...(arms.includes('read') ? { read: sha(base + READ_GUIDANCE), reading: sha(READ_PROMPT) } : {}), ...(arms.includes('synth') ? { synth: sha(base + SYNTH_GUIDANCE), reading2: sha(READ2_PROMPT) } : {}), ...(arms.some(a => ['synth2', 'synth3', 'cross', 'cross2', 'cross3'].includes(a)) ? { synth2: sha(base + SYNTH2_GUIDANCE), reading3: sha(READ3_PROMPT) } : {}),
             ...(arms.includes('selfcheck') ? { selfcheck: sha(base + SELFCHECK_GUIDANCE), reading3: sha(READ3_PROMPT) } : {}), ...(arms.includes('read2') ? { read2: sha(base + READ2_GUIDANCE), reading2: sha(READ2_PROMPT) } : {}) }, layouts: args.layouts || null, maxTurns: Number(args['max-turns'] || 6) };
     if (arms.includes('selfcheck5')) Object.assign(config.promptSha256, { selfcheck5: sha(base + SELFCHECK5_GUIDANCE), reading3: sha(READ3_PROMPT) });
+    if (arms.includes('selfcheck6')) Object.assign(config.promptSha256, { selfcheck6: sha(base + SELFCHECK6_GUIDANCE), reading6: sha(READ6_PROMPT) });
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;

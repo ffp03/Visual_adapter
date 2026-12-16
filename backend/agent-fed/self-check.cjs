@@ -27,9 +27,9 @@ const cue = value => redact(value).slice(0, 60);
 const list = a => Array.isArray(a) ? a : [];
 const largest = (a, b) => b.characters - a.characters;
 
-function compact(entries) {
+function compact(entries, grouped = false) {
     const result = { findings: [], counts: {}, fix: 0 };
-    const priority = f => ['render-failed', 'missing-title', 'missing-price'].includes(f.kind) ? 2 : Number(f.severity === 'fix');
+    const priority = f => !grouped && ['render-failed', 'missing-title', 'missing-price'].includes(f.kind) ? 2 : Number(f.severity === 'fix');
     entries.sort((a, b) => priority(b) - priority(a) || (b.characters || 0) - (a.characters || 0));
     for (const entry of entries) {
         if (result.findings.length === 14) break;
@@ -67,6 +67,8 @@ function selfCheck(views, rule, options = {}) {
     const { pages } = views, findings = [], cache = new Map(), safe = new Map(), widgetSafe = new Map();
     const regions = list(rule?.regions).map(r => r?.selector).filter(s => typeof s === 'string');
     const excludes = list(rule?.exclude).filter(s => typeof s === 'string');
+    const conflicts = views.readingConflicts?.() || [];
+    const finish = () => compact(views.groupFindings ? views.groupFindings(findings, conflicts) : findings, !!views.groupFindings);
     const add = (kind, fix, page, data, advice) => findings.push({ kind, severity: fix ? 'fix' : 'check', page, ...data, advice });
     function matches(s) {
         if (!cache.has(s)) cache.set(s, pages.every(d => v3.validSelector(s, d)) ? pages.map(d => v3.matches(d, s)) : null);
@@ -74,7 +76,7 @@ function selfCheck(views, rule, options = {}) {
     }
     function hints(nodes, accept = () => true) {
         const out = [];
-        for (const selector of new Set(nodes.flatMap(n => [...views.selectorHints(n), ...attributeHints(n)]))) {
+        for (const selector of new Set(nodes.flatMap(n => [...(views.readingSelector ? [views.readingSelector(n)].filter(Boolean) : []), ...views.selectorHints(n), ...attributeHints(n)]))) {
             if (!stable(selector)) continue;
             const found = matches(selector);
             if (!found || !found.some(m => m.length) || !accept(selector, found)) continue;
@@ -86,6 +88,9 @@ function selfCheck(views, rule, options = {}) {
     for (const [field, selectors] of [['exclude', excludes], ['region', regions]]) for (const selector of selectors) {
         if (stable(selector)) continue;
         const found = matches(selector);
+        // 2026-12-16 (16d debugging, Guardian dev-19): a hashed class that names an element on every
+        // learning page is stable for this site; flagging it made the agent drop a working exclude.
+        if (views.groupFindings && found && found.every(m => m.length > 0)) continue;
         // An exact alternative must name the first match too.
         const first = found?.find(m => m.length)?.[0];
         const alternatives = first ? hints([first], (_, sets) => sets.every((m, i) =>
@@ -103,7 +108,7 @@ function selfCheck(views, rule, options = {}) {
             if (reason) reason = redact(reason).slice(0, 120);
             if (reason) add('render-failed', true, views.pageLabel(i), { reason }, 'Check the schema, region counts and exclusions.');
         }
-        return compact(findings);
+        return finish();
     }
     const losses = new Map([...new Set(excludes)].map(s => [s, []]));
     const clutter = [], unread = [], hidden = [], widgets = [];
@@ -113,7 +118,7 @@ function selfCheck(views, rule, options = {}) {
             const block = seed.missing.find(b => b.label === label);
             add('missing-' + label, true, page, { cue: cue(block?.cue), selectors: block?.selectors || [] }, 'Restore the ' + label + ' region or remove its exclusion.');
         }
-        for (const b of seed.surplus) if (b.characters >= 20) clutter.push({ ...b, i });
+        for (const b of seed.surplus) if (views.groupFindings ? b.characters > 0 : b.characters >= 20) clutter.push({ ...b, i });
         const metrics = ({ summary: s }) => ({ contentKeptShare: s.contentKeptShare, clutterCharactersInOutput: s.clutterCharactersInOutput });
         const before = metrics(seed), after = altered && metrics(altered);
         if (altered && (altered.invalid || (after.contentKeptShare ?? 1) <= (before.contentKeptShare ?? 1) - 0.02 ||
@@ -136,7 +141,7 @@ function selfCheck(views, rule, options = {}) {
         if (characters) add('exclude-removes-content', characters >= 40, null, { selector: redact(selector), characters, pages },
             'Drop this exclude or narrow it to the clutter widget.');
     }
-    for (const { i, block, characters, cue: text } of clutter.sort(largest).slice(0, 6)) {
+    for (const { i, block, characters, cue: text, instances } of clutter.sort(largest).slice(0, views.groupFindings ? undefined : 6)) {
         const node = views.blockState[i].nodes.get(block), nodes = [node], map = views.maps[i], size = map.measure(node).characters;
         for (let up = node.parentElement; up && up !== pages[i].body && nodes.length < 4; up = up.parentElement) {
             if (map.measure(up).characters > 1.5 * size + 50) break;
@@ -150,7 +155,7 @@ function selfCheck(views, rule, options = {}) {
             if (!safe.has(s)) safe.set(s, views.clutterOnly(s));
             return safe.get(s);
         });
-        add('clutter-kept', safeExcludes.length, views.pageLabel(i), { block, characters, cue: cue(text), safeExcludes },
+        add('clutter-kept', safeExcludes.length, views.pageLabel(i), { block, characters, cue: cue(text), safeExcludes, ...(views.groupFindings ? { instances } : {}) },
             safeExcludes.length ? 'Verify and exclude this widget.' : 'Find a precise widget name or narrow the region.');
     }
     for (const { node, page, ...data } of unread.sort(largest).slice(0, 5))
@@ -178,7 +183,7 @@ function selfCheck(views, rule, options = {}) {
         });
         add('empty-widget', true, page, { ...data, selectors }, 'Exclude this placeholder before it fills on other pages.');
     }
-    return compact(findings);
+    return finish();
 }
 
 // Walk the union of the regions once. Attribute each piece of text to its
@@ -186,8 +191,8 @@ function selfCheck(views, rule, options = {}) {
 function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, widgets }) {
     const page = views.pageLabel(i), map = views.maps[i], labels = new Map(), containsBlock = new Set();
     const excluded = new Map(), totals = new Map(), groups = new Map(), regions = new Set(roots);
-    for (const [id, entry] of Object.entries(views.labels[i])) {
-        const node = views.blockState[i].nodes.get(id);
+    const labelled = views.labelledNodes ? views.labelledNodes(i) : Object.entries(views.labels[i]).map(([id, entry]) => [views.blockState[i].nodes.get(id), entry]);
+    for (const [node, entry] of labelled) {
         labels.set(node, { ...entry, size: map.measure(node).characters });
         for (let up = node; up && !containsBlock.has(up); up = up.parentElement) containsBlock.add(up);
     }
@@ -227,7 +232,7 @@ function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, 
             if (active.size) {
                 for (const total of active) {
                     total.removed.push(text);
-                    if (!host || host.label === 'clutter') continue;
+                    if (!host || host.label === 'clutter' || host.label === 'conflict') continue;
                     total.content.push(text);
                     if (!total.largest || host.size > total.largest.size) total.largest = host;
                 }

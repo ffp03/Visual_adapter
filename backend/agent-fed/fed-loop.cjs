@@ -25,9 +25,34 @@ Keep the full body, in-content navigation, figures, code and tables. For product
 P4 repeat=k/n marks normalized text of at least 20 characters occurring on k induction pages. repeat=2/2 is template evidence, not a command to remove all repeated content. P3 has no repeat evidence. Link density and position are hints. Redacted cues omit form values and replace emails, phone numbers, URL paths, long digit runs and handles. Names and free text may remain. cue length 0 deliberately shows no text.
 The reference-free gate runs on every induction page: G1 hostname/schema/selectors and declared match counts; G2 retain the page H1 text if present; G3 retain at least 90% character-weighted unique substantive NON-SIDEBAR blocks for P4 or 80% for P3; G4 each exclusion alone must not remove a unique substantive block unless it is in a sidebar, has link density >=0.3, or has fewer than 40 characters; G5 output length >=min(200, half the page's substantive characters). Sidebar means inside aside, [role=complementary] or nav. A substantive block is p, li, td, th, dd, pre, blockquote, figcaption, h2-h6 with at least 40 characters and link density below 0.5, outside NOISE. Unique means not repeated across induction pages. Use-time checks require at least 60% substantive non-sidebar coverage. Missing unique cues in previews identify what to retain. Each request keeps only initial outlines, one-line earlier-action records and the latest observation, so use that observation to revise the rule. Do not invent content or selectors. Submit the best rule within the turn budget.`;
 const PROMPT_HASH = hash(SYSTEM_PROMPT);
-function parseAction(result) {
+function parseAction(result, { lenient = false, onParse = () => {} } = {}) {
     const value = typeof result === 'string' ? result : typeof result.action === 'string' ? result : result.content ?? result.rule ?? result;
-    const action = typeof value === 'string' ? JSON.parse(value) : value;
+    let action = value;
+    if (typeof value === 'string') {
+        try { action = JSON.parse(value); }
+        catch (error) {
+            // 2026-12-16 (16d debugging, owner): DSML junk after a complete action
+            // must not spend a writer turn. Never recover an incomplete object/string.
+            if (!lenient || value.trimStart()[0] !== '{') throw error;
+            let depth = 0, quoted = false, escape = false, end = -1;
+            const text = value.trimStart();
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (quoted) { if (escape) escape = false; else if (c === '\\') escape = true; else if (c === '"') quoted = false; }
+                else if (c === '"') quoted = true;
+                else if (c === '{') depth++;
+                else if (c === '}' && --depth === 0) { end = i + 1; break; }
+            }
+            if (end < 0) throw error;
+            const tail = text.slice(end).trim();
+            // A second JSON value is a second answer, not a transport suffix.
+            let another = false;
+            try { JSON.parse(tail); another = true; } catch { /* DSML/plain junk */ }
+            if (another) throw error;
+            action = JSON.parse(text.slice(0, end));
+            onParse('trimmed');
+        }
+    }
     if (!action || typeof action !== 'object' || Array.isArray(action) || !['outline','query','preview','submit'].includes(action.action)) throw Error('invalid-action');
     const keys = { outline:['action','page','node','depth'], query:['action','selector'], preview:['action','rule'], submit:['action','rule'] }[action.action];
     if (Object.keys(action).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(action,k))) throw Error('invalid-action-fields');
@@ -35,8 +60,10 @@ function parseAction(result) {
     if (['preview','submit'].includes(action.action) && (!action.rule || typeof action.rule !== 'object' || Array.isArray(action.rule))) throw Error('invalid-rule-action');
     return action;
 }
+const canonical = value => JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
-    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2 } = {}) {
+    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2,selfcheck6=false } = {}) {
     if (!runner || typeof runner.generate !== 'function') throw Error('runner-required');
     if(policy==='runtime'&&!require('../agent/runtime.cjs').isRuntimeLedger(ledger))throw new BoundaryError('runtime-guard-required');
     const owned=[];let records;
@@ -54,7 +81,8 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
     if (!['P3','P4'].includes(mode) || (mode === 'P3' ? pages?.length !== 1 :
         !Number.isInteger(pageCount) || pageCount < 2 || pageCount > 5 || pages?.length !== pageCount)) throw Error('mode-page-count');
     if (!Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 6) throw Error('invalid-turn-budget');
-    const views = new viewsClass(pages, { cueLength, mode,baselines,check,...(pages.length>2?{pageIds}: {}) });
+    const views = new viewsClass(pages, { cueLength, mode,baselines,check,...(pages.length>2 || selfcheck6 ? {pageIds}: {}),
+        ...(selfcheck6 ? { positions: records?.map(p => p.positionsFile) } : {}) });
     const initial = [{role:'system',content:systemPrompt},{role:'user',content:JSON.stringify({ mode,hostname:pages[0].location.hostname, model:runner.model || 'scripted', inductionPages:pages.length,
         cueLength, remainingTurns:maxTurns, pages:views.initial() })}];
     const actionLog=[];let observation={remainingTurns:maxTurns,mustSubmit:maxTurns===1};
@@ -81,7 +109,9 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             // 2026-12-15 (16d cross3): an empty or cut-off reply (dev-20 turn 1: 558 reasoning tokens,
             // no content; eval-22 output limit) is asked again once with a short-reply note. The
             // failed request counts as a request, not a turn.
-            if (retryIncomplete && !retried && (error.message==='provider-incomplete-action' || error.code==='output-limit')) {
+            // 2026-12-16 (16d debugging, owner): selfcheck6 reserves its one extra
+            // writer request for submit review; independent readings still retry.
+            if (retryIncomplete && !retried && (!selfcheck6 || typeof turn !== 'number') && (error.message==='provider-incomplete-action' || error.code==='output-limit')) {
                 account('retry', error, true); accounting.failures++; history.push({turn,outcome:'retried',reason:error.message});
                 return request(turn, [...messages,{role:'user',content:JSON.stringify({error:error.message,note:'Your previous reply was empty or cut off. Reply now with the JSON answer only, kept short; keep any reasoning brief.'})}], true);
             }
@@ -95,25 +125,41 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
         const failure = await prepare({ views, pages, request, ledger, accounting, history });
         if (failure) return failure;
     }
-    for (let turn=1;turn<=maxTurns;turn++) {
+    // 2026-12-16 (16d debugging): every unpreviewed submit comes back as a preview while turns
+    // remain (4 of 6 failing check/tuning sites undid a correct exclude in an unchecked change);
+    // on the last turn one extra request is granted once, and the submit after it is used as is.
+    const previewed = new Set();
+    let turnLimit = maxTurns, extraGranted = false;
+    for (let turn=1;turn<=turnLimit;turn++) {
         const messages=[...initial,{role:'user',content:JSON.stringify({actionLog, ...observation})}];
         const { generated, failure } = await request(turn, messages);
         if (failure) return failure;
-        let action;
-        try { action=parseAction(generated); }
+        let action, parse;
+        try { action=parseAction(generated, { lenient: selfcheck6, onParse: p => { parse = p; } }); }
         catch {
             accounting.failures++; ledger.outcome(generated.ledgerId,'invalid',['invalid-json-action']);
-            history.push({turn,outcome:'invalid'});
-            if(turn===maxTurns)return finish(false,'invalid-final-rule');
+            history.push({turn,outcome:'invalid',...(parse?{parse}:{})});
+            if(turn===turnLimit)return finish(false,'invalid-final-rule');
             actionLog.push(JSON.stringify({turn,action:'invalid-json',outcome:'invalid'}));
-            observation={error:'invalid-json-action',remainingTurns:maxTurns-turn,mustSubmit:turn===maxTurns-1};
+            observation={error:'invalid-json-action',remainingTurns:turnLimit-turn,mustSubmit:turn===turnLimit-1};
             continue;
         }
-        if(turn===maxTurns && action.action!=='submit') {
-            accounting.failures++;ledger.outcome(generated.ledgerId,'invalid',['final-turn-must-submit']);history.push({turn,action:action.action,outcome:'invalid'});
+        if(turn===turnLimit && action.action!=='submit') {
+            accounting.failures++;ledger.outcome(generated.ledgerId,'invalid',['final-turn-must-submit']);history.push({turn,action:action.action,outcome:'invalid',...(parse?{parse}:{})});
             return finish(false,'final-turn-must-submit');
         }
-        if(action.action==='submit' && views.reviewSubmit && turn<maxTurns) {
+        if(selfcheck6 && action.action==='submit' && !previewed.has(canonical(action.rule)) && (turn < turnLimit || !extraGranted)) {
+            const response = views.preview(action.rule);
+            previewed.add(canonical(action.rule));
+            if (turn === turnLimit) { turnLimit++; extraGranted = true; }
+            ledger.outcome(generated.ledgerId,'unpreviewed-submit-returned',response.reasons || []);
+            history.push({turn,action:'submit',outcome:'unpreviewed-submit-returned',...(parse?{parse}:{})});
+            actionLog.push(JSON.stringify({turn,...action,outcome:'unpreviewed-submit-returned'}));
+            observation={response,remainingTurns:turnLimit-turn,mustSubmit:turn===turnLimit-1};
+            onEvent({event:'action-result',site,mode,provider:runner.provider,turn,action:'submit',outcome:'unpreviewed-submit-returned'});
+            continue;
+        }
+        if(!selfcheck6 && action.action==='submit' && views.reviewSubmit && turn<maxTurns) {
             // Read2 (2026-12-14): a submit whose reading check is not cleared comes back once as a preview.
             const review=views.reviewSubmit(action.rule);
             if(review) {
@@ -134,7 +180,7 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             const outcome=gate.accepted ? 'accepted' : gate.reasons.some(r=>r.includes('runtime-error')) ? 'runtime-error' : (gate.reasons.some(r=>r.includes('G1:')) ? 'invalid' : 'gate-rejected');
             ledger.outcome(generated.ledgerId,outcome,gate.reasons);
             if(!gate.accepted)accounting.failures++;
-            history.push({turn,action:'submit',outcome,reasons:gate.reasons,...(gate.advisory?{advisory:gate.advisory}:{})});
+            history.push({turn,action:'submit',outcome,reasons:gate.reasons,...(gate.advisory?{advisory:gate.advisory}:{}),...(parse?{parse}:{})});
             if(gate.accepted && views.synthesize) {
                 // Synth (2026-12-14): keep the best previewed or repaired candidate, scored on both pages.
                 const s=views.synthesize(action.rule);
@@ -151,18 +197,18 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
                 response=views.query(action.selector);
                 if(response.some(p=>p.error))throw Error('invalid-selector');
             }
-            if(action.action==='preview')response=views.preview(action.rule);
+            if(action.action==='preview') { response=views.preview(action.rule); if(selfcheck6)previewed.add(canonical(action.rule)); }
             const outcome=action.action==='preview' && !response.accepted
                 ? (response.reasons.some(r=>r.includes('runtime-error')) ? 'runtime-error' : response.reasons.some(r=>r.includes('G1:')) ? 'invalid' : 'gate-rejected') : 'accepted';
             if(outcome!=='accepted')accounting.failures++;
             ledger.outcome(generated.ledgerId,outcome,response.reasons || []);history.push({turn,action:action.action,outcome,reasons:response.reasons || [],
-                ...(action.action==='preview'&&response.advisory?{advisory:response.advisory}:{})});
+                ...(action.action==='preview'&&response.advisory?{advisory:response.advisory}:{}),...(parse?{parse}:{})});
         } catch(error) {
             response={error:'invalid-action-arguments'};accounting.failures++;
-            ledger.outcome(generated.ledgerId,'invalid',[error.message]);history.push({turn,action:action.action,outcome:'invalid'});
+            ledger.outcome(generated.ledgerId,'invalid',[error.message]);history.push({turn,action:action.action,outcome:'invalid',...(parse?{parse}:{})});
         }
         actionLog.push(JSON.stringify({turn,...action,outcome:history.at(-1).outcome}));
-        observation={response,remainingTurns:maxTurns-turn,mustSubmit:turn===maxTurns-1};
+        observation={response,remainingTurns:turnLimit-turn,mustSubmit:turn===turnLimit-1};
         onEvent({event:'action-result',site,mode,provider:runner.provider,turn,action:action.action,outcome:history.at(-1).outcome});
     }
     return finish(false,'missing-final-rule');

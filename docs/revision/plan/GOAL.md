@@ -2,17 +2,20 @@
 
 ## Goal
 
-Answer the AIIPCC69233 reviewers with new evidence and a revised paper (done; owner 2026-12-12: "the publication is done but we are working on the tool for real use"). Current work, owner 2026-12-12: make the rule algorithm reliable enough for human testing ("how reliable it is so we can actually have human testing on it"); lead, post work in the journal Doc, stop only at a significant roadblock or significant progress. Full goal: PLAN.md, Purpose section.
+Current purpose (owner "R" 2026-12-15, exact text): Make the site-rule agent reliable enough for human testing ('how reliable it is so we can actually have human testing on it', owner 2026-12-12), measured on held-out pages of the 40 evaluation sites and the 30 development sites with the 2026-12-14 pass rule, and on fresh captures (milestone 17). The manuscript revision is kept as history; hosting and user-study logistics are outside scope.
+
+History: answer the AIIPCC69233 reviewers with new evidence and a revised paper (done; owner 2026-12-12: "the publication is done but we are working on the tool for real use"). Owner 2026-12-12: lead, post work in the journal Doc, stop only at a significant roadblock or significant progress. Full goal: PLAN.md, Purpose section.
 
 ## Done means
 
+- Current (16d; owner 2026-12-14 target, owner "R" 2026-12-15 scope): the agent alone (no clean-up) on the 40 evaluation sites reaches >= 103/120 usable and >= 114/120 (95%) passing (content >= .95, title present, price present where applicable, items >= .95, order >= .9, clutter < .10; refused-rule fallback pages fail). Levers are tuned on the 22 tuning development sites, confirmed on the 8 check sites; the final 40-site run needs the owner's OK; API spend within the $10 approval.
 - Pass rate (scorer v2, usable/clean) and by-eye checks before/after on the same 120 held-out pages, and on pages not used in design (development sites).
-- Agent-fed rule generation compared with today's agent and with the clean-up (milestones 16b, 16c), within 300 DeepSeek requests / $2.
+- Earlier phase (16b/16c, owner 2026-12-12, done): agent-fed rule generation compared with today's agent and with the clean-up, within 300 DeepSeek requests / $2.
 - Durability on fresh captures (milestone 17, owner's OK for live capture).
 
 ## Milestones
 
-Registered plan: milestones.json (evidence there). 14-16c done (16b on 6 of the 12 dev sites, scope open; 16c ran block judging, not the fed agent: 88/120 usable alone vs today's agent 94, 91 vs 103 with clean-up). 16d (agent alone reaches today's agent + clean-up, 103/120 usable, and the owner's 2026-12-14 target of >= 95% of held-out pages passing with clutter < 10%) is below target: nine-attempt programme (8 used) gave cross2 34/36 twice on the 12 dev sites, but on the 40 eval sites cross2 alone was usable 88 / pass 77 vs today alone 94 / 86 (owner "r" 2026-12-15 approved that run and kept both disputed references). 16e done 2026-12-15 (owner "R"): 30 dev sites (22 tune, 8 check); baselines ctl 56/90, cross2 67/90 pass. Active now: 16d resumed on the grown set (tune on 22, check on 8, then eval 40). 17 (durability on fresh eval captures) todo, live capture needs the owner's separate OK.
+Registered plan: milestones.json (evidence there). Active: 16d on the grown development set (owner "R" 2026-12-15). Current development baselines (journal 15b): today's agent 59/90 pass, cross2 70/90 (both 18/30 on the 10 new tuning sites). cross3 trial on the 10 new tuning sites: 20/30 pass, 26/30 usable vs cross2 18/30, 24/30. Pending owner decisions (2026-12-16): (1) A cross3 on the 8 check sites / B Python version-note wording trial on the tuning sites first / C stop 16d; (2) reading-input change: smaller first trial on saved examples of nested controls, then tuning sites; three learning pages is a separate decision. 14-16c and 16e done; 16d history: nine-attempt programme on the old 12 dev sites (8 used; cross2 34/36 twice) did not carry to the 40 eval sites (cross2 alone usable 88 / pass 77 vs today alone 94 / 86). 17 (durability on fresh eval captures) todo; live capture needs the owner's separate OK.
 
 ## Approaches
 

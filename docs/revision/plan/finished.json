@@ -97,5 +97,35 @@
     "result": "Norvig dev-27: 5/5 references pass; ld 309861 done 14 requests $0.017",
     "status": "done",
     "acknowledged": true
+  },
+  {
+    "what": "16d cross3 no-model replay 2 (22 tuning sites; ld-pack-m16b diag-out-c3) and its scoring (data-m16d-c3r-P4-{cross2r,cross3r})",
+    "check": "replay.jsonl sameAsSaved for Cross2Views; ablate.csv rows",
+    "on_result": "compare pass counts cross2r vs cross3r",
+    "id": "368252ff43484f339beff8357a290140",
+    "finishedAt": "2026-12-15T13:30:00+00:00",
+    "result": "Cross2Views reproduced the saved rule 21/21; pass unchanged (new 10: 18/30 both, old 12: 34/36 both); cross3 changed dev-02, dev-07, dev-17",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d cross3 dry run (10 new tuning sites, scripted rules, no key)",
+    "check": "per-site accepted/refused",
+    "on_result": "paid trial",
+    "id": "9f08ca39ce864f93b9230ae60fe692a0",
+    "finishedAt": "2026-12-15T13:50:00+00:00",
+    "result": "pipeline completed; 6/10 sites accepted the scripted rule, 4 scripted refusals (dev-16, 26, 27, 29) as in the 16e placeholder runs",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d cross3 paid trial (10 new tuning sites) + ledger merge + scoring",
+    "check": "ablate.csv in stage/m16d-out-c3-P4-cross3; m16e-report.py",
+    "on_result": "owner check (journal 16)",
+    "id": "865c12fe097249d6894b0ee3bc19304c",
+    "finishedAt": "2026-12-15T14:30:00+00:00",
+    "result": "72 requests $0.09, 10/10 accepted, ledger 12,601 lines; pass 20/30, usable 26/30 vs cross2 18/30, 24/30",
+    "status": "done",
+    "acknowledged": true
   }
 ]

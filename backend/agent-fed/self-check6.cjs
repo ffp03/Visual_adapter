@@ -48,7 +48,9 @@ function positions(doc, source) {
             const width = data.viewport?.width || 1280;
             const col = w >= 0.7 * width ? 'full' : x + w <= 0.35 * width ? 'left' : x >= 0.65 * width ? 'right' : 'main';
             const hidden = w <= 0 || h <= 0 || ['displayNone', 'visibilityHidden', 'opacityZero', 'ariaHidden'].some(k => get(row, k) === true || get(row, k) === 1);
-            return `${col} ${Math.round(100 * y / data.page.height)}% ${Math.round(w)}x${Math.round(h)}${hidden ? ' hidden' : ''}`;
+            // Lazy pages grow after capture (DFRobot y reached 20x page.height): give pixels then.
+            const at = y <= data.page.height ? `${Math.round(100 * y / data.page.height)}%` : `${Math.round(y)}px`;
+            return `${col} ${at} ${Math.round(w)}x${Math.round(h)}${hidden ? ' hidden' : ''}`;
         };
         return { format, aligned: result.size };
     } catch { return null; } // Optional capture evidence must never break a reading.
@@ -146,6 +148,10 @@ class SelfCheck6Views extends SelfCheckViews {
                 nested.push({ block, nodes: [...nodes] });
             }
             // 90 blocks remains a hard reading budget; prefer widgets with more evidence.
+            // Keep the outermost of nested widget groups (Pi Hut: 4-6 wrappers of one vote widget).
+            const grouped = new Map(nested.flatMap(g => g.nodes.map(n => [n, g])));
+            const inner = g => g.nodes.every(n => { for (let p = n.parentElement; p; p = p.parentElement) { const o = grouped.get(p); if (o && o !== g) return true; } return false; });
+            for (const g of nested.filter(inner)) nested.splice(nested.indexOf(g), 1);
             nested.sort((a, b) => b.block.characters - a.block.characters || a.block.sel.localeCompare(b.block.sel));
             const chosen = [...nested], baseNodes = new Set(base.map(b => state.nodes.get(b.id)));
             const cost = g => 1 - g.nodes.reduce((sum, n) => sum + Number(baseNodes.has(n)), 0);

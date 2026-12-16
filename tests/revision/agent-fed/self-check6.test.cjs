@@ -344,3 +344,14 @@ test('an early unpreviewed submit comes back without forcing the next turn to su
     const obs = JSON.parse(requests[1].at(-1).content);
     assert.equal(obs.mustSubmit, false); assert.equal(obs.remainingTurns, 5);
 });
+
+test('nested wrappers of one widget become one group (outermost); positions past the page height use pixels', t => {
+    const pages = docs(t, n => '<main class="product">' + Array.from({ length: 8 }, (_, k) =>
+        `<article><p>${prose} ${n}-${k}</p><div class="vote-row"><div class="vote-inner"><div class="vote-label">${vote}</div></div></div></article>`).join('') + '</main>');
+    for (const blocks of new SelfCheck6Views(pages, options).blockLists) {
+        assert.ok(blocks.some(b => b.sel === 'div.vote-row' && b.count === 8));
+        assert.ok(!blocks.some(b => b.sel === 'div.vote-inner' || b.sel === 'div.vote-label'));
+    }
+    const data = positionData(pages[0]); data.page.height = 50;
+    assert.match(positions(pages[0], data).format(pages[0].querySelector('h1') || pages[0].querySelector('p')), /^\w+ 120px /);
+});

@@ -68,7 +68,12 @@ function selfCheck(views, rule, options = {}) {
     const regions = list(rule?.regions).map(r => r?.selector).filter(s => typeof s === 'string');
     const excludes = list(rule?.exclude).filter(s => typeof s === 'string');
     const conflicts = views.readingConflicts?.() || [];
-    const finish = () => compact(views.groupFindings ? views.groupFindings(findings, conflicts) : findings, !!views.groupFindings);
+    const finish = () => {
+        const check = compact(views.groupFindings ? views.groupFindings(findings, conflicts) : findings, !!views.groupFindings);
+        const offer = views.mergedRule?.(rule, check.findings);
+        if (offer) check.mergedRule = offer;
+        return check;
+    };
     const add = (kind, fix, page, data, advice) => findings.push({ kind, severity: fix ? 'fix' : 'check', page, ...data, advice });
     function matches(s) {
         if (!cache.has(s)) cache.set(s, pages.every(d => v3.validSelector(s, d)) ? pages.map(d => v3.matches(d, s)) : null);

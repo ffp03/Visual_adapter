@@ -128,7 +128,13 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
     // 2026-12-16 (16d debugging): every unpreviewed submit comes back as a preview while turns
     // remain (4 of 6 failing check/tuning sites undid a correct exclude in an unchecked change);
     // on the last turn one extra request is granted once, and the submit after it is used as is.
-    const previewed = new Set();
+    // Only selfcheck8 needs the last observation for each canonical rule.
+    const previewed = new Map(), returned = new Set();
+    function preview(rule) {
+        const response = views.preview(rule);
+        if (selfcheck6) previewed.set(canonical(rule), views.reviewPreviewedSubmit ? response : null);
+        return response;
+    }
     let turnLimit = maxTurns, extraGranted = false;
     for (let turn=1;turn<=turnLimit;turn++) {
         const messages=[...initial,{role:'user',content:JSON.stringify({actionLog, ...observation})}];
@@ -148,16 +154,22 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             accounting.failures++;ledger.outcome(generated.ledgerId,'invalid',['final-turn-must-submit']);history.push({turn,action:action.action,outcome:'invalid',...(parse?{parse}:{})});
             return finish(false,'final-turn-must-submit');
         }
-        if(selfcheck6 && action.action==='submit' && !previewed.has(canonical(action.rule)) && (turn < turnLimit || !extraGranted)) {
-            const response = views.preview(action.rule);
-            previewed.add(canonical(action.rule));
-            if (turn === turnLimit) { turnLimit++; extraGranted = true; }
-            ledger.outcome(generated.ledgerId,'unpreviewed-submit-returned',response.reasons || []);
-            history.push({turn,action:'submit',outcome:'unpreviewed-submit-returned',...(parse?{parse}:{})});
-            actionLog.push(JSON.stringify({turn,...action,outcome:'unpreviewed-submit-returned'}));
-            observation={response,remainingTurns:turnLimit-turn,mustSubmit:turn===turnLimit-1};
-            onEvent({event:'action-result',site,mode,provider:runner.provider,turn,action:'submit',outcome:'unpreviewed-submit-returned'});
-            continue;
+        if(selfcheck6 && action.action==='submit' && (turn < turnLimit || !extraGranted)) {
+            const key = canonical(action.rule), seen = previewed.has(key);
+            let response;
+            if (!seen) response = preview(action.rule);
+            else if (!returned.has(key)) response = views.reviewPreviewedSubmit?.(action.rule, previewed.get(key));
+            if (response) {
+                if (seen) returned.add(key);
+                const outcome = seen ? 'previewed-submit-returned' : 'unpreviewed-submit-returned';
+                if (turn === turnLimit) { turnLimit++; extraGranted = true; }
+                ledger.outcome(generated.ledgerId,outcome,response.reasons || []);
+                history.push({turn,action:'submit',outcome,...(parse?{parse}:{})});
+                actionLog.push(JSON.stringify({turn,...action,outcome}));
+                observation={response,remainingTurns:turnLimit-turn,mustSubmit:turn===turnLimit-1};
+                onEvent({event:'action-result',site,mode,provider:runner.provider,turn,action:'submit',outcome});
+                continue;
+            }
         }
         if(!selfcheck6 && action.action==='submit' && views.reviewSubmit && turn<maxTurns) {
             // Read2 (2026-12-14): a submit whose reading check is not cleared comes back once as a preview.
@@ -197,7 +209,7 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
                 response=views.query(action.selector);
                 if(response.some(p=>p.error))throw Error('invalid-selector');
             }
-            if(action.action==='preview') { response=views.preview(action.rule); if(selfcheck6)previewed.add(canonical(action.rule)); }
+            if(action.action==='preview') response=preview(action.rule);
             const outcome=action.action==='preview' && !response.accepted
                 ? (response.reasons.some(r=>r.includes('runtime-error')) ? 'runtime-error' : response.reasons.some(r=>r.includes('G1:')) ? 'invalid' : 'gate-rejected') : 'accepted';
             if(outcome!=='accepted')accounting.failures++;

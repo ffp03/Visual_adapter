@@ -332,7 +332,7 @@ class SelfCheck6Views extends SelfCheckViews {
                 clutter += c; content += k;
                 if (c) pages.push(this.pageLabel(i));
             }
-            if (clutter > 0 && content === 0) dropped.push({ kind: 'dropped-exclude', severity: 'fix', page: null, selector: redact(selector),
+            if (clutter > 0 && content === 0 && (!this.droppedOnlyClutter || this.droppedOnlyClutter(selector))) dropped.push({ kind: 'dropped-exclude', severity: 'fix', page: null, selector: redact(selector),
                 characters: clutter, pages, advice: 'Your last checked rule had this exclude and it removed only clutter. Keep it unless you meant to drop it.' });
         }
         this.lastExcludes = [...now];

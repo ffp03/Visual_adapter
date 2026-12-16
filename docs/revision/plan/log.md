@@ -144,3 +144,5 @@
 - 2026-12-16T11:55:28.416398+00:00 Next: 16d: selfcheck9 (shortest-equivalent selectors + merged-offer dedup + disclosure-button text in readings) build -> dry run -> paid trial on the same 8 tuning sites -> 8 check sites; Q1 open
 - 2026-12-16T12:07:23.963538+00:00 done: 16d selfcheck9 built (Codex, reviewed; 132 tests; cap 9.80/4937/3281; commit f927253)
 - 2026-12-16T12:17:40.207159+00:00 done: 16d selfcheck9 dry run clean (6/8 accepted; dev-12/26 scripted artefact; add-ons sel now 'convx-addons'; over-specific-selector fires)
+- 2026-12-16T12:47:08.099283+00:00 done: 16d selfcheck9 paid trial diagnosed (keyboard fixed by short selectors; iFixit FAQ kept; Next.js tool contradiction -> selfcheck10)
+- 2026-12-16T12:47:08.493962+00:00 Next: 16d: selfcheck10 paid on dev-26 + the 8 check sites (compare selfcheck6 20/24 on check sites); per-failure report; then decide eval (Q1)

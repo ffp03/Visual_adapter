@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d selfcheck9 paid trial on dev-04,07,08,09,12,17,21,26 (ld 310193, out-sc9, ~$0.30); after-script running",
-    "check": "ld status 310193",
-    "on_result": "per-failure diagnosis vs selfcheck8/6 (stage/m16d-out-sc9-P4-selfcheck9); then 8 check sites",
-    "id": "af8e7e43772b4262bf58c7817eb95535"
+    "what": "16d selfcheck10 dry run dev-26, dev-23 (ld 310198, out-sc10dry)",
+    "check": "ld status 310198",
+    "on_result": "if clean: paid selfcheck10 on dev-26 + 8 check sites (out-sc10, ~$0.25) with m16d-after.sh",
+    "id": "b2f7eaf3365d4b8bb73d2e950bd36772"
   }
 ]

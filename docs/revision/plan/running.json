@@ -4,5 +4,29 @@
     "check": "ld jobs | grep -E '^310231 +running'",
     "on_result": "pull, run h1-report.py on diag-out-h1v11, compare categories with diag-out-h1/report.txt (target >=80% of kept clutter separable with a clean selector)",
     "id": "a19c9e90d42c454590ebd799d7c949f9"
+  },
+  {
+    "what": "Paid reading check reading11 vs reading12 on 30 dev sites (ld 310251, out ld-pack-m16b/out-r12; ~120 requests ~$0.25)",
+    "check": "ld jobs | grep -E '^310251 +running'",
+    "on_result": "ld pull 310251; merge ledger (prefix check); python3 diag-in/make-r12-input.py out-r12/run diag-in/r12; ld submit label audit IN=diag-in/r12 OUT=diag-out-r12 bash diag-in/h1-labels3.sh; compare costly categories reading11 vs reading12",
+    "id": "14312ffcbde1422eb639c0a5cf3bb1a8"
+  },
+  {
+    "what": "Paid selfcheck12 on the 22 tuning sites (ld 310255, out ld-pack-m16b/out-sc12; ~260 requests ~$1.3)",
+    "check": "ld jobs | grep -E '^310255 +running'",
+    "on_result": "bash workspace/revision/ld/m16d-after.sh 310255 out-sc12 selfcheck12 (merges ledger, scores); then pass report vs selfcheck6/10 on the same pages, per-failure diagnosis (convo-dump/sc-turns/heldout-diff), label audit of its r1/r2 readings; owner report",
+    "id": "d5b7a0fed74b42129310d33fbdd11679"
+  },
+  {
+    "what": "selfcheck12 on the 8 check sites (ld 310258, out ld-pack-m16b/out-sc12c; ~90 requests ~$0.30); after-script running in shift 24 (if lost: bash workspace/revision/ld/m16d-after.sh 310258 out-sc12c selfcheck12)",
+    "check": "ld jobs | grep -E '^310258 +running'",
+    "on_result": "pass report: stage/m16e-report.py corpus-grow/sites.json selfcheck12=m16d-out-sc12c-P4-selfcheck12/ablate.csv@ld-pack-m16b/out-sc12c/run/rows.jsonl vs selfcheck10/6 on check sites (20/24); per-failure diagnosis; owner report",
+    "id": "f90fb3ce9eb246d6a4b4feb2600f582b"
+  },
+  {
+    "what": "Label audit of selfcheck12 tuning-run readings (ld 310257, out ld-pack-m16b/diag-out-sc12l)",
+    "check": "ld jobs | grep -E '^310257 +running'",
+    "on_result": "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12",
+    "id": "03b858e889794e6a80c6d7806ecceff9"
   }
 ]

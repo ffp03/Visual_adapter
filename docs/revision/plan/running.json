@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d selfcheck5 PAID trial on the 10 tuning sites (ld 310115, out-sc5; dry run 310113 clean: 5 pages read, findings name c-pages, same 4 scripted refusals as the 2-page dry)",
-    "check": "ld status 310115 2>&1 | tail -3",
-    "on_result": "bash workspace/revision/ld/m16d-after.sh 310115 out-sc5 selfcheck5; score vs selfcheck 21/30 (cross3 20/30); report to owner with the coverage result",
-    "id": "75abe2d601b14cf18634de4ef0bba95c"
+    "what": "16d selfcheck5 on 8 check + 12 older tuning sites (ld 310121, out-sc5b); after-script in background",
+    "check": "ld status 310121 2>&1 | tail -3; tail -3 /tmp/claude-1001/s/183504229841/scratchpad/sc5b-after.out",
+    "on_result": "m16e-report.py with rows ld-pack-m16b/out-sc5b/run/rows.jsonl; compare check 8 vs cross3 17/24, cross2 18/24; old 12 vs cross2 a8 34/36; journal 20",
+    "id": "82902f118a584d6cb1b2e499751f5646"
   }
 ]

@@ -1,6 +1,6 @@
 {
-  "step": "16d option A: when recapture ends, retry dev-04/dev-12, choose-learn.cjs, free coverage test (do the 3 extras show the failing clutter?), build P4N 5-page reading + self-check, dry run, paid trial on 10 new tuning sites vs 21/30; paid runs within the $10 without asking",
-  "at": "2026-12-16T06:29:54.367607+00:00",
+  "step": "16d: selfcheck5 on check 8 + old 12 tuning running (ld 310121); then score, journal 20 to the owner; final 40-site eval needs owner OK and extra eval learning-page capture approval",
+  "at": "2026-12-16T07:16:32.042324+00:00",
   "decision_digest": "18c33b10c7b9211f04a2be08378504a7d10b68166b01243dbd0ad62fbc2e2879",
   "done": false
 }

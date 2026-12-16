@@ -14,3 +14,4 @@
 - [2026-12-13] Full-page Playwright screenshots over 16,384 px wrap (repeat the page top below that line); layout read from them is only valid above it. → propose: project rule
 - [2026-12-13] ld submit does not pass the client's environment to the job; give job settings as `env K=V ... bash script` after `--` (a DRY=1 dry run failed as a keyed run). → propose: skill:lab-dispatch
 - [2026-12-14] The m16b-lab.sh log is buffered through grep|cut until an ld job ends, so ld logs shows no live progress; use stdbuf or a progress file for long runs → propose: progress
+- [2026-12-16] Wait on ld jobs with `ld wait <id>`, never an until-loop grepping `ld jobs` (the listing drops old jobs, so four loops ran for hours); never wrap `ld submit` in timeout (uploads take 2+ min) → propose: skill:lab-dispatch

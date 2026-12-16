@@ -1,6 +1,6 @@
 {
-  "step": "OWNER CHECK (journal 18): cross3 check 17/24 vs cross2 18/24, not taken to eval; Decision 1 next lever A self-check tool (offline detection test, then 10 tuning sites ~$0.12) rec / B finer cutting / C both; Decision 2 A recapture dev learning pages + 2-3 extra with element positions (live) rec / B re-pick among existing 5 / C later; offline work allowed meanwhile (self-check detection test)",
-  "at": "2026-12-16T05:13:05.603510+00:00",
-  "decision_digest": "2d53a4e525930a63665c5dbdded7ac3e0db575cb2400c75ad01a5a6aafd61354",
+  "step": "Owner r 2026-12-16 (1A, 2A): build the self-check tool arm (pure function + tests), free detection test on saved runs of the 30 dev sites, then dry run + paid trial on the 10 new tuning sites (~$0.12) vs cross3 20/30; in parallel plan the live recapture of dev learning pages with element positions (capture.cjs positions option, new learning-page folder, coverage-based choice)",
+  "at": "2026-12-16T05:17:42.178901+00:00",
+  "decision_digest": "c043b05cd278d7551ba264089f21a05ecda0c4f0766c5739b5cd39da7f055105",
   "done": false
 }

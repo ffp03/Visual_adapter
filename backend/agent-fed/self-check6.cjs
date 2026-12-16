@@ -23,13 +23,15 @@ function positions(doc, source) {
         const columns = new Map(data.columns.map((name, i) => [name, i]));
         if (!['tag', 'x', 'y', 'width', 'height'].every(k => columns.has(k))) return null;
         const elements = [...doc.documentElement.querySelectorAll('*')].filter(n => !n.parentElement?.closest('noscript'));
-        const rows = data.rows, result = new Map(), tag = r => String(r?.[columns.get('tag')] || '').toUpperCase();
+        // The page loader strips <style> (backend/agent/pages.cjs) and jsdom keeps SVG tag names lower case.
+        const tag = r => String(r?.[columns.get('tag')] || '').toUpperCase(), name = n => n?.tagName?.toUpperCase();
+        const rows = data.rows.filter(r => tag(r) !== 'STYLE'), result = new Map();
         let i = 0, j = 0;
         while (i < elements.length && j < rows.length) {
-            if (elements[i].tagName !== tag(rows[j])) {
+            if (name(elements[i]) !== tag(rows[j])) {
                 let a = 1, b = 1;
-                while (a <= 16 && elements[i + a]?.tagName !== tag(rows[j])) a++;
-                while (b <= 16 && tag(rows[j + b]) !== elements[i].tagName) b++;
+                while (a <= 16 && name(elements[i + a]) !== tag(rows[j])) a++;
+                while (b <= 16 && tag(rows[j + b]) !== name(elements[i])) b++;
                 if (a > 16 && b > 16) { i++; j++; }
                 else if (a < b) i += a; else j += b;
                 continue;
@@ -63,31 +65,58 @@ class SelfCheck6Views extends SelfCheckViews {
         this.names = new Map();
         this.signatures = new Map();
         this.groups = pages.map(() => new Map());
+        // 2026-12-16 (offline block check): measuring every node cached its full text (Pi Hut ran out of
+        // memory at 7 GB) and grouped inline links, headings and menu titles. Count characters in one
+        // pass, and group only block-level widgets with mostly identical text (digits ignored).
+        const INLINE = /^(A|SPAN|BDI|BDO|CODE|EM|STRONG|B|I|U|S|ABBR|SUP|SUB|SMALL|LABEL|TIME|DFN|CITE|Q|MARK|KBD|VAR|SAMP|IMG|BR|WBR|SVG|PATH|USE|G|BUTTON|INPUT|SELECT|TEXTAREA|OPTION|H1|H2|H3|H4|H5|H6|TD|TH|TR|DT|DD)$/;
+        const big = new Set(), perPage = new Map();
         const signatures = pages.map((doc, i) => {
-            const map = this.maps[i], roots = new Set(this.blocks(i)), bySel = new Map();
+            const map = this.maps[i], roots = new Set(this.blocks(i)), bySel = new Map(), size = new Map();
+            const count = node => {
+                let n = 0;
+                for (const c of node.childNodes) {
+                    if (c.nodeType === 3) n += c.nodeValue.replace(/\s+/g, '').length;
+                    else if (c.nodeType === 1 && !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/i.test(c.tagName)) n += count(c);
+                }
+                size.set(node, n); return n;
+            };
+            count(doc.body);
             const visit = (node, host) => {
                 if (!map.allowed.has(node)) return;
                 if (roots.has(node)) host = node;
-                const sel = this.signature(node);
-                if (sel && host) {
-                    if (!bySel.has(sel)) bySel.set(sel, []);
-                    bySel.get(sel).push({ node, host, characters: map.measure(node).characters });
+                const sel = host && !INLINE.test(node.tagName.toUpperCase()) ? this.signature(node) : undefined;
+                if (sel) {
+                    const characters = size.get(node) || 0;
+                    if (characters > 200) big.add(sel);
+                    else {
+                        if (!bySel.has(sel)) bySel.set(sel, []);
+                        bySel.get(sel).push({ node, host, characters, key: characters ? norm(node.textContent).replace(/\d+/g, '#').toLowerCase() : '' });
+                    }
                 }
                 for (const child of node.children) visit(child, host);
             };
             visit(doc.body, null);
+            for (const [sel, items] of bySel) perPage.set(sel, Math.max(perPage.get(sel) || 0, items.length));
             return bySel;
         });
-        const recurrence = new Map();
-        for (const page of signatures) for (const sel of page.keys()) recurrence.set(sel, (recurrence.get(sel) || 0) + 1);
+        const recurrence = new Map(), keys = new Map();
+        for (const page of signatures) for (const [sel, items] of page) {
+            recurrence.set(sel, (recurrence.get(sel) || 0) + 1);
+            if (!keys.has(sel)) keys.set(sel, new Map());
+            for (const x of items) keys.get(sel).set(x.key, (keys.get(sel).get(x.key) || 0) + 1);
+        }
+        const boilerplate = sel => {
+            const k = [...keys.get(sel)].sort((a, b) => b[1] - a[1])[0], total = [...keys.get(sel).values()].reduce((a, b) => a + b, 0);
+            return k && k[0].length >= 8 && k[1] / total >= 0.5;
+        };
         const fractionOk = (items, i) => {
             const inner = items.filter(x => x.node !== x.host), hosts = new Set(inner.map(x => x.host));
             return inner.reduce((sum, x) => sum + x.characters, 0) <=
                 0.5 * [...hosts].reduce((sum, n) => sum + this.maps[i].measure(n).characters, 0);
         };
         const eligible = new Set();
-        signatures.forEach((page, i) => { for (const [sel, items] of page) if (recurrence.get(sel) >= 2 &&
-            items.some(x => x.node !== x.host && x.characters > 0) && items.every(x => x.characters <= 200) && fractionOk(items, i)) eligible.add(sel); });
+        signatures.forEach((page, i) => { for (const [sel, items] of page) if (recurrence.get(sel) >= 2 && !big.has(sel) && perPage.get(sel) <= 40 &&
+            items.some(x => x.node !== x.host && x.characters > 0) && boilerplate(sel) && fractionOk(items, i)) eligible.add(sel); });
         const original = this.blockLists;
         this.blockLists = pages.map((doc, i) => {
             const map = this.maps[i], state = this.blockState[i], layout = positions(doc, options.positions?.[i]);
@@ -105,7 +134,7 @@ class SelfCheck6Views extends SelfCheckViews {
             }
             for (const [sel, items] of signatures[i]) {
                 if (!eligible.has(sel) || items.some(x => x.characters > 200) || !fractionOk(items, i)) continue;
-                const total = items.reduce((sum, x) => sum + x.characters, 0), hosts = new Set(items.map(x => x.host));
+                const total = items.reduce((sum, x) => sum + map.measure(x.node).characters, 0), hosts = new Set(items.map(x => x.host));
                 if (!total) continue;
                 // If the partition already cut a widget out on another capture, merge those
                 // roots into the same group too; merging roots removes no surrounding prose.

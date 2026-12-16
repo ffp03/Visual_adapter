@@ -62,12 +62,15 @@ test('a widget already cut out on one capture is grouped like its nested instanc
 });
 
 test('the shared 90-block budget drops the group with fewer characters first', t => {
-    const pages = docs(t, () => '<main class="product">' + Array.from({ length: 89 }, () =>
-        `<article><p>${prose}</p><div class="small-widget">Small vote</div><div class="large-widget">A larger feedback widget today</div></article>`).join('') + '</main>');
+    // At most 40 instances per page are grouped (offline block check, 2026-12-16); plain articles fill the budget.
+    const pages = docs(t, () => '<main class="product">' + Array.from({ length: 64 }, (_, k) => k < 40
+        ? `<article><p>${prose}</p><div class="small-widget">Small vote</div><div class="large-widget">A larger feedback widget today</div></article>`
+        : `<article><p>${prose}</p><div class="plain">${prose} ${k}</div></article>`).join('') +
+        `<footer class="f"><p>${prose} end</p></footer><aside class="g"><p>${prose} side</p></aside></main>`);
     const views = new SelfCheck6Views(pages, options);
     for (const blocks of views.blockLists) {
         assert.equal(blocks.length, 90);
-        assert.ok(blocks.some(b => b.sel === 'div.large-widget' && b.count === 89));
+        assert.ok(blocks.some(b => b.sel === 'div.large-widget' && b.count === 40));
         assert.ok(!blocks.some(b => b.sel === 'div.small-widget'));
     }
 });
@@ -133,10 +136,27 @@ test('browser positions skip noscript descendants, describe hidden blocks, and r
 test('small tag mismatches are skipped only when at least 98% still align', t => {
     const pages = docs(t, () => '<main class="product">' + '<p>Content</p>'.repeat(110) + '</main>');
     const data = positionData(pages[0]);
-    data.rows.splice(2, 0, ['style', 0, 0, 0, 0]);
+    data.rows.splice(2, 0, ['span', 0, 0, 0, 0]);
     assert.ok(positions(pages[0], data));
-    data.rows.splice(3, 0, ...Array.from({ length: 5 }, () => ['style', 0, 0, 0, 0]));
+    data.rows.splice(3, 0, ...Array.from({ length: 5 }, () => ['span', 0, 0, 0, 0]));
     assert.equal(positions(pages[0], data), null);
+});
+
+test('style rows the loader strips and lower-case SVG tag names still align', t => {
+    const pages = docs(t, () => '<main class="product">' + '<p>Content</p><svg><path d="M0 0"></path></svg>'.repeat(60) + '</main>');
+    const data = positionData(pages[0]);
+    data.rows = data.rows.map(r => [String(r[0]).toUpperCase(), ...r.slice(1)]);
+    data.rows.splice(2, 0, ...Array.from({ length: 20 }, () => ['STYLE', 0, 0, 0, 0]));
+    assert.ok(positions(pages[0], data));
+});
+
+test('inline links and varied headings are not grouped; boilerplate widgets are', t => {
+    const pages = docs(t, n => '<main class="product">' + Array.from({ length: 12 }, (_, k) =>
+        `<article><h3 class="tile-title">Item ${'abcdefghijkl'[k]} ${n}</h3><p>${prose} <a class="term" href="/t${k}">term ${'abcdefghijkl'[k]}word</a></p><div class="vote-widget">${vote}</div></article>`).join('') + '</main>');
+    for (const blocks of new SelfCheck6Views(pages, options).blockLists) {
+        assert.ok(blocks.some(b => b.sel === 'div.vote-widget' && b.count === 12));
+        assert.ok(!blocks.some(b => b.sel === 'a.term' || b.sel === 'h3.tile-title'));
+    }
 });
 
 test('last-turn changed submit gets one final preview and a seventh must-submit writer request', async t => {

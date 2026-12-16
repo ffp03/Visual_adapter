@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "what": "16d self-check detection run 3 (ld 310083, no model calls): selfCheck on saved final rules of 48 dev site runs + apply-the-suggestions variants A/B rendered on held-out pages",
+    "check": "ld wait 310083; outputs workspace/revision/ld-pack-m16b/diag-out-sc (detect.jsonl, data/out)",
+    "on_result": "ld pull; build stage data dir (refs from corpus, rows from detect.jsonl variants) and score P4-cross2A/B, cross3A/B with cleanup-ablate via ld; compare pass with m16e-report pass rule vs saved runs; report detection numbers to owner",
+    "id": "8dda47476d7c4d49aa7bdc3b6443046f"
+  },
+  {
+    "what": "16d recapture of dev learning pages (owner 2A, live approved): local Playwright Chromium, capture-learn.cjs p1,p2 + up to 5 candidates per site with positions.json into workspace/revision/corpus-learn/dev (~210 pages)",
+    "check": "tail workspace/revision/corpus-learn/capture-log.jsonl; background task in this session",
+    "on_result": "check rejections/errors; node workspace/revision/corpus-learn/choose-learn.cjs (coverage choice of 3 extras); spot-check positions alignment (scratch pos-align.cjs logic: skip noscript)",
+    "id": "a3b2e49563c240118f7efaa27e231d52"
+  }
+]

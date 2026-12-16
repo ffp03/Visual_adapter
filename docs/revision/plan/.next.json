@@ -1,6 +1,6 @@
 {
-  "step": "16d: read H1 v11 audit; align the reading prompt's content/clutter definitions with the reference guideline (general); reading-only paid check on r1/r2 (~$0.10) scored vs p1/p2 references; then selfcheck11 dry run + paid dev run",
-  "at": "2026-12-16T16:17:48.041150+00:00",
+  "step": "16d: build+test free: (1) wrapper selector for selector-less blocks (H1, Godot), (2) repeated-text tie-breaker for reading conflicts (H2, DFRobot); measure offline on saved runs of 30 sites; Q2, Q3 open (Q3 budget for paid dev run)",
+  "at": "2026-12-16T19:04:49.460720+00:00",
   "decision_digest": "0ccbcbd747b7148755fb5f5ef001003694fcdee168adf08182ab4df3c6bde981",
   "done": false
 }

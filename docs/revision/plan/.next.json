@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for the owner on Q1 (eval learning-page capture + about $11.50 total for the 40-site selfcheck10 eval); $9.75 of $10 spent; no owner answer yet (only job notices)",
-  "at": "2026-12-16T13:15:20.499864+00:00",
-  "decision_digest": "442f0609ec7b170e8a958c985ac1dc11cc56e491e468c02a19331259dfeeb9ff",
+  "step": "16d hypotheses (owner 2026-12-16, Q1 A, budget $13 but no API until needed): audit H1 = step-one input sufficiency on all 30 dev sites' held-out pages (free: build step-one blocks for p3-p5, measure share of reference content/clutter text present in some block, in blocks whose selector also exists on learning pages, and in widgets never seen on learning pages); audit H2 = self-check reliability from saved conversations (out-sc6/sc6b/sc6c/sc8/sc9/sc10: per held-out failure classify flagged-ignored / flagged-wrong-advice / not-flagged / unseen-on-learning; count harmful flags); then fix the dominant mechanism generally and re-audit; no score tables",
+  "at": "2026-12-16T13:32:23.488732+00:00",
+  "decision_digest": "0ccbcbd747b7148755fb5f5ef001003694fcdee168adf08182ab4df3c6bde981",
   "done": false
 }

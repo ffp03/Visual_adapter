@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "what": "16d Codex job building selfcheck8 (selfcheck7 minus reconcile + merged-rule offer + previewed-submit return); output scratch codex-sc8.out",
+    "check": "tail -5 /tmp/claude-1001/s/183504229841/scratchpad/codex-sc8.out",
+    "on_result": "review patch, run agent-fed tests, commit, sync pack, dry run on dev-04,07,08,09,12,17,21,26, paid trial (~$0.30), then 8 check sites",
+    "id": "79e229012da94ed1af12593956378f73"
+  }
+]

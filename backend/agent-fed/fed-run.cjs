@@ -13,14 +13,14 @@
 //        [--concurrency=1] [--deadline=ISO] [--dry]   (--dry: scripted runner, no model calls)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const v3 = require('../../extension/procedure-v3.js');
-const { PageRegistry, ROOT } = require('../agent/pages.cjs');
+const { PageRegistry, ROOT, sameHostname } = require('../agent/pages.cjs');
 const { Ledger, BoundaryError } = require('../agent/ledger.cjs');
 const baseline = require('../agent/baselines.cjs');
 const { Views } = require('../agent/outline.cjs');
 const { runLoop, SYSTEM_PROMPT } = require('./fed-loop.cjs');
 const { FedViews, FED_GUIDANCE } = require('./fed-views.cjs');
 const { ReadViews, Read2Views, SynthViews, SYNTH_GUIDANCE, Synth2Views, Synth3Views, CrossViews, Cross2Views, Cross3Views, SYNTH2_GUIDANCE, READ3_PROMPT, prepareReading, READ_PROMPT, READ_GUIDANCE, READ2_PROMPT, READ2_GUIDANCE } = require('./read-views.cjs');
-const { SelfCheckViews, SELFCHECK_GUIDANCE } = require('./self-check.cjs');
+const { SelfCheckViews, SELFCHECK_GUIDANCE, SELFCHECK5_GUIDANCE } = require('./self-check.cjs');
 const { LayoutViews, LAYOUT_GUIDANCE } = require('./layout-views.cjs');
 // Block-judging arm (2026-12-13): the agent labels blocks, code compiles the rule (judge-loop.cjs).
 const judge = () => require('./judge-loop.cjs');
@@ -38,8 +38,43 @@ const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 class FedRegistry extends PageRegistry {
-    constructor({ split, root = ROOT } = {}) { super({ root }); this.split = split; }
-    resolve(id, policy) { return super.resolve(id, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
+    constructor({ split, root = ROOT, learnManifest = 'workspace/revision/corpus-learn/learn-manifest.json' } = {}) {
+        super({ root }); this.split = split; this.learnManifest = path.resolve(this.root, learnManifest);
+    }
+    // 2026-12-16 (16d option A, 5 learning pages): extra captures have their own
+    // manifest and realpath boundary; the frozen p1/p2 resolver stays authoritative.
+    learningManifest() {
+        const bytes = fs.readFileSync(this.learnManifest), manifest = JSON.parse(bytes);
+        if (manifest.schemaVersion !== 1 || manifest.split !== 'dev' || !Array.isArray(manifest.sites)) throw Error('not-development-learning-manifest');
+        return { manifest, manifestHash: sha(bytes) };
+    }
+    extras(siteId) {
+        if (this.split === 'eval') return [];
+        const sites = this.learningManifest().manifest.sites.filter(s => s.siteId === siteId);
+        if (!sites.length) return [];
+        const ids = sites[0].extras || [];
+        if (sites.length !== 1 || !Array.isArray(ids) || ids.length > 3 || new Set(ids).size !== ids.length ||
+            ids.some(id => !/^dev-\d\d-c[1-9]$/.test(id) || !id.startsWith(siteId + '-c'))) throw Error('invalid-extra-learning-pages');
+        return [...ids];
+    }
+    resolve(id, policy) {
+        policy = this.split === 'eval' ? 'eval' : (policy || 'dev');
+        if (policy !== 'dev' || typeof id !== 'string' || !/^dev-\d\d-c\d$/.test(id)) return super.resolve(id, policy);
+        if (!/^dev-\d\d-c[1-9]$/.test(id)) throw Error('development-page-id-required');
+        const { manifest, manifestHash } = this.learningManifest();
+        const found = manifest.sites.flatMap(s => (s.pages || []).filter(p => p.pageId === id).map(p => ({ p, s })));
+        if (found.length !== 1) throw Error('page-not-in-development-manifest:' + id);
+        const { p, s } = found[0], url = p.finalUrl || p.url;
+        if (s.siteId !== id.slice(0, -3)) throw Error('learning-page-site-mismatch:' + id);
+        if (!url || !s.host || !sameHostname(new URL(url).hostname, s.host)) throw Error('development-page-left-host:' + id);
+        const raw = p.sourceFile, fromRoot = path.resolve(this.root, raw), fromManifest = path.resolve(path.dirname(this.learnManifest), raw);
+        const file = fs.realpathSync(path.isAbsolute(raw) ? raw : fs.existsSync(fromRoot) ? fromRoot : fromManifest);
+        const corpus = fs.realpathSync(path.join(this.root, 'workspace/revision/corpus-learn/dev')), relative = path.relative(corpus, file);
+        if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw Error('development-source-outside-corpus:' + id);
+        const bytes = fs.readFileSync(file), sha256 = sha(bytes);
+        if (sha256 !== p.sha256) throw Error('development-source-hash-mismatch:' + id);
+        return Object.freeze({ id, site: s.host, siteId: s.siteId, url, file, sha256, html: bytes.toString('utf8'), manifestHash });
+    }
     records(ids, policy) { return super.records(ids, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
     load(id, policy) { return super.load(id, this.split === 'eval' ? 'eval' : (policy || 'dev')); }
     // Evaluation pages without the code-tree freeze check: the frozen manifest must still match the
@@ -59,15 +94,16 @@ class FedRegistry extends PageRegistry {
 }
 
 class FedLedger extends Ledger {
-    constructor({ split, siteId, label, experiment, deadline = Infinity, ...options } = {}) {
+    constructor({ split, siteId, label, experiment, deadline = Infinity, extras = [], learnManifest, ...options } = {}) {
         super(options);
         this.limits = { dollars: APPROVED.dollars, requests: APPROVED.requests, dev: APPROVED.dev };
-        this.registry = new FedRegistry({ split, root: options.root });
+        this.registry = new FedRegistry({ split, root: options.root, learnManifest });
+        this.extras = extras.filter(id => split === 'dev' && /^dev-\d\d-c[1-9]$/.test(id) && id.startsWith(siteId + '-c'));
         Object.assign(this, { split, siteId, label, experiment, deadline });
     }
     async run(runner, messages, metadata = {}) {
         if (Date.now() >= this.deadline) throw new BoundaryError('fed-run-deadline');
-        const allowed = [1, 2].map(i => this.siteId + '-p' + i);
+        const allowed = [...[1, 2].map(i => this.siteId + '-p' + i), ...this.extras];
         if (!metadata.pageIds?.length || metadata.pageIds.some(id => !allowed.includes(id))) throw new BoundaryError('induction-scope');
         return super.run(runner, messages, { ...metadata, policy: this.split === 'dev' ? 'dev' : 'eval', experimentPolicy: this.label, experiment: this.experiment });
     }
@@ -95,7 +131,7 @@ class DryRunner {
         const container = page.baselines?.P0?.sourceContainers?.[0] || 'main';
         const rule = { schemaVersion: 3, name: 'dry', applicability: { hostname: first.hostname, anchors: [{ selector: container, min: 1, max: 1 }] },
             regions: [{ role: 'body', selector: container, multiple: false, required: true }], exclude: [], reveal: [],
-            provenance: { model: 'scripted', inductionPages: 2, createdAt: new Date().toISOString() } };
+            provenance: { model: 'scripted', inductionPages: first.inductionPages, createdAt: new Date().toISOString() } };
         this.turn++;
         return { content: JSON.stringify({ action: this.turn === 1 ? 'preview' : 'submit', rule }), usage: null };
     }
@@ -130,20 +166,29 @@ function layoutClass(dir, pageIds) {
     return class extends LayoutViews { constructor(pages, options) { super(pages, { ...options, layouts }); } };
 }
 
-async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent, layouts, maxTurns = 6 }) {
+async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onEvent, layouts, maxTurns = 6, root = ROOT, learnManifest }) {
     const label = 'P4-' + arm, siteDir = path.join(out, 'sites', site.siteId);
     fs.mkdirSync(siteDir, { recursive: true });
     const trialFile = path.join(siteDir, arm + '-trial.json');
     if (fs.existsSync(trialFile)) { onEvent({ event: 'site-already-done', site: site.siteId, arm }); return; }
     const experiment = 'm16b-fed-run:' + path.basename(out);
+    let extras = [], learningError;
+    if (arm === 'selfcheck5') try { extras = new FedRegistry({ split, root, learnManifest }).extras(site.siteId); }
+    catch (error) { learningError = error; }
     // --dry keeps its scripted requests out of the shared ledger.
-    const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
-    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck'].includes(arm) ? DryRead : DryRunner;
-    const runner = dry ? new Script(path.join(siteDir, arm + '-dry-preview.json')) : new (require('../agent/runners.cjs').DeepSeekRunner)({ ledger, thinking: true });
+    const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, root, learnManifest, extras, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
+    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5'].includes(arm) ? DryRead : DryRunner;
+    const makeRunner = () => dry ? new Script(path.join(siteDir, arm + '-dry-preview.json')) : new (require('../agent/runners.cjs').DeepSeekRunner)({ ledger, thinking: true });
+    let runner = arm === 'selfcheck5' ? null : makeRunner();
     const started = Date.now();
     let trial;
+    const pageIds = [...[1, 2].map(i => site.siteId + '-p' + i), ...extras];
     try {
-        const pageIds = [1, 2].map(i => site.siteId + '-p' + i);
+        if (arm === 'selfcheck5') {
+            if (learningError) throw learningError;
+            if (!extras.length) throw Error('no-extra-learning-pages');
+            runner = makeRunner();
+        }
         trial = arm === 'judge'
             ? await judge().runJudgeLoop({ pageIds, runner, ledger, layouts: pageIds.map(id => loadLayout(layouts, id)), maxTurns, policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent, check: 'output' })
             : await runLoop({ pageIds, runner, ledger, mode: 'P4', cueLength: 60, check: 'output',
@@ -153,6 +198,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
                 : arm === 'cross2' ? { viewsClass: Cross2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH2_GUIDANCE }
                 : arm === 'cross3' ? { viewsClass: Cross3Views, prepare: prepareReading, maxTurns, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH2_GUIDANCE }
                 : arm === 'selfcheck' ? { viewsClass: SelfCheckViews, prepare: prepareReading, maxTurns, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK_GUIDANCE }
+                : arm === 'selfcheck5' ? { pageCount: pageIds.length, viewsClass: SelfCheckViews, prepare: prepareReading, maxTurns, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK5_GUIDANCE }
                 : arm === 'synth2' ? { viewsClass: Synth2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH2_GUIDANCE }
                 : arm === 'synth' ? { viewsClass: SynthViews, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SYNTH_GUIDANCE }
                 : arm === 'read2' ? { viewsClass: Read2Views, prepare: prepareReading, maxTurns, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + READ2_GUIDANCE }
@@ -160,8 +206,9 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
                 policy: split === 'dev' ? 'dev' : 'eval', site: site.host, onEvent });
     } catch (error) {
         trial = { accepted: false, reason: 'runner-error:' + error.message, accounting: null };
-    } finally { runner.close?.(); }
+    } finally { runner?.close?.(); }
     fs.writeFileSync(trialFile, JSON.stringify({ arm, siteId: site.siteId, accepted: trial.accepted, reason: trial.reason || null, reasons: trial.reasons || [],
+        ...(arm === 'selfcheck5' ? { learningPages: pageIds } : {}),
         rule: trial.rule || null, labels: trial.labels || null, readingCheckAtSubmit: trial.readingCheckAtSubmit, selfCheckAtSubmit: trial.selfCheckAtSubmit, synthesis: trial.synthesis || null,
         compilerNotes: trial.compiled?.notes || null, endedBy: trial.endedBy || null, turns: trial.turns, accounting: trial.accounting, history: trial.history, promptHash: trial.promptHash, ms: Date.now() - started }, null, 1));
     for (const page of site.pages.slice(2)) {
@@ -184,7 +231,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
 async function main(argv) {
     const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
     const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
-    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck --out=DIR [--layouts=DIR]');
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5 --out=DIR [--layouts=DIR]');
     const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
     const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
     fs.mkdirSync(out, { recursive: true });
@@ -193,6 +240,7 @@ async function main(argv) {
         promptSha256: { ctl: sha(base), fed: sha(base + FED_GUIDANCE), layout: sha(base + FED_GUIDANCE + LAYOUT_GUIDANCE), judge: sha(require('./judge-views.cjs').JUDGE_PROMPT),
             ...(arms.includes('read') ? { read: sha(base + READ_GUIDANCE), reading: sha(READ_PROMPT) } : {}), ...(arms.includes('synth') ? { synth: sha(base + SYNTH_GUIDANCE), reading2: sha(READ2_PROMPT) } : {}), ...(arms.some(a => ['synth2', 'synth3', 'cross', 'cross2', 'cross3'].includes(a)) ? { synth2: sha(base + SYNTH2_GUIDANCE), reading3: sha(READ3_PROMPT) } : {}),
             ...(arms.includes('selfcheck') ? { selfcheck: sha(base + SELFCHECK_GUIDANCE), reading3: sha(READ3_PROMPT) } : {}), ...(arms.includes('read2') ? { read2: sha(base + READ2_GUIDANCE), reading2: sha(READ2_PROMPT) } : {}) }, layouts: args.layouts || null, maxTurns: Number(args['max-turns'] || 6) };
+    if (arms.includes('selfcheck5')) Object.assign(config.promptSha256, { selfcheck5: sha(base + SELFCHECK5_GUIDANCE), reading3: sha(READ3_PROMPT) });
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;

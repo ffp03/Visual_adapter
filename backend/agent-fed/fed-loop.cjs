@@ -36,7 +36,7 @@ function parseAction(result) {
     return action;
 }
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
-    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false } = {}) {
+    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2 } = {}) {
     if (!runner || typeof runner.generate !== 'function') throw Error('runner-required');
     if(policy==='runtime'&&!require('../agent/runtime.cjs').isRuntimeLedger(ledger))throw new BoundaryError('runtime-guard-required');
     const owned=[];let records;
@@ -50,9 +50,11 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
         catch(e){owned.forEach(d=>d.window.close());throw new BoundaryError(e.message);}
     }else if(runner.provider!=='scripted')throw new BoundaryError('development-page-ids-required');
     try{
-    if (!['P3','P4'].includes(mode) || (mode === 'P3' ? pages?.length !== 1 : pages?.length !== 2)) throw Error('mode-page-count');
+    // 2026-12-16 (16d option A, 5 learning pages): P3 and the default P4 exchange stay frozen.
+    if (!['P3','P4'].includes(mode) || (mode === 'P3' ? pages?.length !== 1 :
+        !Number.isInteger(pageCount) || pageCount < 2 || pageCount > 5 || pages?.length !== pageCount)) throw Error('mode-page-count');
     if (!Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 6) throw Error('invalid-turn-budget');
-    const views = new viewsClass(pages, { cueLength, mode,baselines,check });
+    const views = new viewsClass(pages, { cueLength, mode,baselines,check,...(pages.length>2?{pageIds}: {}) });
     const initial = [{role:'system',content:systemPrompt},{role:'user',content:JSON.stringify({ mode,hostname:pages[0].location.hostname, model:runner.model || 'scripted', inductionPages:pages.length,
         cueLength, remainingTurns:maxTurns, pages:views.initial() })}];
     const actionLog=[];let observation={remainingTurns:maxTurns,mustSubmit:maxTurns===1};
@@ -125,6 +127,10 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
         }
         if(action.action==='submit') {
             const gate=v3.gate(pages,action.rule,{inventories:views.inventories,mode,baselines:views.baselines,check});
+            if(pages.length>2 && views.pageReasons) {
+                gate.reasons=views.pageReasons(gate.reasons);
+                if(gate.advisory)gate.advisory=views.pageReasons(gate.advisory);
+            }
             const outcome=gate.accepted ? 'accepted' : gate.reasons.some(r=>r.includes('runtime-error')) ? 'runtime-error' : (gate.reasons.some(r=>r.includes('G1:')) ? 'invalid' : 'gate-rejected');
             ledger.outcome(generated.ledgerId,outcome,gate.reasons);
             if(!gate.accepted)accounting.failures++;

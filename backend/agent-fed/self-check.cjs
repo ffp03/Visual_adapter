@@ -17,6 +17,9 @@ altered-copy: allow repeated items or avoid shuffled slots.
 missing-title / missing-price: restore the missing block.
 render-failed: fix schema or region counts.
 A submit with fix findings comes back once as a preview. Fix them or submit the same rule again to keep it. Nothing repairs your rule after submit. What you submit is used as is.`;
+// 2026-12-16 (16d option A, 5 learning pages): leave the two-page prompt byte-identical.
+const SELFCHECK5_GUIDANCE = SELFCHECK_GUIDANCE.replace('both pages', 'all learning pages') +
+    '\nThe rule must work on all N learning pages, where N is inductionPages.';
 
 const WIDGET = /(^|[-_])(related|recommend\w*|reward\w*|most-?viewed|also-?(bought|viewed|like\w*)|upsell|cross-?sell|you-may|trending|popular)([-_]|$)/i;
 const stable = s => !fragile(s) && !weak(s);
@@ -42,7 +45,7 @@ function compact(entries) {
 // Preserve the exact attribute bytes as well as the slot assignments.
 function scoreCopies(views, rule) {
     const classes = new Map();
-    for (const i of views.pages.keys()) for (const group of views.slotGroups(i))
+    for (const i of views.pages.slice(0, 2).keys()) for (const group of views.slotGroups(i))
         for (const { el, kind } of group) if (kind === 'class') classes.set(el, el.getAttribute('class'));
     try { return views.score(rule); }
     finally {
@@ -94,25 +97,27 @@ function selfCheck(views, rule, options = {}) {
     if (!scored) {
         for (const [i, doc] of pages.entries()) {
             let reason;
-            try { if (!v3.text(v3.render(doc, rule))) reason = 'empty-output'; }
-            catch (error) { reason = redact(error.message).slice(0, 120); }
-            if (reason) add('render-failed', true, i + 1, { reason }, 'Check the schema, region counts and exclusions.');
+            if (views.previewChecks?.rule === rule) reason = views.previewChecks.renderFailures[i];
+            else try { if (!v3.text(v3.render(doc, rule))) reason = 'empty-output'; }
+            catch (error) { reason = error.message; }
+            if (reason) reason = redact(reason).slice(0, 120);
+            if (reason) add('render-failed', true, views.pageLabel(i), { reason }, 'Check the schema, region counts and exclusions.');
         }
         return compact(findings);
     }
     const losses = new Map([...new Set(excludes)].map(s => [s, []]));
     const clutter = [], unread = [], hidden = [], widgets = [];
     for (const i of pages.keys()) {
-        const page = i + 1, seed = scored.checks[i], altered = scored.checks[i + pages.length];
+        const page = views.pageLabel(i), seed = scored.checks[i], altered = scored.checks[i + pages.length];
         for (const label of ['title', 'price']) if (seed.summary[label + 'Kept'] === false) {
             const block = seed.missing.find(b => b.label === label);
             add('missing-' + label, true, page, { cue: cue(block?.cue), selectors: block?.selectors || [] }, 'Restore the ' + label + ' region or remove its exclusion.');
         }
         for (const b of seed.surplus) if (b.characters >= 20) clutter.push({ ...b, i });
         const metrics = ({ summary: s }) => ({ contentKeptShare: s.contentKeptShare, clutterCharactersInOutput: s.clutterCharactersInOutput });
-        const before = metrics(seed), after = metrics(altered);
-        if (altered.invalid || (after.contentKeptShare ?? 1) <= (before.contentKeptShare ?? 1) - 0.02 ||
-            after.clutterCharactersInOutput > before.clutterCharactersInOutput) {
+        const before = metrics(seed), after = altered && metrics(altered);
+        if (altered && (altered.invalid || (after.contentKeptShare ?? 1) <= (before.contentKeptShare ?? 1) - 0.02 ||
+            after.clutterCharactersInOutput > before.clutterCharactersInOutput)) {
             const repeated = views.repeating(i, rule);
             if (repeated.length) add('altered-copy', true, page, { reason: 'repeating-region', selectors: repeated.map(k => redact(regions[k])) },
                 'Use multiple:true or select a named container.');
@@ -145,7 +150,7 @@ function selfCheck(views, rule, options = {}) {
             if (!safe.has(s)) safe.set(s, views.clutterOnly(s));
             return safe.get(s);
         });
-        add('clutter-kept', safeExcludes.length, i + 1, { block, characters, cue: cue(text), safeExcludes },
+        add('clutter-kept', safeExcludes.length, views.pageLabel(i), { block, characters, cue: cue(text), safeExcludes },
             safeExcludes.length ? 'Verify and exclude this widget.' : 'Find a precise widget name or narrow the region.');
     }
     for (const { node, page, ...data } of unread.sort(largest).slice(0, 5))
@@ -179,7 +184,7 @@ function selfCheck(views, rule, options = {}) {
 // Walk the union of the regions once. Attribute each piece of text to its
 // innermost reading block so nested clutter does not count as lost prose.
 function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, widgets }) {
-    const page = i + 1, map = views.maps[i], labels = new Map(), containsBlock = new Set();
+    const page = views.pageLabel(i), map = views.maps[i], labels = new Map(), containsBlock = new Set();
     const excluded = new Map(), totals = new Map(), groups = new Map(), regions = new Set(roots);
     for (const [id, entry] of Object.entries(views.labels[i])) {
         const node = views.blockState[i].nodes.get(id);
@@ -268,12 +273,15 @@ class SelfCheckViews extends Cross3Views {
     preview(rule) {
         // Both Read2 and Synth can ask for the same preview during one review.
         if (this.reviewing?.preview) return this.reviewing.preview;
-        const result = super.preview(rule);
-        // A malformed rule must not hide the gate's own reasons from the writer.
-        try { result.selfCheck = selfCheck(this, rule); }
-        catch (error) { result.selfCheck = { findings: [], counts: {}, fix: 0, error: 'self-check-failed' }; }
-        if (this.reviewing) this.reviewing.preview = result;
-        return result;
+        if (this.pages.length > 2) this.collectPreviewChecks = true;
+        try {
+            const result = super.preview(rule);
+            // A malformed rule must not hide the gate's own reasons from the writer.
+            try { result.selfCheck = selfCheck(this, rule); }
+            catch (error) { result.selfCheck = { findings: [], counts: {}, fix: 0, error: 'self-check-failed' }; }
+            if (this.reviewing) this.reviewing.preview = result;
+            return result;
+        } finally { delete this.previewChecks; delete this.collectPreviewChecks; }
     }
     reviewSubmit(rule) {
         const key = JSON.stringify({ ...rule, provenance: undefined });
@@ -297,4 +305,4 @@ class SelfCheckViews extends Cross3Views {
     }
 }
 
-module.exports = { selfCheck, SelfCheckViews, SELFCHECK_GUIDANCE };
+module.exports = { selfCheck, SelfCheckViews, SELFCHECK_GUIDANCE, SELFCHECK5_GUIDANCE };

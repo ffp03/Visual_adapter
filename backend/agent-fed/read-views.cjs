@@ -39,12 +39,30 @@ function kept(node, map, output, skip = []) {
 class ReadViews extends withBlocks(Views) {
     constructor(pages, options) {
         super(pages, options);
+        // 2026-12-16 (16d option A, 5 learning pages): retain numeric action handles,
+        // but identify diagnostics by capture suffix, never call an extra page p3.
+        if (pages.length > 2) this.pageNames = pages.map((_, i) => options?.pageIds?.[i]?.split('-').at(-1) || (i < 2 ? 'p' + (i + 1) : 'c' + (i - 1)));
         this.labels = pages.map(() => ({}));
         this.blockLists = pages.map((_, i) => this.readingBlocks(i).map(({ node, inside }) => {
             const { text, characters } = this.maps[i].measure(node);
             return { id: this.blockId(i, node), tag: node.tagName.toLowerCase(), characters,
                 cue: redact(text).slice(0, 100), flag: this.flagFor(i, node) || undefined, inside };
         }));
+    }
+    pageName(i) { return this.pageNames?.[i] || 'p' + (i + 1); }
+    pageLabel(i) { return this.pageNames ? this.pageName(i) : i + 1; }
+    pageReasons(reasons) { return this.pageNames ? reasons.map(r => r.replace(/^p(\d+):/, (_, n) => this.pageName(Number(n) - 1) + ':')) : reasons; }
+    initial() {
+        const result = super.initial();
+        return this.pageNames ? result.map((p, i) => ({ ...p, pageId: this.pageName(i) })) : result;
+    }
+    outline(page, ...args) {
+        const result = super.outline(page, ...args);
+        return this.pageNames ? { ...result, pageId: this.pageName(result.page - 1) } : result;
+    }
+    query(selector) {
+        const result = super.query(selector);
+        return this.pageNames ? result.map((p, i) => ({ ...p, pageId: this.pageName(i) })) : result;
     }
     readingBlocks(index) { return this.blocks(index).map(node => ({ node })); }
     setLabels(index, labels) {
@@ -111,11 +129,43 @@ class ReadViews extends withBlocks(Views) {
         return { missing: largest(missing), surplus: largest(surplus), summary };
     }
     preview(rule) {
-        const result = super.preview(rule);
+        const result = this.pageNames ? this.learningPreview(rule) : super.preview(rule);
         this.lastReadingCheck = result.pages.map((page, i) => {
-            page.readingCheck = this.readingCheck(i, rule);
+            page.readingCheck = page.readingCheck || this.readingCheck(i, rule);
             return page.readingCheck;
         });
+        return result;
+    }
+    learningPreview(rule) {
+        // 2026-12-16 (16d option A): frozen Views.preview drops the rendered HTML.
+        // Adapt it here to share the gate's renders with reading/self-check on large captures.
+        const verdict = v3.gate(this.pages, rule, { inventories: this.inventories, baselines: this.baselines, check: this.check });
+        const checks = [], renderFailures = [];
+        const result = { accepted: verdict.accepted, reasons: this.pageReasons(verdict.reasons).map(redact), inductionMedianRatio: verdict.inductionMedianRatio,
+            ...(verdict.advisory ? { check: verdict.check, advisory: this.pageReasons(verdict.advisory).map(redact) } : {}),
+            pages: verdict.pages.map((v, i) => {
+                const budget = { remaining: 12000 }, output = this.pages[i].createElement('div');
+                output.innerHTML = v.html || '';
+                const text = norm(v3.text(output));
+                const readingCheck = text ? this.readingCheck(i, rule, text) : { error: 'render-failed' };
+                checks.push(readingCheck);
+                renderFailures.push(text ? null : v.reasons.filter(r => r !== 'output:empty').join(';') || 'empty-output');
+                const precision = (Array.isArray(rule?.regions) ? rule.regions : []).flatMap((r, region) => {
+                    if (r.multiple || !v3.validSelector(r.selector, this.pages[i])) return [];
+                    const count = v3.matches(this.pages[i], r.selector).length;
+                    return count === 1 ? [] : [{ region, count, selector: redact(r.selector), candidates: count > 1 ? this.disambiguate(r.selector) : [],
+                        observedAlternatives: count === 0 ? require('../agent/catalog.cjs').alternatives(this, i, r.selector) : [] }];
+                });
+                const g6 = v.g6 ? { ...v.g6, missing: v.g6.missing.slice(0, 40).map(b => ({ node: this.maps[i].ids.get(b.node), characters: b.protectedCharacters, cue: this.cue(b.protectedText, budget) })) } : null;
+                return { page: i + 1, pageId: this.pageName(i), accepted: v.accepted, reasons: v.reasons.map(redact), textLength: v.textLength || 0,
+                    ...(v.advisory ? { advisory: v.advisory.map(redact) } : {}), g6, precision, suspicion: this.suspicions(i, output, budget),
+                    uniqueCoverage: v.uniqueCoverage?.ratio ?? null, substantiveCoverage: v.substantiveCoverage?.ratio ?? null, minimumTextLength: v.minimumTextLength ?? null,
+                    templateBlocksRetained: v.templateCoverage?.kept ?? 0,
+                    missingUnique: (v.uniqueCoverage?.missing || []).slice(0, 40).map(b => ({ node: this.maps[i].ids.get(b.node), characters: b.characters, cue: this.cue(b.protectedText, budget) })),
+                    output: [...output.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,dd,pre,blockquote,figcaption,img,table')].slice(0, i < 2 ? 40 : 20)
+                        .map(n => ({ tag: n.tagName.toLowerCase(), textLength: v3.text(n).length, cue: this.cue(v3.text(n), budget) })), readingCheck };
+            }) };
+        if (this.collectPreviewChecks) this.previewChecks = { rule, checks, renderFailures };
         return result;
     }
     trialData(rule) {
@@ -126,9 +176,9 @@ class ReadViews extends withBlocks(Views) {
 
 async function prepareReading({ views, pages, request, ledger, accounting, history }) {
     for (const [i, doc] of pages.entries()) {
-        const turn = 'reading-p' + (i + 1);
+        const turn = 'reading-' + views.pageName(i);
         const messages = [{ role: 'system', content: views.readPrompt || READ_PROMPT }, { role: 'user', content: JSON.stringify({
-            hostname: doc.location.hostname, page: i + 1, blocks: views.blockLists[i] }) }];
+            hostname: doc.location.hostname, page: i + 1, ...(views.pageNames ? { pageId: views.pageName(i) } : {}), blocks: views.blockLists[i] }) }];
         const { generated, failure } = await request(turn, messages);
         if (failure) return failure;
         let outcome = 'accepted', skipped = 0;
@@ -194,10 +244,10 @@ class Read2Views extends ReadViews {
             const c = page.readingCheck;
             if (!c || c.error) return;
             const big = c.surplus.filter(s => s.characters >= (this.surplusMin || 40)).length;
-            if (big) problems.push(`p${i + 1}:surplus:${big}`);
-            if (c.summary.titleKept === false) problems.push(`p${i + 1}:missing-title`);
-            if (c.summary.priceKept === false) problems.push(`p${i + 1}:missing-price`);
-            if (c.summary.contentKeptShare !== null && c.summary.contentKeptShare < 0.97) problems.push(`p${i + 1}:missing-content`);
+            if (big) problems.push(`${this.pageName(i)}:surplus:${big}`);
+            if (c.summary.titleKept === false) problems.push(`${this.pageName(i)}:missing-title`);
+            if (c.summary.priceKept === false) problems.push(`${this.pageName(i)}:missing-price`);
+            if (c.summary.contentKeptShare !== null && c.summary.contentKeptShare < 0.97) problems.push(`${this.pageName(i)}:missing-content`);
         });
         if (!problems.length) return null;
         this.refused.add(key);
@@ -245,8 +295,8 @@ class SynthViews extends Read2Views {
         // matches and the output is not empty (G2-G6 are advisory). v3.gate itself retained about
         // 300 MB per call on dev-09's 3 MB pages (ld 309694/309699), so scoring renders once per page
         // and reuses that text; the fed loop still gates the synthesized rule in full.
-        const outputs = [];
-        for (const doc of this.pages) {
+        const outputs = [], cached = this.previewChecks?.rule === rule ? this.previewChecks.checks : null;
+        for (const doc of cached ? [] : this.pages) {
             try {
                 if (v3.validate(rule, doc).reasons.length) return null;
                 const text = norm(v3.text(v3.render(doc, rule)));
@@ -254,7 +304,7 @@ class SynthViews extends Read2Views {
                 outputs.push(text);
             } catch { return null; }
         }
-        const checks = this.pages.map((_, i) => this.readingCheck(i, rule, outputs[i]));
+        const checks = cached || this.pages.map((_, i) => this.readingCheck(i, rule, outputs[i]));
         if (checks.some(c => c.error)) return null;
         let score = 0;
         for (const { summary: c } of checks) score += 1 - (this.contentWeight || 1) * (1 - (c.contentKeptShare ?? 1)) - 2 * c.clutterCharactersInOutput / Math.max(1, c.contentCharacters)
@@ -279,7 +329,7 @@ class SynthViews extends Read2Views {
                         tries++;
                         const rule = { ...best.rule, exclude: [...(best.rule.exclude || []), selector] }, scored = this.score(rule);
                         if (scored && scored.score > best.score + 1e-6 && safe(scored, best)) {
-                            best = { rule, ...scored }; notes.push({ page: i + 1, block: entry.block, selector, stepBack: depth }); fixed = true; break;
+                            best = { rule, ...scored }; notes.push({ page: this.pageLabel(i), block: entry.block, selector, stepBack: depth }); fixed = true; break;
                         }
                     }
                 }
@@ -521,7 +571,9 @@ class CrossViews extends Synth3Views {
         if (!seeds) return null;
         const variants = [];
         let variantScore = 0;
-        for (const i of this.pages.keys()) {
+        // 2026-12-16 (16d option A): real extras are scored above, only p1/p2
+        // get altered copies to keep large-page rendering bounded.
+        for (const i of this.pages.slice(0, 2).keys()) {
             if (this.repeating(i, rule).length) { variants.push(VARIANT_INVALID); variantScore -= 1; continue; }
             const undo = this.rotate(i);
             if (!undo) { variants.push(seeds.checks[i]); variantScore += this.pageScore(seeds.checks[i].summary); continue; }
@@ -536,7 +588,8 @@ class CrossViews extends Synth3Views {
             variants.push(check);
             variantScore += check.invalid ? -1 : this.pageScore(check.summary);
         }
-        return { score: (seeds.score + variantScore) / 2, checks: [...seeds.checks, ...variants], seedScore: seeds.score };
+        const total = seeds.score + variantScore;
+        return { score: this.pages.length === 2 ? total / 2 : total * this.pages.length / (this.pages.length + variants.length), checks: [...seeds.checks, ...variants], seedScore: seeds.score };
     }
     relaxed(rule) {
         const repeat = new Set(this.pages.flatMap((_, i) => this.repeating(i, rule)));

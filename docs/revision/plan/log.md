@@ -132,3 +132,5 @@
 - 2026-12-16T09:50:39.329924+00:00 done: 16d: selfcheck6 paid run on 22 tuning sites -> per-failure diagnosis sent to owner (5 fixed by returned submits/dropped-exclude, 4 broken: BBC output-limit no retry, Next.js conflict ignored; iFixit reading mislabels + unseen widgets)
 - 2026-12-16T09:50:39.671915+00:00 Next: 16d: selfcheck6 rerun on 4 affected sites (ld 310163) -> diagnose; then confirm on the 8 check sites
 - 2026-12-16T10:04:16.362986+00:00 Next: 16d: selfcheck6 on the 8 check sites (ld 310166) -> per-failure diagnosis for the owner
+- 2026-12-16T10:18:34.165753+00:00 done: 16d: selfcheck6 confirmed on the 8 check sites (20/24 vs sc5 19/24); per-failure report sent with Q1
+- 2026-12-16T10:18:34.328151+00:00 Next: 16d: step-one reading reconciliation (one extra reading request on cross-page label conflicts) + selectors for class-less blocks + preview-first guidance; tests; trial on tuning sites with conflicts, then the 8 check sites

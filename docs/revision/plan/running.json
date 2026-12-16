@@ -1,8 +1,8 @@
 [
   {
-    "what": "16d Codex build selfcheck6 (grouped repeated-widget blocks, sel+pos per block, unpreviewed submit returned once, grouped findings, reading conflicts, lenient parse); brief scratch codex-six.md",
-    "check": "tail -5 /tmp/claude-1001/s/183504229841/scratchpad/codex-six.out",
-    "on_result": "apply patch from .git/codex-remote/<job>.patch, review, run node --test tests/revision/agent-fed/*.test.cjs in backend, commit; sync pack (code + learn-manifest with r1/r2/positions + their pages); offline block check on dev-17/21/26/29; dry run",
-    "id": "f8c8090befb5413dafbdeb103d1f3dc0"
+    "what": "16d offline selfcheck6 block check on 10 failing sites (ld 310129, out-blocks6; no model calls)",
+    "check": "ld jobs 2>&1 | grep -E '^310129'; tail -3 /home/randy/Dev/Visual_adapter/workspace/revision/ld-pack-m16b/out-blocks6/blocks6.txt",
+    "on_result": "Read blocks6.txt: are statusline/vote/print-info/test lists/reward widgets their own grouped blocks with sel+pos on all learning pages; reading size; then dry run selfcheck6 on 22 tuning sites",
+    "id": "91340d435dd94da3b5c40589f374cac1"
   }
 ]

@@ -1,6 +1,6 @@
 {
-  "step": "Owner 2026-12-16 R (1A 2A 3A + directions): run cross3 on the 8 check sites (dry then paid), offline block-cutting check on saved pages, review past position information, design deterministic self-check tools for the agent, propose balancing of dev/validation pages",
-  "at": "2026-12-16T04:48:27.665831+00:00",
+  "step": "OWNER CHECK (journal 18): cross3 check 17/24 vs cross2 18/24, not taken to eval; Decision 1 next lever A self-check tool (offline detection test, then 10 tuning sites ~$0.12) rec / B finer cutting / C both; Decision 2 A recapture dev learning pages + 2-3 extra with element positions (live) rec / B re-pick among existing 5 / C later; offline work allowed meanwhile (self-check detection test)",
+  "at": "2026-12-16T05:13:05.603510+00:00",
   "decision_digest": "2d53a4e525930a63665c5dbdded7ac3e0db575cb2400c75ad01a5a6aafd61354",
   "done": false
 }

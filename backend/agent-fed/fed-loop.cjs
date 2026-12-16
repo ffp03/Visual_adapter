@@ -62,8 +62,26 @@ function parseAction(result, { lenient = false, onParse = () => {} } = {}) {
 }
 const canonical = value => JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
     ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+
+// Only original learning pages contribute. readingCheck already leaves conflicting
+// text out of both totals. Round the recovered character count before comparing
+// with the strict margin, so floating-point noise cannot break a tie.
+function checkedError(response, pageCount) {
+    if (!response.accepted || !response.selfCheck || response.selfCheck.error ||
+        response.pages?.length !== pageCount || response.selfCheck.counts?.['render-failed']) return null;
+    let error = 0, content = 0;
+    for (const { readingCheck } of response.pages) {
+        if (readingCheck?.error || !readingCheck?.summary) return null;
+        const s = readingCheck.summary;
+        content += s.contentCharacters;
+        error += Math.round(s.contentCharacters * (1 - (s.contentKeptShare ?? 1))) + s.clutterCharactersInOutput
+            + 10000 * (Number(s.titleKept === false) + Number(s.priceKept === false));
+    }
+    return { error, margin: Math.max(20, content * 0.01) };
+}
+
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
-    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2,selfcheck6=false } = {}) {
+    policy = 'dev', site = null, pagePaths = [], maxTurns = 6, systemPrompt = SYSTEM_PROMPT,onEvent=()=>{},baselines,provenance={},check='gate',viewsClass=Views,prepare,retryIncomplete=false,pageCount=2,selfcheck6=false,selectChecked=false } = {}) {
     if (!runner || typeof runner.generate !== 'function') throw Error('runner-required');
     if(policy==='runtime'&&!require('../agent/runtime.cjs').isRuntimeLedger(ledger))throw new BoundaryError('runtime-guard-required');
     const owned=[];let records;
@@ -90,9 +108,9 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
     // 2026-12-14: first readings share the writing request boundary and receipts, but only
     // numbered writing requests spend turns. A refused transport spends neither.
     let turns = 0;
-    const finish = (accepted, reason, extra = {}) => ({ accepted, reason, reasons:extra.gate?.reasons || [reason].filter(Boolean),
+    const finish = (accepted, reason, extra = {}, checked) => ({ accepted, reason, reasons:extra.gate?.reasons || [reason].filter(Boolean),
         turns, accounting:{...accounting,unknownUsageRequests:accounting.requests-accounting.reportedUsageRequests}, history, promptHash:hash(systemPrompt), mode,
-        ...views.trialData?.(extra.rule), ...extra });
+        ...views.trialData?.(extra.rule, checked), ...extra });
     function account(turn, result, started) {
         if (started) { accounting.requests++; if (typeof turn === 'number') turns++; }
         const usage = tokens(result.usage);
@@ -127,13 +145,25 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
     }
     // 2026-12-16 (16d debugging): every unpreviewed submit comes back as a preview while turns
     // remain (4 of 6 failing check/tuning sites undid a correct exclude in an unchecked change);
-    // on the last turn one extra request is granted once, and the submit after it is used as is.
-    // Only selfcheck8 needs the last observation for each canonical rule.
+    // on the last turn one extra request is granted once.
     const previewed = new Map(), returned = new Set();
+    const candidates = [];
     function preview(rule) {
         const response = views.preview(rule);
-        if (selfcheck6) previewed.set(canonical(rule), views.reviewPreviewedSubmit ? response : null);
+        if (selfcheck6 || selectChecked) previewed.set(canonical(rule), selectChecked || views.reviewPreviewedSubmit ? response : null);
+        if (selectChecked) {
+            const score = checkedError(response, pages.length);
+            if (score) candidates.push({ rule, turn: turns, response, ...score });
+        }
         return response;
+    }
+    function gateRule(rule) {
+        const gate = v3.gate(pages, rule, { inventories: views.inventories, mode, baselines: views.baselines, check });
+        if (pages.length > 2 && views.pageReasons) {
+            gate.reasons = views.pageReasons(gate.reasons);
+            if (gate.advisory) gate.advisory = views.pageReasons(gate.advisory);
+        }
+        return gate;
     }
     let turnLimit = maxTurns, extraGranted = false;
     for (let turn=1;turn<=turnLimit;turn++) {
@@ -184,15 +214,28 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
             }
         }
         if(action.action==='submit') {
-            const gate=v3.gate(pages,action.rule,{inventories:views.inventories,mode,baselines:views.baselines,check});
-            if(pages.length>2 && views.pageReasons) {
-                gate.reasons=views.pageReasons(gate.reasons);
-                if(gate.advisory)gate.advisory=views.pageReasons(gate.advisory);
-            }
+            const gate = gateRule(action.rule);
             const outcome=gate.accepted ? 'accepted' : gate.reasons.some(r=>r.includes('runtime-error')) ? 'runtime-error' : (gate.reasons.some(r=>r.includes('G1:')) ? 'invalid' : 'gate-rejected');
             ledger.outcome(generated.ledgerId,outcome,gate.reasons);
             if(!gate.accepted)accounting.failures++;
             history.push({turn,action:'submit',outcome,reasons:gate.reasons,...(gate.advisory?{advisory:gate.advisory}:{}),...(parse?{parse}:{})});
+            if (gate.accepted && selectChecked) {
+                // The extra request can submit a brand new rule. Check it locally,
+                // without adding another turn, offer or synthesized candidate.
+                const response = previewed.get(canonical(action.rule)) || views.preview(action.rule);
+                const submitted = checkedError(response, pages.length);
+                const errors = { submitted: submitted?.error ?? null, earlier: candidates.map(({ turn, error }) => ({ turn, error })) };
+                const margin = submitted?.margin ?? candidates[0]?.margin;
+                let chosen = submitted && { rule: action.rule, turn, gate, response };
+                for (const candidate of candidates.sort((a, b) => a.error - b.error)) {
+                    if (submitted && submitted.error - candidate.error <= margin) break;
+                    const verified = gateRule(candidate.rule);
+                    if (verified.accepted) { chosen = { ...candidate, gate: verified }; break; }
+                }
+                if (!chosen) return finish(false, 'no-eligible-checked-rule');
+                history.push({ action: 'final-selection', chosen: chosen.turn === turn ? 'submitted' : 'earlier', turn: chosen.turn, errors, margin });
+                return finish(true, null, { rule: chosen.rule, gate: chosen.gate, inductionMedianRatio: chosen.gate.inductionMedianRatio }, chosen.response);
+            }
             if(gate.accepted && views.synthesize) {
                 // Synth (2026-12-14): keep the best previewed or repaired candidate, scored on both pages.
                 const s=views.synthesize(action.rule);

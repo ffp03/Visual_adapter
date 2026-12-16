@@ -74,11 +74,12 @@ function selfCheck(views, rule, options = {}) {
         if (views.shortestSelector) for (const selector of new Set([...excludes, ...regions])) {
             const shorter = views.shortestSelector(selector);
             if (shorter.length >= selector.length) continue;
-            check.findings.push({ kind: 'over-specific-selector', severity: 'fix', selector: redact(selector), shorter: redact(shorter),
+            check.findings.push({ kind: 'over-specific-selector', severity: views.advisoryStability ? 'check' : 'fix', selector: redact(selector), shorter: redact(shorter),
                 advice: 'the same elements on every learning page; a shorter selector survives class changes between page versions' });
             check.counts['over-specific-selector'] = (check.counts['over-specific-selector'] || 0) + 1;
-            check.fix++;
+            if (!views.advisoryStability) check.fix++;
         }
+        views.resolveAdvice?.(check);
         const offer = views.mergedRule?.(rule, check.findings);
         if (offer) check.mergedRule = offer;
         return check;
@@ -120,7 +121,7 @@ function selfCheck(views, rule, options = {}) {
         const first = found?.find(m => m.length)?.[0];
         const alternatives = first ? hints([first], (_, sets) => sets.every((m, i) =>
             m.length === found[i].length && m.every((el, k) => el === found[i][k]))).map(h => h.selector) : [];
-        add('unstable-selector', field === 'exclude', null, { field, selector: redact(selector), alternatives },
+        add('unstable-selector', field === 'exclude' && !views.advisoryStability, null, { field, selector: redact(selector), alternatives },
             alternatives.length ? 'Use an equivalent stable selector.' : 'Name the widget itself or choose a narrower region.');
     }
     const scored = scoreCopies(views, rule);
@@ -162,6 +163,13 @@ function selfCheck(views, rule, options = {}) {
             revealed: new Set(list(rule.reveal).flatMap(s => (typeof s === 'string' && matches(s)?.[i]) || [])), unread, hidden, widgets });
     }
     for (const [selector, pages] of losses) {
+        if (views.excludeFinding) {
+            // The regional walk determines applicability only. The reading
+            // evidence for this selector is independent of the current rule.
+            const finding = pages.some(p => p.removed) && views.excludeFinding(selector);
+            if (finding) findings.push(finding);
+            continue;
+        }
         const characters = Math.max(...pages.map(p => p.content));
         // 2026-12-16 (16d debugging, iFixit dev-17): the comparison table was clutter on 4 learning
         // pages and content on 1; 'removes content' made the agent drop a correct exclude. When most
@@ -190,6 +198,10 @@ function selfCheck(views, rule, options = {}) {
             if (!safe.has(s)) safe.set(s, views.clutterOnly(s));
             return safe.get(s);
         }, true);
+        if (!safeExcludes.length && views.narrowClutterHint) {
+            const hint = views.narrowClutterHint(i, block);
+            if (hint) safeExcludes.push(hint);
+        }
         add('clutter-kept', safeExcludes.length, views.pageLabel(i), { block, characters, cue: cue(text), safeExcludes, ...(views.groupFindings ? { instances } : {}) },
             safeExcludes.length ? 'Verify and exclude this widget.' : 'Find a precise widget name or narrow the region.');
     }
@@ -209,13 +221,15 @@ function selfCheck(views, rule, options = {}) {
     }
     for (const { node, page, ...data } of widgets.sort(largest).slice(0, 14)) {
         const selectors = hints([node], (s, found) => {
+            if (views.excludeVerdict) return views.clutterOnly(s);
             if (!widgetSafe.has(s)) widgetSafe.set(s, found.every((elements, i) =>
                 !views.covered(i, s).some(b => b.label !== 'clutter') && elements.every(el => {
                     const host = views.blockAround(i, el);
                     return !host || host.label === 'clutter';
                 })));
             return widgetSafe.get(s);
-        });
+        }, !!views.excludeVerdict);
+        if (views.excludeVerdict && !selectors.length) continue;
         add('empty-widget', true, page, { ...data, selectors }, 'Exclude this placeholder before it fills on other pages.');
     }
     return finish();
@@ -265,6 +279,12 @@ function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, 
             if (child.nodeType !== 3) continue;
             const text = child.nodeValue;
             if (active.size) {
+                if (views.excludeVerdict) {
+                    // Only record whether the exclude intersects region text.
+                    // The full text accounting is cached per selector.
+                    if (v3.norm(text)) for (const total of active) total.touchesText = true;
+                    continue;
+                }
                 for (const total of active) {
                     total.removed.push(text);
                     if (!host || host.label === 'clutter' || host.label === 'conflict') continue;
@@ -300,8 +320,9 @@ function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, 
         }
         if (!nested) visit(root, host, active, null, null);
     }
-    for (const [s, total] of totals) losses.get(s).push({ page, removed: v3.norm(total.removed.join('')).length,
-        content: v3.norm(total.content.join('')).length, cue: cue(total.largest?.cue) });
+    for (const [s, total] of totals) losses.get(s).push(views.excludeVerdict ? { removed: total.touchesText } :
+        { page, removed: v3.norm(total.removed.join('')).length,
+            content: v3.norm(total.content.join('')).length, cue: cue(total.largest?.cue) });
     for (const [node, parts] of groups) {
         const text = v3.norm(parts.join(''));
         if (text.length >= 4) unread.push({ node, page, characters: text.length, cue: cue(text) });

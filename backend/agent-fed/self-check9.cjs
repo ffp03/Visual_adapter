@@ -54,11 +54,11 @@ function disclosureButton(node) {
 
 // Source nodes use the frozen view's noise filter. Rendered fragments have
 // already passed through v3.clean, which preserves button children but no values.
-function readingText(root, allowed) {
+function readingText(root, allowed, includeButton = disclosureButton) {
     const parts = [];
     function walk(node) {
         if (allowed && !allowed.has(node)) return;
-        if (/^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(node.tagName) || (node.tagName === 'BUTTON' && !disclosureButton(node))) return;
+        if (/^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(node.tagName) || (node.tagName === 'BUTTON' && !includeButton(node))) return;
         for (let child = node.firstChild; child; child = child.nextSibling) {
             if (child.nodeType === 3) parts.push(child.nodeValue);
             else if (child.nodeType === 1) walk(child);
@@ -83,15 +83,15 @@ class SelfCheck9Views extends SelfCheck8Views {
     segment(i, ...args) {
         const map = this.maps[i], affected = new Set(), cache = new Map(), measure = map.measure;
         for (const button of this.pages[i].body.querySelectorAll('button')) {
-            if (!map.allowed.has(button) || !disclosureButton(button) || button.closest('input,textarea,select,option')) continue;
+            if (!map.allowed.has(button) || !this.disclosureButton(button) || button.closest('input,textarea,select,option')) continue;
             for (let n = button; n && !affected.has(n); n = n.parentElement) affected.add(n);
             for (const n of button.querySelectorAll('*')) affected.add(n);
         }
         if (affected.size) map.measure = node => {
             if (!affected.has(node)) return measure(node);
             if (!cache.has(node)) {
-                const text = readingText(node, map.allowed), characters = text.length;
-                const links = [...node.querySelectorAll('a[href]')].reduce((n, a) => n + readingText(a, map.allowed).length, 0);
+                const text = readingText(node, map.allowed, this.disclosureButton), characters = text.length;
+                const links = [...node.querySelectorAll('a[href]')].reduce((n, a) => n + readingText(a, map.allowed, this.disclosureButton).length, 0);
                 cache.set(node, { text, characters, linkDensity: !characters ? 0 : node.matches('a[href]') ? 1 : Math.min(1, links / characters),
                     repeat: this.mode === 'P4' && characters >= 20 ? this.inventories[0].repeatTexts.get(text) || 1 : null });
             }

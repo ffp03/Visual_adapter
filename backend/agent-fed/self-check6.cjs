@@ -86,7 +86,7 @@ class SelfCheck6Views extends SelfCheckViews {
             const visit = (node, host) => {
                 if (!map.allowed.has(node)) return;
                 if (roots.has(node)) host = node;
-                const sel = host && !INLINE.test(node.tagName.toUpperCase()) ? this.signature(node) : undefined;
+                const sel = host && (!INLINE.test(node.tagName.toUpperCase()) || this.groupControl?.(node)) ? this.signature(node) : undefined;
                 if (sel) {
                     const characters = size.get(node) || 0;
                     if (characters > 200) big.add(sel);
@@ -163,6 +163,7 @@ class SelfCheck6Views extends SelfCheckViews {
             for (const g of chosen) this.groups[i].set(g.block.id, g.nodes);
             const out = [...base.filter(b => !owners.has(state.nodes.get(b.id))), ...chosen.map(g => g.block)];
             for (const b of out) if (b.inside) b.inside = [...new Set(b.inside.map(id => owners.get(state.nodes.get(id)) || id))].filter(id => id !== b.id);
+            this.extendReading?.(i, out, layout);
             return out;
         });
     }
@@ -210,16 +211,20 @@ class SelfCheck6Views extends SelfCheckViews {
         this.textCache = this.textCache || [];
         if (this.textCache[i]) return this.textCache[i];
         const labels = this.labelledNodes(i), pieces = new Map([...labels.keys()].map(n => [n, []])), map = this.maps[i];
+        const unlabelled = this.excludeVerdict ? [] : null;
+        const boundaries = unlabelled && new Set(this.blockLists[i].flatMap(b => this.nodesFor(i, b.id)));
         const visit = (node, host) => {
             if (!map.allowed.has(node) || (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(node.tagName) && !this.disclosureButton?.(node))) return;
             if (labels.has(node)) host = node;
+            else if (boundaries?.has(node)) host = null;
             for (const child of node.childNodes) {
                 if (child.nodeType === 1) visit(child, host);
                 else if (child.nodeType === 3 && host) pieces.get(host).push({ parent: node, text: child.nodeValue });
+                else if (child.nodeType === 3 && unlabelled) unlabelled.push({ parent: node, text: child.nodeValue });
             }
         };
         visit(this.pages[i].body, null);
-        return (this.textCache[i] = { labels, pieces });
+        return (this.textCache[i] = { labels, pieces, ...(unlabelled ? { unlabelled } : {}) });
     }
     readingCheck(i, rule, rendered) {
         let output;
@@ -323,6 +328,11 @@ class SelfCheck6Views extends SelfCheckViews {
         const dropped = [];
         for (const selector of this.lastExcludes || []) {
             if (now.has(selector) || shortened?.has(this.shortestSelector(selector))) continue;
+            if (this.droppedFinding) {
+                const finding = this.droppedFinding(selector);
+                if (finding) dropped.push(finding);
+                continue;
+            }
             let clutter = 0, content = 0;
             const pages = [];
             for (const i of this.pages.keys()) {
@@ -341,6 +351,7 @@ class SelfCheck6Views extends SelfCheckViews {
             sc.findings = [...dropped, ...(sc.findings || [])];
             sc.counts = { ...(sc.counts || {}), 'dropped-exclude': dropped.length };
             sc.fix = (sc.fix || 0) + dropped.length;
+            this.resolveAdvice?.(sc);
         }
         return result;
     }

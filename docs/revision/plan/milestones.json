@@ -168,7 +168,7 @@
     },
     {
       "id": "16c",
-      "title": "Fed agent on the 40 evaluation sites: agent alone vs agent + clean-up vs fed agent (+ clean-up as safety net)",
+      "title": "Block judging on the 40 evaluation sites (owner 'a' 2026-12-13): agent alone vs agent + clean-up vs block judging (+ clean-up as safety net)",
       "status": "done",
       "owner_checks": false,
       "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
@@ -183,7 +183,7 @@
       "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 22 tuning development sites first (smallest trial on the 10 new ones), confirmed on the 8 check sites",
       "status": "doing",
       "owner_checks": true,
-      "check": "Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e).",
+      "check": "Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Targets: >= 103/120 usable and >= 114/120 passing with clutter < 10%. History: Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12).",
       "evidence": "CURRENT (2026-12-16): cross3 (weak-selector filter + one retry on empty/cut-off replies; commits 8880fa8, 972931d) on the 10 new tuning sites: pass 20/30, usable 26/30 vs cross2 18/30, 24/30 (72 requests, $0.09; total $5.08 of $10). Net +2 = SEP (dev-20) +3 reclaimed (this run got a rule; the retry never fired) and Python docs (dev-24-p5, version notes read as change history) -1. No-model replay first reproduced the saved cross2 rule on 21/21 tuning sites, pass unchanged. Outputs: stage/m16d-out-c3-P4-cross3, stage/data-m16d-c3r-P4-{cross2r,cross3r}, results via ld-pack-m16b/out-c3. Pending: owner check (journal 16) on confirming on the 8 check sites (cross2 there 18/24). | HISTORY: Owner r 2026-12-14 (Decision Log). Basis: gap diagnosis journal 10, research journal 11. First trial 2026-12-14 (journal 12): ctl vs read on dev-01,03,05,06,07,12, 60 requests $0.094 (ctl 22, read 38); usable 16/18 vs 16/18, clean 16/16, clutter .060 vs .055, content 1.000 both; same 2 fails (dev-06-p3 update history the model's reading calls content, reference boilerplate; dev-07-p4 W3C test annotations nested inside content blocks, page 1 one block); agent submitted with listed surplus on all 6 sites. Scores stage/m16d-P4-{ctl,read}/ablate.csv, report stage/m16d-report.py. Owner check pending. 2026-12-14/15: nine-attempt programme on the 12 dev sites, best cross2 34/36 twice (attempts.md); on the 40 eval sites cross2 alone usable 88 / pass 77 vs today alone 94 / 86, + clean-up 103 / 97 (journal 14): dev gains did not carry over. Resumes on the grown development set (16e). Owner 'r' 2026-12-15 approved the 40-site cross2 run (budget 3,487 requests / $4.72) and kept the references; the owner check in 'check' is answered (journal 13/14); the next step is 16e, after which 16d resumes. Owner's words were 'up to nine iterations'; the +750-request envelope was the agent's translation.",
       "read": [
         "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
@@ -216,5 +216,5 @@
     }
   ],
   "goal_sha256_of_purpose_section": "ef06eb5cbaa5e22e0c5550720954a48dd7ae0d883ca3c56131a274983978d707",
-  "approach_sha256_of_approach_section": "aec4d24e70d11621b0515161c556e926b475c23e3848187e1b1473244c7ee478"
+  "approach_sha256_of_approach_section": "d337273d9001fcaf2f84e0fc158012d7bf239da8fd9fa2be799b2bdec8bb3850"
 }

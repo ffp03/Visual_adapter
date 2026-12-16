@@ -130,7 +130,7 @@
   },
   {
     "id": "16c",
-    "title": "Fed agent on the 40 evaluation sites: agent alone vs agent + clean-up vs fed agent (+ clean-up as safety net)",
+    "title": "Block judging on the 40 evaluation sites (owner 'a' 2026-12-13): agent alone vs agent + clean-up vs block judging (+ clean-up as safety net)",
     "owner_checks": false,
     "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
     "read": [
@@ -142,7 +142,7 @@
     "id": "16d",
     "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 22 tuning development sites first (smallest trial on the 10 new ones), confirmed on the 8 check sites",
     "owner_checks": true,
-    "check": "Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e).",
+    "check": "Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Targets: >= 103/120 usable and >= 114/120 passing with clutter < 10%. History: Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12).",
     "read": [
       "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
       ".research/personal/findings/llm-web-extraction-rule-induction/"

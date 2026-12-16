@@ -1,6 +1,6 @@
 {
-  "step": "Review 2026-12-16-16 applied; journal 17 posted (corrections). Waiting: Decision 1 (A cross3 on the 8 check sites rec / B Python version-note wording trial first / C stop 16d) and Decision 2 (A small offline check of finer block cutting on saved pages, then a tuning trial rec / B full bundle / C no change); plus milestone text changes (16d check order, 16c title) need the owner's yes; no model calls until answered",
-  "at": "2026-12-16T04:36:46.327571+00:00",
-  "decision_digest": "95d735a22a100255f57c1245aba8971448de4858a988f684b29f18d5b35981e4",
+  "step": "Owner 2026-12-16 R (1A 2A 3A + directions): run cross3 on the 8 check sites (dry then paid), offline block-cutting check on saved pages, review past position information, design deterministic self-check tools for the agent, propose balancing of dev/validation pages",
+  "at": "2026-12-16T04:48:27.665831+00:00",
+  "decision_digest": "2d53a4e525930a63665c5dbdded7ac3e0db575cb2400c75ad01a5a6aafd61354",
   "done": false
 }

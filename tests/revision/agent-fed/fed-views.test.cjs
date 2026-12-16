@@ -46,7 +46,7 @@ test('fed ledger: caps are the approved ones and only induction pages may be sen
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fed-ledger-'));
     const ledger = new FedLedger({ split: 'dev', siteId: 'dev-02', label: 'P4-fed', experiment: 'test', directory });
     assert.deepEqual(ledger.limits, { dollars: APPROVED.dollars, requests: APPROVED.requests, dev: APPROVED.dev });
-    assert.equal(APPROVED.requests - 2057, 300 + 80 + 750 + 300 + 700); // 2026-12-14: reading-check trial, the owner's nine literature attempts; 2026-12-15: cross2 on the 40 eval sites
+    assert.equal(APPROVED.requests - 2057, 300 + 80 + 750 + 300 + 700 + 350); // 2026-12-14: reading-check trial, the owner's nine literature attempts; 2026-12-15: cross2 on the 40 eval sites; 2026-12-16: +350 selfcheck6 tuning run
     assert.equal(APPROVED.dollars, 8.92);
     await assert.rejects(ledger.run({ provider: 'scripted', generate: async () => ({}) }, [], { pageIds: ['dev-02-p3'] }), /induction-scope/);
 });

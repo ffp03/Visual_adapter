@@ -135,3 +135,5 @@
 - 2026-12-16T10:18:34.165753+00:00 done: 16d: selfcheck6 confirmed on the 8 check sites (20/24 vs sc5 19/24); per-failure report sent with Q1
 - 2026-12-16T10:18:34.328151+00:00 Next: 16d: step-one reading reconciliation (one extra reading request on cross-page label conflicts) + selectors for class-less blocks + preview-first guidance; tests; trial on tuning sites with conflicts, then the 8 check sites
 - 2026-12-16T10:41:40.757323+00:00 Next: 16d: selfcheck7 paid trial on 8 tuning sites (ld 310170) -> diagnosis; then the 8 check sites
+- 2026-12-16T11:05:46.052434+00:00 done: 16d: selfcheck7 paid trial on 8 tuning sites: worse (13/24 vs 19/24); reconcile merges different elements sharing a class; agent ping-pong
+- 2026-12-16T11:05:46.235766+00:00 Next: 16d: owner report on selfcheck7 (sent); next lever proposal: drop reconcile or restrict to single-label-per-page selectors + merged-rule tool against ping-pong; budget .13 left; Q1 pending

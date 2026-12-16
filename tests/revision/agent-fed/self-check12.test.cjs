@@ -11,8 +11,8 @@ const { SelfCheck12Views, READ12_PROMPT, SELFCHECK12_GUIDANCE, readPrompt12 } = 
 
 test('the reading prompt states the guideline definitions and keeps everything else of selfcheck11', () => {
     assert.notEqual(READ12_PROMPT, READ11_PROMPT);
-    for (const words of ['status section', 'copyright or licence notice of the document', 'index', 'deprecated in a version',
-        'see-also and further-reading', 'comparison or version tables', 'thumbnail labels', 'essential-add-on lists',
+    for (const words of ['status section', "the document's own copyright or licence section", 'footer', 'index', 'deprecated in a version',
+        'see-also and further-reading sections', 'comparison or version tables', 'thumbnail labels', 'essential-add-on lists',
         'notices about the page itself', 'When unsure'])
         assert.ok(READ12_PROMPT.includes(words), words);
     // The old 'update or change history' clutter wording sent inline version notes to clutter (dev-24).

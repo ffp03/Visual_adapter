@@ -1,6 +1,6 @@
 {
-  "step": "16d hypotheses (owner 2026-12-16, Q1 A, budget $13 but no API until needed): audit H1 = step-one input sufficiency on all 30 dev sites' held-out pages (free: build step-one blocks for p3-p5, measure share of reference content/clutter text present in some block, in blocks whose selector also exists on learning pages, and in widgets never seen on learning pages); audit H2 = self-check reliability from saved conversations (out-sc6/sc6b/sc6c/sc8/sc9/sc10: per held-out failure classify flagged-ignored / flagged-wrong-advice / not-flagged / unseen-on-learning; count harmful flags); then fix the dominant mechanism generally and re-audit; no score tables",
-  "at": "2026-12-16T13:32:23.488732+00:00",
+  "step": "16d general fixes for H1/H2 (loop always submits a checked rule, one accounting, advice severity; step-one sub-blocks/selectors for merged, selector-less and mixed clutter); re-run free audits; then one paid dev run",
+  "at": "2026-12-16T15:07:21.038581+00:00",
   "decision_digest": "0ccbcbd747b7148755fb5f5ef001003694fcdee168adf08182ab4df3c6bde981",
   "done": false
 }

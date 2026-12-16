@@ -16,3 +16,4 @@
 - [2026-12-14] The m16b-lab.sh log is buffered through grep|cut until an ld job ends, so ld logs shows no live progress; use stdbuf or a progress file for long runs → propose: progress
 - [2026-12-16] Wait on ld jobs with `ld wait <id>`, never an until-loop grepping `ld jobs` (the listing drops old jobs, so four loops ran for hours); never wrap `ld submit` in timeout (uploads take 2+ min) → propose: skill:lab-dispatch
 - [2026-12-16] Python urllib.robotparser misreads wildcard robots.txt rules (Wikipedia, W3C, Discourse read as disallowed); check robots with tests/revision/capture/capture.cjs robotsAllowed instead → propose: project rule
+- [2026-12-16] Owner: once a total API budget is approved ($10 for 16d/16e), run paid trials within it without asking again; report results instead. Live capture still needs its own OK. → propose: project rule

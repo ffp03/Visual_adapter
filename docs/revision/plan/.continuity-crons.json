@@ -1,5 +1,5 @@
 {
   "1bc4139c-3167-4435-b628-e6594e69eeb2": [
-    "[watchdog] Paid selfcheck trial ld 310092 (10 tuning sites, expect ~45 min): check `ld logs 310092 | tail` for site-done progress; if stalled, diagnose. Recapture capture-learn.cjs running in background (workspace/revision/corpus-learn/capture-log.jsonl)."
+    "[watchdog] Recapture bip6k20ma (capture-learn.cjs, ~210 pages) expected done ~08:00 UTC. Check workspace/revision/corpus-learn/capture-log.jsonl progress; if finished, run the retry: cd workspace/revision/corpus-learn && CAPTURE_BROWSER=chromium node capture-learn.cjs learn-sites.json discovered-retry.json dev-04,dev-12 (background), then choose-learn.cjs. If no progress for 20 min, diagnose."
   ]
 }

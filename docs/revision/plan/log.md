@@ -164,3 +164,4 @@
 - 2026-12-16T19:22:11.479882+00:00 Next: 16d: wait for owner Q4 (eval now with selfcheck12 + eval learning-page capture / one more wording trial / stop); Q2 open
 - 2026-12-17T00:56:00.841083+00:00 Next: 16d: measure H1/H2 vs the accepted targets on selfcheck12 runs (free), then the general lever for the larger gap (free test), smallest paid trial on the 10 new tuning sites, then check sites, then eval (needs OK)
 - 2026-12-17T01:12:16.175535+00:00 Next: 16d: build selfcheck13 (corrected content-loss verdict) with tests + free replay; then plan for reading errors on disputed blocks before any spend
+- 2026-12-17T01:17:44.732608+00:00 Next: 16d: read dup check (ld 310265) and selfcheck13 replay (ld 310264); if dup visible on failing learning pages only, design output-based repeated-text finding, free replay, then smallest paid trial on 10 new tuning sites (~$0.30)

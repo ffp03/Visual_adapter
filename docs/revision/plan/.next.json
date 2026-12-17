@@ -1,6 +1,6 @@
 {
-  "step": "16d: build selfcheck13 (corrected content-loss verdict) with tests + free replay; then plan for reading errors on disputed blocks before any spend",
-  "at": "2026-12-17T01:12:16.175535+00:00",
+  "step": "16d: read dup check (ld 310265) and selfcheck13 replay (ld 310264); if dup visible on failing learning pages only, design output-based repeated-text finding, free replay, then smallest paid trial on 10 new tuning sites (~$0.30)",
+  "at": "2026-12-17T01:17:44.732608+00:00",
   "decision_digest": "305edf80ef79f055a785cb049c49f4a82fa37ce7ad67d6c5eef21c09dd3286c8",
   "done": false
 }

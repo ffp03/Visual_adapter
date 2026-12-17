@@ -22,5 +22,17 @@
     "check": "ld jobs | grep 310261",
     "on_result": "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it",
     "id": "3a786661e0764f2e82943d550be367a7"
+  },
+  {
+    "what": "selfcheck13 verdict replay on 264 writer excludes (ld 310264, out ld-pack-m16b/diag-out-h2adv13/advice.jsonl)",
+    "check": "ld jobs | grep 310264",
+    "on_result": "ld pull 310264; check v13 == proto verdicts (expect flagged 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2)",
+    "id": "3487802eca8845498f5783ecc619bc10"
+  },
+  {
+    "what": "Learning-page duplicate-text check of final selfcheck12 rules, 30 sites (ld 310265, out ld-pack-m16b/diag-out-dup/dup.jsonl; script diag-in/dup-learn.cjs)",
+    "check": "ld jobs | grep 310265",
+    "on_result": "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)",
+    "id": "24cb9d8a7857454eb100f76070ccda18"
   }
 ]

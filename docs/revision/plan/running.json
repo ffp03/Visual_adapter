@@ -16,5 +16,11 @@
     "check": "ld jobs | grep 310260",
     "on_result": "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings",
     "id": "87d9dc895f3e4acb85d887bbf2d776ab"
+  },
+  {
+    "what": "Content-loss advice test old vs prototype verdict, 264 writer excludes (ld 310261, out ld-pack-m16b/diag-out-h2adv)",
+    "check": "ld jobs | grep 310261",
+    "on_result": "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it",
+    "id": "3a786661e0764f2e82943d550be367a7"
   }
 ]

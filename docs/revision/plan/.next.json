@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for owner Q4 (eval now with selfcheck12 + eval learning-page capture / one more wording trial / stop); Q2 open",
-  "at": "2026-12-16T19:22:11.479882+00:00",
-  "decision_digest": "0ccbcbd747b7148755fb5f5ef001003694fcdee168adf08182ab4df3c6bde981",
+  "step": "16d: build selfcheck13 (corrected content-loss verdict) with tests + free replay; then plan for reading errors on disputed blocks before any spend",
+  "at": "2026-12-17T01:12:16.175535+00:00",
+  "decision_digest": "305edf80ef79f055a785cb049c49f4a82fa37ce7ad67d6c5eef21c09dd3286c8",
   "done": false
 }

@@ -162,3 +162,5 @@
 - 2026-12-16T18:46:19.602480+00:00 Next: 16d: read selfcheck12 check-site run (out-sc12c, ld 310258) + label audit of its readings (ld 310257); owner report (tuning 62/66, mechanisms, Q2 open); if check sites hold, propose 40-site eval with learning-page capture (needs owner OK)
 - 2026-12-16T19:04:49.460720+00:00 Next: 16d: build+test free: (1) wrapper selector for selector-less blocks (H1, Godot), (2) repeated-text tie-breaker for reading conflicts (H2, DFRobot); measure offline on saved runs of 30 sites; Q2, Q3 open (Q3 budget for paid dev run)
 - 2026-12-16T19:22:11.479882+00:00 Next: 16d: wait for owner Q4 (eval now with selfcheck12 + eval learning-page capture / one more wording trial / stop); Q2 open
+- 2026-12-17T00:56:00.841083+00:00 Next: 16d: measure H1/H2 vs the accepted targets on selfcheck12 runs (free), then the general lever for the larger gap (free test), smallest paid trial on the 10 new tuning sites, then check sites, then eval (needs OK)
+- 2026-12-17T01:12:16.175535+00:00 Next: 16d: build selfcheck13 (corrected content-loss verdict) with tests + free replay; then plan for reading errors on disputed blocks before any spend

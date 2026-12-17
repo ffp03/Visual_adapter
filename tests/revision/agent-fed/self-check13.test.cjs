@@ -63,3 +63,16 @@ test('distinct short exercises are content, not repeated controls (dev-15 replay
     assert.ok(verdict.content > 0);
     assert.ok(verdict.pages.every(p => p.controls === undefined));
 });
+
+test('pages where the element holds only repeated controls do not block a content-loss verdict (dev-15 replay)', t => {
+    const exercises = ['y = x2', 'f(2) = 4', 'g(t) = t3', 'h(x) = 1/x', 'k(u) = u5', 'm(v) = 2v', 'p(w) = w-1', 'q(z) = 3z', 'r(s) = s/2', 'y2 = 4x'];
+    const withEx = exercises.map(h => '<h2>Work the problem and show each step <span class="ex">' + h + '</span></h2><p>' + detail + '</p>').join('');
+    const onlyToggles = [1, 2, 3, 4].map(() => '<h2>Work the problem and show each step</h2><p>' + detail + '</p><button class="ex">Show Solution</button>').join('');
+    const doms = ['', '', ''].map((_, k) => new JSDOM('<!doctype html><body><main class="story"><div><p>' + prose + '</p></div>' + (k === 1 ? onlyToggles : withEx) + '</main>', { url: 'https://docs.example/story' }));
+    t.after(() => doms.forEach(d => d.window.close()));
+    const pages = doms.map(d => d.window.document);
+    const v = labelled(pages, SelfCheck13Views), verdict = v.excludeVerdict('.ex');
+    assert.equal(verdict.pages[1].controls, 4);
+    assert.ok(verdict.pages[1].clutter > 0);
+    assert.equal(verdict.kind, 'removes-content');
+});

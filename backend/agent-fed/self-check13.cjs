@@ -70,6 +70,22 @@ class SelfCheck13Views extends SelfCheck12Views {
         if (votes.size) page.label = [...votes].join('+');
         return page;
     }
+    // A page where the selector matches only repeated controls (Lamar's 'Show Solution' toggles on
+    // pages without exercises, dev-15 replay 2026-12-17) is no evidence against content loss on the
+    // pages where the same element holds the exercises. Its clutter still counts for clutter-only.
+    excludeVerdict(selector) {
+        this.verdicts ??= new Map();
+        if (this.verdicts.has(selector)) return this.verdicts.get(selector);
+        const pages = this.pages.map((_, i) => this.pageEvidence(i, selector));
+        const total = key => pages.reduce((n, p) => n + p[key], 0);
+        const content = total('content'), clutter = total('clutter'), unlabelled = total('unlabelled'), conflict = total('conflict');
+        const evidence = pages.filter(p => p.content + p.clutter >= 20 && !(p.controls && !p.content));
+        const agreed = evidence.filter(p => p.content).length >= 2 && !evidence.some(p => p.clutter);
+        const kind = !content && !conflict && clutter && unlabelled <= clutter ? 'clutter-only' : agreed ? 'removes-content' : 'mixed';
+        const verdict = { kind, content, clutter, unlabelled, conflict, pages };
+        this.verdicts.set(selector, verdict);
+        return verdict;
+    }
 }
 
 module.exports = { SelfCheck13Views, READ13_PROMPT, SELFCHECK13_GUIDANCE };

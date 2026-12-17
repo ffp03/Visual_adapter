@@ -1,11 +1,5 @@
 [
   {
-    "what": "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
-    "check": "ld jobs | grep 310267",
-    "on_result": "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE",
-    "id": "b196101c4cbd476eaa9f52129e797556"
-  },
-  {
     "what": "Eval learning-page candidate discovery, 40 eval sites (local, workspace/revision/corpus-learn/discover-eval.out -> discovered-eval.json)",
     "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/discover-eval.out",
     "on_result": "then SPLIT=eval CAPTURE_BROWSER=chromium node capture-learn.cjs learn-sites-eval.json discovered-eval.json; python3 choose-learn.py eval; python3 build-manifest.py eval",

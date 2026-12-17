@@ -1,6 +1,6 @@
 {
-  "step": "16d: dup lead ruled out; prepare eval learning pages (discover -> capture -> choose -> manifest, free, Q1 A); read selfcheck13 replay (ld 310264); then owner report: eval with selfcheck13 (~$2.0) needs OK",
-  "at": "2026-12-17T01:35:27.405677+00:00",
+  "step": "16d: finish eval learning-page capture -> python3 choose-learn.py eval (leak guard) -> build-manifest.py eval -> sync pack; owner report (correct $14 statement; Q5 eval with selfcheck13 ~$2.0 vs $2.10 left, ask cap; PLAN reorder yes); no paid run before the owner's OK",
+  "at": "2026-12-17T02:32:09.877456+00:00",
   "decision_digest": "305edf80ef79f055a785cb049c49f4a82fa37ce7ad67d6c5eef21c09dd3286c8",
   "done": false
 }

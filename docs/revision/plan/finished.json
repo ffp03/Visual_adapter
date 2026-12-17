@@ -264,5 +264,31 @@
    "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)"
   ],
   "acknowledged": true
+ },
+ {
+  "what": "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
+  "check": "ld jobs | grep 310267",
+  "on_result": "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE",
+  "id": "b196101c4cbd476eaa9f52129e797556",
+  "result": [
+   "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
+   "finished",
+   "lab exit 0; v13 still missed dev-15 (controls-only pages blocked the verdict) -> 2nd fix 1d5c1b6, replay 3 ld 310272",
+   "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE"
+  ],
+  "acknowledged": true
+ },
+ {
+  "what": "selfcheck13 replay 3 (ld 310272, diag-out-h2adv13c) and debug job ld 310270",
+  "check": "ld jobs | grep 310272",
+  "on_result": "compare v13 with proto",
+  "id": "3e9e8d8861ad4b10b47bea96eae94ddc",
+  "result": [
+   "selfcheck13 replay 3",
+   "finished",
+   "lab exit 0; v13 = proto: flagged 4, right 1, caught 1/9",
+   "read"
+  ],
+  "acknowledged": true
  }
 ]

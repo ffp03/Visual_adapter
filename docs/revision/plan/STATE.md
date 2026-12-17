@@ -112,13 +112,13 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-See running.json (eval learning-page capture, local). Check: `wc -l /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/capture-log-eval.jsonl` finished.json: 'exit 1' on many audit/paid-run entries is the follow-up monitor's exit; the lab jobs themselves ended done (exit 0) per their ld notices (e.g. 310258 check-site run).
+See running.json: ld 310321 (sc13-eval40, selfcheck13 on the 40 eval sites, owner Q5 A, started 05:55 UTC, ~120 min); after-script m16d-after.sh 310321 out-sc13eval selfcheck13 (log scratchpad after-sc13eval.log; if lost, rerun it). Then score with stage/m16d-eval-report.py (fallback = fail) and report mechanisms per failure. finished.json: 'exit 1' on many audit/paid-run entries is the follow-up monitor's exit; the lab jobs themselves ended done (exit 0) per their ld notices.
 
 ## Open questions for the user
 
-- Highest question number used: Q6.
-- OPEN Q5 (2026-12-17 ~03:45 UTC report): run the 40-site eval with selfcheck13 on the new learning pages; A cap raised to $14 (expected $1.20-2.00, room for the runner's worst-case reservation) rec / B within $13 one site at a time, sites cut off reported as not run / C not now, dev work first. Expectation stated: likely below 114/120 (dev 91%; cross2 dev 34/36 vs eval 77/120).
-- OPEN Q6: move the active 16d criteria ahead of the history in PLAN.md Purpose (order only) A yes rec / B no.
+- Highest question number used: Q6 (Q7 to be asked with the eval report).
+- ANSWERED 2026-12-17 Q5 A (eval selfcheck13, cap $14; APPROVED 14.00 / 5987 requests, 168 tests pass) and Q6 A.
+- Q6 premise wrong (Codex change-review reading, 2026-12-17): PLAN.md Purpose holds no 16d criteria (they are in GOAL.md and milestones.json), so 'move, order only' is impossible; putting them ahead means adding text. Ask Q7 (Replaces Q6) with the eval report: A add the GOAL.md 16d done-means bullet above History, with the budget phrase updated to the $14 cap (exact text shown) / B leave Purpose; GOAL.md already lists 16d first. Draft: scratchpad q6/PLAN.after.md. Nothing applied.
 - Correction sent in the report: '$14 under Q3 A' was wrong; cap $13, $10.90 spent.
 - Q4 WITHDRAWN (owner 2026-12-17: duplicate of Q3; plans aim at the target, smallest trial first; state cost when over approval; never plan to use up the budget).
 - Q3 (2026-12-17): the owner replied 'Q3: A', but Q3 had already been REPLACED by Q4 (its two fixes failed the free test), so that reply is no approval (rule: an answer to a replaced question approves nothing). The last unambiguous cap is $13 (Q1 A), $10.90 spent, $2.10 left; nothing has been spent under the disputed reading. Any spend beyond $13 needs a new question; the 40-site eval (~$2.0) needs its own OK. (Correction per review 2026-12-17-26.)

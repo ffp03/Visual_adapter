@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for the owner's Q5 (40-site eval selfcheck13, cap) and Q6 (PLAN reorder); on Q5 A: raise APPROVED (dollars 12.90-ish within $14, requests +550), update fed-views test, sync pack, paid eval CONC 2 with m16d-after.sh, then mechanisms report",
-  "at": "2026-12-17T03:26:28.642305+00:00",
-  "decision_digest": "305edf80ef79f055a785cb049c49f4a82fa37ce7ad67d6c5eef21c09dd3286c8",
+  "step": "16d: owner Q5 A (eval 40 sites selfcheck13, cap $14) + Q6 A (Purpose reorder): raise APPROVED to $14 / +550 eval requests, update fed-views test, run tests, sync pack, paid eval CONC 2 + m16d-after.sh, score, mechanisms report; Q6 via change-review",
+  "at": "2026-12-17T05:49:58.202328+00:00",
+  "decision_digest": "604cd6f580b2a91d7d955c9a37540eac02a3d7a6bf12f372774bfeed16b69925",
   "done": false
 }

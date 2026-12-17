@@ -46,14 +46,17 @@ const FREEZE = 'workspace/revision/freeze/evaluation-freeze.json';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 class FedRegistry extends PageRegistry {
-    constructor({ split, root = ROOT, learnManifest = 'workspace/revision/corpus-learn/learn-manifest.json' } = {}) {
+    // 2026-12-17 (16d eval, owner Q1 A 2026-12-16): the eval split has its own learning manifest
+    // (recaptured p1/p2 as r1/r2 + extras c1-c9 under corpus-learn/eval); held-out p3-p5 stay frozen.
+    constructor({ split, root = ROOT, learnManifest = split === 'eval' ? 'workspace/revision/corpus-learn/learn-manifest-eval.json' : 'workspace/revision/corpus-learn/learn-manifest.json' } = {}) {
         super({ root }); this.split = split; this.learnManifest = path.resolve(this.root, learnManifest);
     }
+    get learnPrefix() { return this.split === 'eval' ? 'eval' : 'dev'; }
     // 2026-12-16 (16d option A, 5 learning pages): extra captures have their own
     // manifest and realpath boundary; the frozen p1/p2 resolver stays authoritative.
     learningManifest() {
         const bytes = fs.readFileSync(this.learnManifest), manifest = JSON.parse(bytes);
-        if (manifest.schemaVersion !== 1 || manifest.split !== 'dev' || !Array.isArray(manifest.sites)) throw Error('not-development-learning-manifest');
+        if (manifest.schemaVersion !== 1 || manifest.split !== this.learnPrefix || !Array.isArray(manifest.sites)) throw Error('not-development-learning-manifest');
         return { manifest, manifestHash: sha(bytes) };
     }
     extras(siteId) {
@@ -73,22 +76,23 @@ class FedRegistry extends PageRegistry {
         const ids = sites[0].learning;
         if (ids === undefined) return [siteId + '-p1', siteId + '-p2', ...this.extras(siteId)];
         if (!Array.isArray(ids) || ids.length !== 5 || new Set(ids).size !== 5 || ids.some(id =>
-            typeof id !== 'string' || !id.startsWith(siteId + '-') || !/^dev-\d\d-(?:r[12]|p[12]|c[1-9])$/.test(id))) throw Error('invalid-learning-pages');
+            typeof id !== 'string' || !id.startsWith(siteId + '-') || !new RegExp(`^${this.learnPrefix}-\\d\\d-(?:r[12]|p[12]|c[1-9])$`).test(id))) throw Error('invalid-learning-pages');
         return [...ids];
     }
     resolve(id, policy) {
         policy = this.split === 'eval' ? 'eval' : (policy || 'dev');
-        if (policy !== 'dev' || typeof id !== 'string' || !/^dev-\d\d-[cr]\d$/.test(id)) return super.resolve(id, policy);
-        if (!/^dev-\d\d-(?:c[1-9]|r[12])$/.test(id)) throw Error('development-page-id-required');
+        const pre = policy === 'eval' ? 'eval' : policy === 'dev' ? 'dev' : null;
+        if (!pre || typeof id !== 'string' || !new RegExp(`^${pre}-\\d\\d-[cr]\\d$`).test(id)) return super.resolve(id, policy);
+        if (!new RegExp(`^${pre}-\\d\\d-(?:c[1-9]|r[12])$`).test(id)) throw Error('development-page-id-required');
         const { manifest, manifestHash } = this.learningManifest();
         const found = manifest.sites.flatMap(s => (s.pages || []).filter(p => p.pageId === id).map(p => ({ p, s })));
         if (found.length !== 1) throw Error('page-not-in-development-manifest:' + id);
         const { p, s } = found[0], url = p.finalUrl || p.url;
-        if (s.siteId !== id.slice(0, -3)) throw Error('learning-page-site-mismatch:' + id);
+        if (s.siteId !== id.slice(0, -3) || !s.siteId.startsWith(pre + '-')) throw Error('learning-page-site-mismatch:' + id);
         if (!url || !s.host || !sameHostname(new URL(url).hostname, s.host)) throw Error('development-page-left-host:' + id);
         const raw = p.sourceFile, fromRoot = path.resolve(this.root, raw), fromManifest = path.resolve(path.dirname(this.learnManifest), raw);
         const file = fs.realpathSync(path.isAbsolute(raw) ? raw : fs.existsSync(fromRoot) ? fromRoot : fromManifest);
-        const corpus = fs.realpathSync(path.join(this.root, 'workspace/revision/corpus-learn/dev')), relative = path.relative(corpus, file);
+        const corpus = fs.realpathSync(path.join(this.root, 'workspace/revision/corpus-learn', pre)), relative = path.relative(corpus, file);
         if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw Error('development-source-outside-corpus:' + id);
         const bytes = fs.readFileSync(file), sha256 = sha(bytes);
         if (sha256 !== p.sha256) throw Error('development-source-hash-mismatch:' + id);
@@ -125,8 +129,9 @@ class FedLedger extends Ledger {
         this.registry = new FedRegistry({ split, root: options.root, learnManifest });
         this.extras = extras.filter(id => split === 'dev' && /^dev-\d\d-c[1-9]$/.test(id) && id.startsWith(siteId + '-c'));
         if (learning !== undefined) {
-            if (split !== 'dev' || !Array.isArray(learning) || !learning.length || learning.length > 5 || new Set(learning).size !== learning.length || learning.some(id =>
-                typeof id !== 'string' || !id.startsWith(siteId + '-') || !/^dev-\d\d-(?:p[12]|r[12]|c[1-9])$/.test(id))) throw new BoundaryError('induction-scope');
+            const pre = split === 'eval' ? 'eval' : split === 'dev' ? 'dev' : null;
+            if (!pre || !Array.isArray(learning) || !learning.length || learning.length > 5 || new Set(learning).size !== learning.length || learning.some(id =>
+                typeof id !== 'string' || !id.startsWith(siteId + '-') || !new RegExp(`^${pre}-\\d\\d-(?:p[12]|r[12]|c[1-9])$`).test(id))) throw new BoundaryError('induction-scope');
             this.learning = [...learning];
         }
         Object.assign(this, { split, siteId, label, experiment, deadline });

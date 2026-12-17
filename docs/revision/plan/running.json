@@ -1,8 +1,1 @@
-[
-  {
-    "what": "ld 310321 sc13-eval40: selfcheck13 paid eval on the 40 eval sites (owner Q5 A, cap $14), dilab-5080, started 05:55 UTC, expect ~120 min; after-script task (m16d-after.sh 310321 out-sc13eval selfcheck13) waits, merges ledger, scores",
-    "check": "ld jobs | grep 310321; ld logs 310321 | grep -c site-done; scratchpad after-sc13eval.log",
-    "on_result": "score with stage/m16d-eval-report.py (agent alone, fallback = fail) vs 103/114; per-failure mechanisms report; then Q7 (replaces Q6)",
-    "id": "98d108fc0b034fe2a18f08e440b73bbc"
-  }
-]
+[]

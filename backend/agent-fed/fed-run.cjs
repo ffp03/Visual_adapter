@@ -28,6 +28,7 @@ const { SelfCheck9Views, READ9_PROMPT, SELFCHECK9_GUIDANCE } = require('./self-c
 const { SelfCheck10Views, READ10_PROMPT, SELFCHECK10_GUIDANCE } = require('./self-check10.cjs');
 const { SelfCheck11Views, READ11_PROMPT, SELFCHECK11_GUIDANCE } = require('./self-check11.cjs');
 const { SelfCheck12Views, READ12_PROMPT, SELFCHECK12_GUIDANCE } = require('./self-check12.cjs');
+const { SelfCheck13Views, SELFCHECK13_GUIDANCE } = require('./self-check13.cjs');
 const { LayoutViews, LAYOUT_GUIDANCE } = require('./layout-views.cjs');
 // Block-judging arm (2026-12-13): the agent labels blocks, code compiles the rule (judge-loop.cjs).
 const judge = () => require('./judge-loop.cjs');
@@ -211,7 +212,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     const trialFile = path.join(siteDir, arm + '-trial.json');
     if (fs.existsSync(trialFile)) { onEvent({ event: 'site-already-done', site: site.siteId, arm }); return; }
     const experiment = 'm16b-fed-run:' + path.basename(out);
-    const recaptured = ['selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9', 'selfcheck10', 'selfcheck11', 'selfcheck12', 'reading11', 'reading12'].includes(arm);
+    const recaptured = ['selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9', 'selfcheck10', 'selfcheck11', 'selfcheck12', 'selfcheck13', 'reading11', 'reading12'].includes(arm);
     const multiPage = arm === 'selfcheck5' || recaptured;
     let extras = [], learning, learningError;
     if (arm === 'selfcheck5') try { extras = new FedRegistry({ split, root, learnManifest }).extras(site.siteId); }
@@ -220,7 +221,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
     catch (error) { learningError = error; }
     // --dry keeps its scripted requests out of the shared ledger.
     const ledger = new FedLedger({ split, siteId: site.siteId, label, experiment, deadline, root, learnManifest, extras, learning, ...(dry ? { directory: path.join(out, 'dry-ledger') } : {}) });
-    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9', 'selfcheck10', 'selfcheck11', 'selfcheck12', 'reading11', 'reading12'].includes(arm) ? DryRead : DryRunner;
+    const Script = arm === 'judge' ? DryJudge : ['read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9', 'selfcheck10', 'selfcheck11', 'selfcheck12', 'selfcheck13', 'reading11', 'reading12'].includes(arm) ? DryRead : DryRunner;
     const makeRunner = () => dry ? new Script(path.join(siteDir, arm + '-dry-preview.json')) : new (require('../agent/runners.cjs').DeepSeekRunner)({ ledger, thinking: true });
     let runner = multiPage ? null : makeRunner();
     const started = Date.now();
@@ -253,6 +254,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
                 : arm === 'selfcheck9' ? { pageCount: pageIds.length, viewsClass: SelfCheck9Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK9_GUIDANCE }
                 : arm === 'selfcheck10' ? { pageCount: pageIds.length, viewsClass: SelfCheck10Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK10_GUIDANCE }
                 : arm === 'selfcheck12' ? { pageCount: pageIds.length, viewsClass: SelfCheck12Views, prepare: prepareReading, maxTurns, selfcheck6: true, selectChecked: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK12_GUIDANCE }
+                : arm === 'selfcheck13' ? { pageCount: pageIds.length, viewsClass: SelfCheck13Views, prepare: prepareReading, maxTurns, selfcheck6: true, selectChecked: true, retryIncomplete: true, systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK13_GUIDANCE }
                 // 2026-12-16 (16d H1 judgment): reading12 reads only p1/p2 (r1/r2, the pages with references) and writes no rule.
                 : arm === 'reading12' ? { pageCount: pageIds.length, viewsClass: SelfCheck12Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, readingOnly: ['p1', 'p2'], systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK12_GUIDANCE }
                 : arm === 'reading11' ? { pageCount: pageIds.length, viewsClass: SelfCheck11Views, prepare: prepareReading, maxTurns, selfcheck6: true, retryIncomplete: true, readingOnly: ['p1', 'p2'], systemPrompt: (systemPrompt ?? SYSTEM_PROMPT) + SELFCHECK11_GUIDANCE }
@@ -289,7 +291,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
 async function main(argv) {
     const args = Object.fromEntries(argv.map(a => a.replace(/^--/, '').split('=')).map(([k, ...v]) => [k, v.length ? v.join('=') : true]));
     const split = args.split, out = path.resolve(args.out || ''), arms = String(args.arms || 'fed').split(','), concurrency = Number(args.concurrency || 1);
-    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9', 'selfcheck10', 'selfcheck11', 'selfcheck12', 'reading11', 'reading12'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5,selfcheck6,selfcheck7,selfcheck8,selfcheck9,selfcheck10,selfcheck11,selfcheck12,reading11,reading12 --out=DIR [--layouts=DIR]');
+    if (!['dev', 'eval'].includes(split) || !args.out || !args.sites || arms.some(a => !['ctl', 'fed', 'layout', 'judge', 'read', 'read2', 'synth', 'synth2', 'synth3', 'cross', 'cross2', 'cross3', 'selfcheck', 'selfcheck5', 'selfcheck6', 'selfcheck7', 'selfcheck8', 'selfcheck9', 'selfcheck10', 'selfcheck11', 'selfcheck12', 'selfcheck13', 'reading11', 'reading12'].includes(a)) || ((arms.includes('layout') || arms.includes('judge')) && !args.layouts)) throw Error('usage: --split=dev|eval --sites=a,b --arms=ctl,fed,layout,judge,read,read2,synth,synth2,synth3,cross,cross2,cross3,selfcheck,selfcheck5,selfcheck6,selfcheck7,selfcheck8,selfcheck9,selfcheck10,selfcheck11,selfcheck12,selfcheck13,reading11,reading12 --out=DIR [--layouts=DIR]');
     const deadline = args.deadline ? Date.parse(args.deadline) : Infinity, dry = !!args.dry;
     const onEvent = e => { if (['site-done', 'site-already-done', 'request-start'].includes(e.event)) console.log(JSON.stringify({ at: new Date().toISOString(), ...e })); };
     fs.mkdirSync(out, { recursive: true });
@@ -306,6 +308,7 @@ async function main(argv) {
     if (arms.includes('selfcheck10')) Object.assign(config.promptSha256, { selfcheck10: sha(base + SELFCHECK10_GUIDANCE), reading10: sha(READ10_PROMPT) });
     if (arms.includes('selfcheck11') || arms.includes('reading11')) Object.assign(config.promptSha256, { selfcheck11: sha(base + SELFCHECK11_GUIDANCE), reading11: sha(READ11_PROMPT) });
     if (arms.includes('selfcheck12') || arms.includes('reading12')) Object.assign(config.promptSha256, { selfcheck12: sha(base + SELFCHECK12_GUIDANCE), reading12: sha(READ12_PROMPT) });
+    if (arms.includes('selfcheck13')) Object.assign(config.promptSha256, { selfcheck13: sha(base + SELFCHECK13_GUIDANCE) });
     fs.writeFileSync(path.join(out, 'run-' + Date.now() + '.json'), JSON.stringify(config, null, 1));
     const queue = sites(split, config.sites).flatMap(s => arms.map(arm => [s, arm]));
     let next = 0;

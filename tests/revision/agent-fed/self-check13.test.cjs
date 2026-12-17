@@ -55,3 +55,11 @@ test('symbols are not content loss', t => {
     assert.equal(v.excludeVerdict('.anchor').content, 0);
     assert.notEqual(v.excludeVerdict('.anchor').kind, 'removes-content');
 });
+
+test('distinct short exercises are content, not repeated controls (dev-15 replay)', t => {
+    const heads = ['y = x2', 'f(2) = 4', 'g(t) = t3', 'h(x) = 1/x', 'k(u) = u5', 'm(v) = 2v', 'p(w) = w-1', 'q(z) = 3z', 'r(s) = s/2', 'y2 = 4x'].map(h => '<h2>Work the problem and show each step <span class="ex">' + h + '</span></h2><p>' + detail + '</p>').join('');
+    const v = labelled(docs(t, heads), SelfCheck13Views), verdict = v.excludeVerdict('.ex');
+    assert.equal(verdict.kind, 'removes-content');
+    assert.ok(verdict.content > 0);
+    assert.ok(verdict.pages.every(p => p.controls === undefined));
+});

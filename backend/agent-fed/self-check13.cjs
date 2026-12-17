@@ -9,7 +9,8 @@
 // selfcheck13 = selfcheck12 with a content-loss count that keeps only text that would be lost:
 //   - substantive text (two letters or digits in a row), not symbols;
 //   - not a copy of content text that stays on the page outside the excluded elements;
-//   - not repeated tiny controls (3+ matches on a page, each <= 12 characters).
+//   - not repeated tiny controls (3+ matches on a page, each <= 12 characters, at most half of them
+//     distinct or none with a letter).
 // Free test on all 264 writer excludes (truth = reference required text found only inside the
 // excluded elements on r1/r2): flags 7 -> 4 (1 real loss, 1 optional, 2 a footer copyright the
 // reading called content); runs with a fix finding left at submit 4/30 -> 2/30. The readings
@@ -38,7 +39,11 @@ class SelfCheck13Views extends SelfCheck12Views {
         const map = this.maps[i];
         // Repeated tiny controls (anchors, edit links, counters) are not the document's text.
         // Their clutter still counts, so a clutter-only verdict is unchanged.
-        const controls = tops.length >= TINY_COUNT && tops.every(n => squash(map.measure(n).text).length <= TINY);
+        // Controls repeat one label ([edit], Show Solution) or are counters; short exercises or terms
+        // that all differ (Lamar's 23 maths problems in <summary>, dev-15) are text (replay 2026-12-17).
+        const tiny = tops.map(n => squash(map.measure(n).text));
+        const controls = tops.length >= TINY_COUNT && tiny.every(t => t.length <= TINY) &&
+            (new Set(tiny).size <= Math.ceil(tops.length / 2) || tiny.every(t => !/\p{L}/u.test(t)));
         if (controls) page.controls = tops.length;
         // Document order, so the cue is the first content text as before.
         const index = this.indexPieces(i), inside = new Set();

@@ -59,3 +59,14 @@ test('eval ledger allows exactly the supplied learning ids', async t => {
     await fed.run(runner, [], { pageIds: f.learning, pageSourceHashes: f.registry.records(f.learning).map(p => p.sha256) });
     for (const id of ['eval-01-p3', 'eval-01-c2', 'eval-02-r1', 'dev-01-r1']) await assert.rejects(fed.run(runner, [], { pageIds: [id] }), /induction-scope/);
 });
+
+test('an eval site short of extras learns from r1/r2 (2-5 pages); a dev manifest still needs exactly 5', t => {
+    const f = fixture(t);
+    f.manifest.sites[0].learning = ['eval-01-r1', 'eval-01-r2']; f.write();
+    assert.deepEqual(f.registry.learning('eval-01'), ['eval-01-r1', 'eval-01-r2']);
+    f.manifest.sites[0].learning = ['eval-01-r1']; f.write();
+    assert.throws(() => f.registry.learning('eval-01'), /invalid-learning-pages/);
+    const d = fixture(t, { split: 'dev' });
+    d.manifest.sites[0].siteId = 'dev-01'; d.manifest.sites[0].learning = ['dev-01-r1', 'dev-01-r2', 'dev-01-c1', 'dev-01-c2']; d.write();
+    assert.throws(() => new FedRegistry({ split: 'dev', root: d.root, learnManifest: d.learnManifest }).learning('dev-01'), /invalid-learning-pages/);
+});

@@ -75,7 +75,10 @@ class FedRegistry extends PageRegistry {
         if (sites.length !== 1) throw Error('invalid-learning-pages');
         const ids = sites[0].learning;
         if (ids === undefined) return [siteId + '-p1', siteId + '-p2', ...this.extras(siteId)];
-        if (!Array.isArray(ids) || ids.length !== 5 || new Set(ids).size !== 5 || ids.some(id =>
+        // 2026-12-17: eval sites may have fewer than 3 usable extras (none discovered or captured: Logitech);
+        // they learn from what they have, at least r1/r2. Dev manifests still need exactly 5.
+        const minPages = this.split === 'eval' ? 2 : 5;
+        if (!Array.isArray(ids) || ids.length < minPages || ids.length > 5 || new Set(ids).size !== ids.length || ids.some(id =>
             typeof id !== 'string' || !id.startsWith(siteId + '-') || !new RegExp(`^${this.learnPrefix}-\\d\\d-(?:r[12]|p[12]|c[1-9])$`).test(id))) throw Error('invalid-learning-pages');
         return [...ids];
     }
@@ -240,7 +243,7 @@ async function runSite(site, arm, { split, out, deadline, dry, systemPrompt, onE
         }
         if (recaptured) {
             if (learningError) throw learningError;
-            if (pageIds.length < 3) throw Error('no-extra-learning-pages');
+            if (pageIds.length < (split === 'eval' ? 2 : 3)) throw Error('no-extra-learning-pages');
             runner = makeRunner();
         }
         trial = arm === 'judge'

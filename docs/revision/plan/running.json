@@ -1,8 +1,1 @@
-[
-  {
-    "what": "Eval learning-page candidate discovery, 40 eval sites (local, workspace/revision/corpus-learn/discover-eval.out -> discovered-eval.json)",
-    "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/discover-eval.out",
-    "on_result": "then SPLIT=eval CAPTURE_BROWSER=chromium node capture-learn.cjs learn-sites-eval.json discovered-eval.json; python3 choose-learn.py eval; python3 build-manifest.py eval",
-    "id": "5b4427a99f7a4aa8a0eae5b444fcd0c9"
-  }
-]
+[]

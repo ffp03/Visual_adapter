@@ -1,38 +1,14 @@
 [
   {
-    "what": "selfcheck12 on the 8 check sites (ld 310258, out ld-pack-m16b/out-sc12c; ~90 requests ~$0.30); after-script running in shift 24 (if lost: bash workspace/revision/ld/m16d-after.sh 310258 out-sc12c selfcheck12)",
-    "check": "ld jobs | grep -E '^310258 +running'",
-    "on_result": "pass report: stage/m16e-report.py corpus-grow/sites.json selfcheck12=m16d-out-sc12c-P4-selfcheck12/ablate.csv@ld-pack-m16b/out-sc12c/run/rows.jsonl vs selfcheck10/6 on check sites (20/24); per-failure diagnosis; owner report",
-    "id": "f90fb3ce9eb246d6a4b4feb2600f582b"
+    "what": "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
+    "check": "ld jobs | grep 310267",
+    "on_result": "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE",
+    "id": "b196101c4cbd476eaa9f52129e797556"
   },
   {
-    "what": "Label audit of selfcheck12 tuning-run readings (ld 310257, out ld-pack-m16b/diag-out-sc12l)",
-    "check": "ld jobs | grep -E '^310257 +running'",
-    "on_result": "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12",
-    "id": "03b858e889794e6a80c6d7806ecceff9"
-  },
-  {
-    "what": "Signal audit (repeated-verbatim, sparse-box) on selfcheck12 readings, 30 sites (ld 310260, out ld-pack-m16b/diag-out-sig)",
-    "check": "ld jobs | grep 310260",
-    "on_result": "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings",
-    "id": "87d9dc895f3e4acb85d887bbf2d776ab"
-  },
-  {
-    "what": "Content-loss advice test old vs prototype verdict, 264 writer excludes (ld 310261, out ld-pack-m16b/diag-out-h2adv)",
-    "check": "ld jobs | grep 310261",
-    "on_result": "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it",
-    "id": "3a786661e0764f2e82943d550be367a7"
-  },
-  {
-    "what": "selfcheck13 verdict replay on 264 writer excludes (ld 310264, out ld-pack-m16b/diag-out-h2adv13/advice.jsonl)",
-    "check": "ld jobs | grep 310264",
-    "on_result": "ld pull 310264; check v13 == proto verdicts (expect flagged 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2)",
-    "id": "3487802eca8845498f5783ecc619bc10"
-  },
-  {
-    "what": "Learning-page duplicate-text check of final selfcheck12 rules, 30 sites (ld 310265, out ld-pack-m16b/diag-out-dup/dup.jsonl; script diag-in/dup-learn.cjs)",
-    "check": "ld jobs | grep 310265",
-    "on_result": "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)",
-    "id": "24cb9d8a7857454eb100f76070ccda18"
+    "what": "Eval learning-page candidate discovery, 40 eval sites (local, workspace/revision/corpus-learn/discover-eval.out -> discovered-eval.json)",
+    "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/discover-eval.out",
+    "on_result": "then SPLIT=eval CAPTURE_BROWSER=chromium node capture-learn.cjs learn-sites-eval.json discovered-eval.json; python3 choose-learn.py eval; python3 build-manifest.py eval",
+    "id": "5b4427a99f7a4aa8a0eae5b444fcd0c9"
   }
 ]

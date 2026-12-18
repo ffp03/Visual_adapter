@@ -1,6 +1,6 @@
 {
-  "step": "16d: review 28 applied (records); journal entry 20 catch-up; wait for the owner's Q7 (Purpose text) and Q9 (replaces Q8: free template-coverage + duplication-cause study on tuning sites and H2 audit on eval turns / close 16d / pause)",
-  "at": "2026-12-18T01:54:07.024737+00:00",
-  "decision_digest": "de4233fad8f96d6e4db92e8324e912eaf22be363b5c2c9477de0418e8871d8a5",
+  "step": "16d: repeated-text detail sent (owner asked 2026-12-18); next on request: explain the other failure groups (reading-labelled clutter, unseen clutter, title/content/price/order); wait for Q7 and Q9",
+  "at": "2026-12-18T08:22:29.253407+00:00",
+  "decision_digest": "fc14cd911d874b3ac9f9882351058b45865d8509fcd3968e75cce99cd6f4c326",
   "done": false
 }

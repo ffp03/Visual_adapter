@@ -135,12 +135,15 @@ class SelfCheck14Views extends SelfCheck13Views {
         }
         for (const f of findings) if (f.kind === 'hidden-in-region') {
             for (const item of f.items) if (item.advice === 'reveal') {
+                // Only advise leaving it hidden when tested hints were dropped (replay 2026-12-18:
+                // items that never had a hint were told they repeat shown text).
+                const hinted = item.selectors.length;
                 item.selectors = item.selectors.filter(({ selector }) => {
                     if (rule.reveal.includes(selector) || !matches(selector)) return false;
                     const delta = probe(selector, true);
                     return delta.repeated < REPEAT_LIMIT && delta.characters > 0 && delta.characters <= REVEAL_FACTOR * item.characters;
                 });
-                if (!item.selectors.length) item.advice = LEAVE_HIDDEN;
+                if (hinted && !item.selectors.length) item.advice = LEAVE_HIDDEN;
             }
             f.advice = f.items.some(item => item.advice === 'reveal') ?
                 'Check the tested reveal hints for content. Exclude clutter.' : 'Follow the advice for each hidden block.';

@@ -20,7 +20,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-None. (finished.json: 'exit 1' on many audit/paid-run entries is the follow-up monitor's exit; the lab jobs themselves ended done.)
+None. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 

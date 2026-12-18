@@ -1,6 +1,6 @@
 {
-  "step": "16d: repeated-text detail sent (owner asked 2026-12-18); next on request: explain the other failure groups (reading-labelled clutter, unseen clutter, title/content/price/order); wait for Q7 and Q9",
-  "at": "2026-12-18T08:22:29.253407+00:00",
+  "step": "16d: failure detail for the owner (duplicates, content/price sent; order 3 not traced); wait for Q7 and Q9",
+  "at": "2026-12-18T08:29:57.614848+00:00",
   "decision_digest": "fc14cd911d874b3ac9f9882351058b45865d8509fcd3968e75cce99cd6f4c326",
   "done": false
 }

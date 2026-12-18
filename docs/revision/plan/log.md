@@ -178,3 +178,6 @@
 - 2026-12-18T01:54:07Z review 28 applied: Q3 correction in Decision Log, GOAL/milestones budget $14/$13.30/$0.70, exposure + attribution limits, attempts incidents, shift 27 corrections (11 dropped, dry-run configs, sync failure, leak-guard limit), STATE H1/H2 restored + hygiene (history/state-done-16d-selfcheck-2026-12-17.md), Q8 replaced by Q9. Codex reading (shift 28): first launch failed (not a git dir), rerun job dec0a99d, effort medium, worker-default model, codex-budget GO.
 - 2026-12-18T01:55:00Z journal entry 20 appended (catch-up shifts 20-28; 3,796 chars; service record va-journal-2026-12-18-20).
 - 2026-12-18T08:20:27Z owner asked for detail on repeated text: traced 9 dup pages (FastAPI caused by self-check reveal advice; others responsive/carousel copies, repeated cards, sr-only headings); milestones 16d evidence updated.
+- 2026-12-18T08:22:29.253407+00:00 Next: 16d: repeated-text detail sent (owner asked 2026-12-18); next on request: explain the other failure groups (reading-labelled clutter, unseen clutter, title/content/price/order); wait for Q7 and Q9
+- 2026-12-18T08:29:57.614848+00:00 Next: 16d: failure detail for the owner (duplicates, content/price sent; order 3 not traced); wait for Q7 and Q9
+- 2026-12-18T08:29:57Z owner 'you pick the next one': content/price failures traced (Adafruit, NPS, Vue, Svelte); shift 28 wrap.

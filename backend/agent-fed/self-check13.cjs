@@ -16,7 +16,6 @@
 // reading called content); runs with a fix finding left at submit 4/30 -> 2/30. The readings
 // still bound the accuracy: 8 of 9 real losses were text the readings called clutter or disputed.
 const v3 = require('../../extension/procedure-v3.js');
-const { redact } = require('../agent/outline.cjs');
 const { SelfCheck12Views, READ12_PROMPT, SELFCHECK12_GUIDANCE } = require('./self-check12.cjs');
 
 const READ13_PROMPT = READ12_PROMPT;
@@ -65,7 +64,7 @@ class SelfCheck13Views extends SelfCheck12Views {
             }
             page[label] += text.length;
             votes.add(part.vote);
-            if (CONTENT.includes(part.vote) && !page.cue) page.cue = redact(text).slice(0, 60);
+            if (CONTENT.includes(part.vote) && !page.cue) page.cue = this.redactCue(text).slice(0, 60);
         }
         if (votes.size) page.label = [...votes].join('+');
         return page;

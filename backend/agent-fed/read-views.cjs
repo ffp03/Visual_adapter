@@ -46,9 +46,10 @@ class ReadViews extends withBlocks(Views) {
         this.blockLists = pages.map((_, i) => this.readingBlocks(i).map(({ node, inside }) => {
             const { text, characters } = this.maps[i].measure(node);
             return { id: this.blockId(i, node), tag: node.tagName.toLowerCase(), characters,
-                cue: redact(text).slice(0, 100), flag: this.flagFor(i, node) || undefined, inside };
+                cue: this.redactCue(text).slice(0, 100), flag: this.flagFor(i, node) || undefined, inside };
         }));
     }
+    redactCue(value) { return redact(value); }
     pageName(i) { return this.pageNames?.[i] || 'p' + (i + 1); }
     pageLabel(i) { return this.pageNames ? this.pageName(i) : i + 1; }
     pageReasons(reasons) { return this.pageNames ? reasons.map(r => r.replace(/^p(\d+):/, (_, n) => this.pageName(Number(n) - 1) + ':')) : reasons; }
@@ -148,7 +149,7 @@ class ReadViews extends withBlocks(Views) {
                 const budget = { remaining: 12000 }, output = this.pages[i].createElement('div');
                 output.innerHTML = v.html || '';
                 const text = norm(this.renderedText(output));
-                const readingCheck = text ? this.readingCheck(i, rule, text) : { error: 'render-failed' };
+                const readingCheck = text ? this.readingCheck(i, rule, text, output) : { error: 'render-failed' };
                 checks.push(readingCheck);
                 renderFailures.push(text ? null : v.reasons.filter(r => r !== 'output:empty').join(';') || 'empty-output');
                 const precision = (Array.isArray(rule?.regions) ? rule.regions : []).flatMap((r, region) => {

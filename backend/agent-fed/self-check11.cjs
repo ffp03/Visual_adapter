@@ -113,7 +113,7 @@ class SelfCheck11Views extends SelfCheck10Views {
                     const label = ['title', 'price'].includes(part.label) ? 'content' : part.label;
                     page[label] += text.length;
                     votes.add(part.vote);
-                    if (['title', 'price', 'content'].includes(part.vote) && !page.cue) page.cue = redact(text).slice(0, 60);
+                    if (['title', 'price', 'content'].includes(part.vote) && !page.cue) page.cue = this.redactCue(text).slice(0, 60);
                 }
             }
             for (const child of node.children) visit(child);

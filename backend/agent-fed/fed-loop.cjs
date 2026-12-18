@@ -75,6 +75,7 @@ function checkedError(response, pageCount) {
         const s = readingCheck.summary;
         content += s.contentCharacters;
         error += Math.round(s.contentCharacters * (1 - (s.contentKeptShare ?? 1))) + s.clutterCharactersInOutput
+            + (s.repeatedCharactersInOutput ?? 0)
             + 10000 * (Number(s.titleKept === false) + Number(s.priceKept === false));
     }
     return { error, margin: Math.max(20, content * 0.01) };

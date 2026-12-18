@@ -23,7 +23,6 @@ const SELFCHECK5_GUIDANCE = SELFCHECK_GUIDANCE.replace('both pages', 'all learni
 
 const WIDGET = /(^|[-_])(related|recommend\w*|reward\w*|most-?viewed|also-?(bought|viewed|like\w*)|upsell|cross-?sell|you-may|trending|popular)([-_]|$)/i;
 const stable = s => !fragile(s) && !weak(s);
-const cue = value => redact(value).slice(0, 60);
 const list = a => Array.isArray(a) ? a : [];
 const largest = (a, b) => b.characters - a.characters;
 
@@ -64,6 +63,7 @@ function attributeHints(node) {
 }
 
 function selfCheck(views, rule, options = {}) {
+    const cue = value => views.redactCue(value).slice(0, 60);
     const { pages } = views, findings = [], cache = new Map(), safe = new Map(), widgetSafe = new Map();
     const regions = list(rule?.regions).map(r => r?.selector).filter(s => typeof s === 'string');
     const excludes = list(rule?.exclude).filter(s => typeof s === 'string');
@@ -232,12 +232,14 @@ function selfCheck(views, rule, options = {}) {
         if (views.excludeVerdict && !selectors.length) continue;
         add('empty-widget', true, page, { ...data, selectors }, 'Exclude this placeholder before it fills on other pages.');
     }
+    views.reviewFindings?.(rule, scored.checks, findings, matches);
     return finish();
 }
 
 // Walk the union of the regions once. Attribute each piece of text to its
 // innermost reading block so nested clutter does not count as lost prose.
 function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, widgets }) {
+    const cue = value => views.redactCue(value).slice(0, 60);
     const page = views.pageLabel(i), map = views.maps[i], labels = new Map(), containsBlock = new Set();
     const excluded = new Map(), totals = new Map(), groups = new Map(), regions = new Set(roots);
     const labelled = views.labelledNodes ? views.labelledNodes(i) : Object.entries(views.labels[i]).map(([id, entry]) => [views.blockState[i].nodes.get(id), entry]);
@@ -259,7 +261,7 @@ function scanPage({ views, i, roots, losses, matches, revealed, unread, hidden, 
         if (excluded.has(node)) active = new Set([...active, ...excluded.get(node)]);
         let own, summary;
         if (!active.size) {
-            if (!conceal) {
+            if (!conceal && !(views.skipRevealed && revealed.has(node))) {
                 const closed = node.tagName === 'DETAILS' && !node.hasAttribute('open');
                 const invisible = node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' ||
                     (node.hasAttribute('style') && (node.style?.display === 'none' || node.style?.visibility === 'hidden'));

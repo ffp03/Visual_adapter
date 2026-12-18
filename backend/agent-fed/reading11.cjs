@@ -156,7 +156,7 @@ class Reading11 {
             this.names.set(node, sel);
             const pos = layout?.format(node);
             blocks.push({ id: v.blockId(i, node), tag: tag(node), characters: stats.characters,
-                cue: redact(stats.text).slice(0, 80), sel, inside: [host.id], ...(pos ? { pos } : {}), flag: v.flagFor(i, node) || undefined });
+                cue: v.redactCue(stats.text).slice(0, 80), sel, inside: [host.id], ...(pos ? { pos } : {}), flag: v.flagFor(i, node) || undefined });
         }
     }
 }

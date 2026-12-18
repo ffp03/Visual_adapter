@@ -124,7 +124,7 @@ class SelfCheck6Views extends SelfCheckViews {
             const map = this.maps[i], state = this.blockState[i], layout = positions(doc, options.positions?.[i]);
             state.groups = this.groups[i];
             const record = (node, extra = {}) => ({ id: this.blockId(i, node), tag: node.tagName.toLowerCase(),
-                characters: map.measure(node).characters, cue: redact(map.measure(node).text).slice(0, 80),
+                characters: map.measure(node).characters, cue: this.redactCue(map.measure(node).text).slice(0, 80),
                 ...(this.readingSelector(node) ? { sel: this.readingSelector(node) } : {}),
                 ...(layout?.format(node) ? { pos: layout.format(node) } : {}), flag: this.flagFor(i, node) || undefined, ...extra });
             const base = original[i].map(b => record(state.nodes.get(b.id), b.inside ? { inside: [b.inside] } : {})), nested = [];

@@ -1,6 +1,6 @@
 {
-  "step": "16d: eval done (91/87, below 103/114); wait for the owner's Q7 (Purpose text) and Q8 (next: free dev check of duplicate-text and template-mismatch mechanisms / stop 16d / pause)",
-  "at": "2026-12-17T07:20:18.210490+00:00",
-  "decision_digest": "604cd6f580b2a91d7d955c9a37540eac02a3d7a6bf12f372774bfeed16b69925",
+  "step": "16d: review 28 applied (records); journal entry 20 catch-up; wait for the owner's Q7 (Purpose text) and Q9 (replaces Q8: free template-coverage + duplication-cause study on tuning sites and H2 audit on eval turns / close 16d / pause)",
+  "at": "2026-12-18T01:54:07.024737+00:00",
+  "decision_digest": "de4233fad8f96d6e4db92e8324e912eaf22be363b5c2c9477de0418e8871d8a5",
   "done": false
 }

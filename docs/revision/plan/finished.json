@@ -299,7 +299,7 @@
   "result": [
    "eval learning-page discovery + capture",
    "finished",
-   "273 capture lines, 4 refused/404; leak guard (furniture-stripped) dropped 12; 194 learning pages (37 sites x5, Pimoroni 4, Django 3, Logitech 2); pack synced"
+   "273 capture lines, 4 refused/404; leak guard (furniture-stripped) dropped 11 (was misstated as 12; corrected 2026-12-18); 194 learning pages (37 sites x5, Pimoroni 4, Django 3, Logitech 2); pack synced"
   ],
   "acknowledged": true
  },
@@ -311,7 +311,7 @@
   "result": [
    "eval dry run selfcheck13",
    "finished",
-   "3/3 accepted, 0 cost; learning pages 5/2/3 as in the manifest"
+   "3/3 accepted, 0 cost; learning pages 5/2/3 as in the manifest; configurations tested: 5, 2 and 3 learning pages (the 4-page case, Pimoroni eval-24, was not dry-run; it ran first in the paid eval, accepted) [corrected 2026-12-18, review 28]"
   ],
   "acknowledged": true
  },

@@ -24,11 +24,12 @@ None. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 
-- Highest question number used: Q9.
+- Highest question number used: Q10.
+- 2026-12-18 Q7 and Q9 WITHDRAWN (owner: 'i don't feel your question is approperate'); answered instead: which agent failures are fixable, take on H1/H2. OPEN Q10: start free fixes 1 (self-check tests its own advice; last-turn changes checked) and 2 (content outside regions finding; prices not masked as phone numbers), replay on saved runs, no model calls.
 - ANSWERED 2026-12-17 Q5 A (eval run done: selfcheck13 alone usable 91/120, pass 87/120, $2.40, ledger $13.30 of $14; see milestones.json 16d evidence) and Q6 A (premise wrong, nothing applied).
-- OPEN Q7 (Replaces Q6): add the GOAL.md 16d done-means bullet above History in PLAN.md Purpose, with the budget phrase updated to the $14 cap (exact text shown in the report) A rec / B leave Purpose (GOAL.md already lists 16d first). Codex reading of the earlier draft: blocking = adds rather than moves; provenance wording. Draft scratchpad q6/.
+- WITHDRAWN Q7 (Replaces Q6): add the GOAL.md 16d done-means bullet above History in PLAN.md Purpose, with the budget phrase updated to the $14 cap (exact text shown in the report) A rec / B leave Purpose (GOAL.md already lists 16d first). Codex reading of the earlier draft: blocking = adds rather than moves; provenance wording. Draft scratchpad q6/.
 - REPLACED Q8 by Q9 (review 28: Q8 A repeated the ruled-out learning-page duplication audit; its cost premise was wrong: a 10-site tuning trial ~$0.30 fits the $0.70).
-- OPEN Q9 (Replaces Q8): next for 16d: A free template-coverage + duplication-cause study on the 22 tuning sites and H2 audit on saved eval turns, then one lever with cost (rec) / B close 16d at this result and use agent + clean-up for milestone 17 (needs the owner's acceptance of the missed target and the changed approach) / C pause.
+- WITHDRAWN Q9 (Replaces Q8): next for 16d: A free template-coverage + duplication-cause study on the 22 tuning sites and H2 audit on saved eval turns, then one lever with cost (rec) / B close 16d at this result and use agent + clean-up for milestone 17 (needs the owner's acceptance of the missed target and the changed approach) / C pause.
 - Correction sent in the report: '$14 under Q3 A' was wrong; cap $13, $10.90 spent.
 - Q4 WITHDRAWN (owner 2026-12-17: duplicate of Q3; plans aim at the target, smallest trial first; state cost when over approval; never plan to use up the budget).
 - Q3 (2026-12-17): the owner replied 'Q3: A', but Q3 had already been REPLACED by Q4 (its two fixes failed the free test), so that reply is no approval (rule: an answer to a replaced question approves nothing). The last unambiguous cap is $13 (Q1 A), $10.90 spent, $2.10 left; nothing has been spent under the disputed reading. Any spend beyond $13 needs a new question; the 40-site eval (~$2.0) needs its own OK. (Correction per review 2026-12-17-26.)

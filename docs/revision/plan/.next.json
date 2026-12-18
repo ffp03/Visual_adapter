@@ -1,6 +1,6 @@
 {
-  "step": "16d: failure detail for the owner (duplicates, content/price sent; order 3 not traced); wait for Q7 and Q9",
-  "at": "2026-12-18T08:29:57.614848+00:00",
-  "decision_digest": "fc14cd911d874b3ac9f9882351058b45865d8509fcd3968e75cce99cd6f4c326",
+  "step": "16d: owner asked which agent failures are fixable and the take on H1/H2 (answered); Q7/Q9 withdrawn; wait for Q10 (free fixes 1-2)",
+  "at": "2026-12-18T09:09:32.708216+00:00",
+  "decision_digest": "8d367ed6975380625ad184d307527ae687b4a26e6430be1360417cd8bb7586a4",
   "done": false
 }

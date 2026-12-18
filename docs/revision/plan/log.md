@@ -181,3 +181,4 @@
 - 2026-12-18T08:22:29.253407+00:00 Next: 16d: repeated-text detail sent (owner asked 2026-12-18); next on request: explain the other failure groups (reading-labelled clutter, unseen clutter, title/content/price/order); wait for Q7 and Q9
 - 2026-12-18T08:29:57.614848+00:00 Next: 16d: failure detail for the owner (duplicates, content/price sent; order 3 not traced); wait for Q7 and Q9
 - 2026-12-18T08:29:57Z owner 'you pick the next one': content/price failures traced (Adafruit, NPS, Vue, Svelte); shift 28 wrap.
+- 2026-12-18T09:09:32.708216+00:00 Next: 16d: owner asked which agent failures are fixable and the take on H1/H2 (answered); Q7/Q9 withdrawn; wait for Q10 (free fixes 1-2)

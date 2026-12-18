@@ -183,3 +183,4 @@
 - 2026-12-18T08:29:57Z owner 'you pick the next one': content/price failures traced (Adafruit, NPS, Vue, Svelte); shift 28 wrap.
 - 2026-12-18T09:09:32.708216+00:00 Next: 16d: owner asked which agent failures are fixable and the take on H1/H2 (answered); Q7/Q9 withdrawn; wait for Q10 (free fixes 1-2)
 - 2026-12-18T09:37:00.905083+00:00 Next: 16d Q10: build self-check fixes 1-2 (advice tested, last-turn check, content-outside-regions finding, price masking) and replay on saved runs
+- 2026-12-18T11:32:41.153110+00:00 Next: 16d Q10 done (selfcheck14 replay reported); wait for Q11

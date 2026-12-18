@@ -94,3 +94,9 @@
 - **Report order (shift 28).** The eval report opened with the scores, against the owner's direction to lead with mechanisms (input, self-check use, effect); corrected in the following report.
 - **Q8 repeated a ruled-out approach (shift 28).** Q8 A proposed checking whether learning-page previews show the duplicated text; the 30-site audit (shift 26) already ruled that out (fires on passing sites, misses failing ones). Q8 replaced by Q9.
 - **Capture accounting (shift 27).** The leak guard dropped 11 candidates, not 12 (chosen-eval.json). The dry run tested 5, 2 and 3 learning pages, not 4. Pack sync by manifest page IDs failed (r1/r2 sourceFile under p1/p2) and was fixed by syncing sourceFile directories.
+
+## 2026-12-18 selfcheck14 (owner Q10)
+- Built by Codex (commit 6beefde; wording fix 9b518ef): tested reveal advice, reveal-repeats-text, repeated characters in final selection, content-outside-regions, price-preserving cues. No-model replay on all 70 saved runs (ld; 3 heavy dev sites needed a 24 GB heap).
+- Fix 1 rested on a wrong diagnosis: FastAPI's repetition is alternative code versions in closed <details>, identical with or without the reveal. Codex's repetition measure counts visible text only, while the scorer counts all output text, so reveals barely change the scored repetition. Result: fires only on passing sites; selection changes no gain, eval-24 worse.
+- Fix 2 works where the loss is visible on learning pages (Adafruit: price block flagged, price shown as $12.50), with no false alarm at the final rule on passing sites; most content/price losses are held-out-only.
+- Lesson: verify a causal attribution by the counterfactual render (with/without the change) before building on it.

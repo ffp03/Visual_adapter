@@ -1,6 +1,6 @@
 {
-  "step": "16d Q10: build self-check fixes 1-2 (advice tested, last-turn check, content-outside-regions finding, price masking) and replay on saved runs",
-  "at": "2026-12-18T09:37:00.905083+00:00",
+  "step": "16d Q10 done (selfcheck14 replay reported); wait for Q11",
+  "at": "2026-12-18T11:32:41.153110+00:00",
   "decision_digest": "02ba9d56363e223bb5f64f983ef8917a0b6e8b1dacb75279655fe0f22263903b",
   "done": false
 }

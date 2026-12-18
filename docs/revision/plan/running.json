@@ -1,8 +1,1 @@
-[
-  {
-    "what": "selfcheck14 no-model replay on 68 saved site runs (ld 310627), started 10:14 UTC 2026-12-18",
-    "check": "ld jobs | grep 310627",
-    "on_result": "summarise new findings on passing vs failing runs and selection changes; score held-out s13sel vs s14sel where they differ (diag-in h2a-after style); report to the owner",
-    "id": "140bc5c1bf5d4e9894357f629b202c3b"
-  }
-]
+[]

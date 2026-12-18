@@ -10,7 +10,7 @@
   - EVAL 2026-12-17 (owner Q5 A): selfcheck13 alone usable 91/120, pass 87/120 (targets 103/114 not met); $2.40; budget cap $14, $13.30 spent, $0.70 left. Mechanisms and attribution limits: milestones.json 16d evidence; stage/diag-sc13eval/diag.txt.
   - Ruled out (do not re-propose): use-time exclude guard; repetition and sparse-box tie-breakers (signal audit); learning-page output repetition as a self-check signal (30-site dup audit, shift 26); per-site patches.
   - Failure detail traced 2026-12-18 (owner asked): duplicates 9 and content/price 6 (see milestones 16d evidence). New general flaws found: [CORRECTED 2026-12-18 by replay: FastAPI repetition is alternative code versions in closed <details>, present with or without the reveal; not the self-check's advice]; self-check silent on content-labelled blocks outside regions (Adafruit price); de-identification masks prices as '$[phone]' in the agent's input. Order fails (3) not traced.
-  - [ ] Q10 (owner yes 2026-12-18): selfcheck14 built (commit 6beefde); replay 2 sites done (Adafruit finding fires with price; FastAPI unchanged, cause corrected); 68-site replay running (ld, diag-out-sc14b) for false alarms. Then report to the owner; a paid trial needs the owner's OK.
+  - [ ] Q10 (owner yes 2026-12-18): selfcheck14 built (commit 6beefde); replay 2 sites done (Adafruit finding fires with price; FastAPI unchanged, cause corrected); replay done on all 70 runs (see milestones 16d evidence: fix 2 precise but catches 1 of 7 content/price sites; fix 1 fires only on passing sites and made eval-24 worse). Reported; OPEN Q11 (next step).
 - [ ] (superseded by Q10) NEXT (after the owner's Q9): free study on the 22 tuning sites' saved runs: (a) template coverage: does a held-out page whose template features (title placement, price block, list layout, section order) are absent from all 5 learning pages predict its failure, and can the agent's tools see that difference; (b) duplication causes on held-out pages (which element, revealed tabs or widgets absent from learning pages), not learning-page repetition; (c) H2 audit extended to the saved eval turns (advice right? taken? did it change the outcome?). Then one lever with its cost; smallest paid trial = 10 new tuning sites (~$0.30, fits $0.70 but still needs the owner's OK).
 
 
@@ -25,7 +25,7 @@ None. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 
-- Highest question number used: Q10.
+- Highest question number used: Q11.
 - 2026-12-18 Q7 and Q9 WITHDRAWN (owner: 'i don't feel your question is approperate'); answered instead: which agent failures are fixable, take on H1/H2. OPEN Q10: start free fixes 1 (self-check tests its own advice; last-turn changes checked) and 2 (content outside regions finding; prices not masked as phone numbers), replay on saved runs, no model calls.
 - ANSWERED 2026-12-17 Q5 A (eval run done: selfcheck13 alone usable 91/120, pass 87/120, $2.40, ledger $13.30 of $14; see milestones.json 16d evidence) and Q6 A (premise wrong, nothing applied).
 - WITHDRAWN Q7 (Replaces Q6): add the GOAL.md 16d done-means bullet above History in PLAN.md Purpose, with the budget phrase updated to the $14 cap (exact text shown in the report) A rec / B leave Purpose (GOAL.md already lists 16d first). Codex reading of the earlier draft: blocking = adds rather than moves; provenance wording. Draft scratchpad q6/.

@@ -5,11 +5,17 @@ const { priceCue } = require('./price-cues.cjs');
 const { SelfCheck13Views, READ13_PROMPT, SELFCHECK13_GUIDANCE } = require('./self-check13.cjs');
 
 const READ14_PROMPT = READ13_PROMPT;
-const SELFCHECK14_GUIDANCE = SELFCHECK13_GUIDANCE
+// 2026-12-19 (owner Q11 A): the repetition parts (reveal-repeats-text, tested reveal hints, repeated
+// characters in final selection) are switched off. The no-model replay on 70 saved runs (2026-12-18)
+// showed they rested on a wrong diagnosis (FastAPI repeats the same with or without the reveal; the
+// measure counts visible text while the scorer counts all output text), fired only on passing sites
+// and made eval-24 worse. They stay available for tests through repetitionChecks.
+const CONTENT_OUTSIDE = '\ncontent-outside-regions: multiple readings agree you missed visible content. Verify the cue and add a region or widen one to include it.';
+const SELFCHECK14_REPETITION_GUIDANCE = SELFCHECK13_GUIDANCE
     .replace('reveal it if it is content.', 'use only tested hints for content and preview any reveal.')
     .replace('retained clutter and missing', 'retained clutter, repeated text and missing') +
-    '\nreveal-repeats-text: this reveal adds repeated text. Drop it or target only the missing block.' +
-    '\ncontent-outside-regions: multiple readings agree you missed visible content. Verify the cue and add a region or widen one to include it.';
+    '\nreveal-repeats-text: this reveal adds repeated text. Drop it or target only the missing block.' + CONTENT_OUTSIDE;
+const SELFCHECK14_GUIDANCE = SELFCHECK13_GUIDANCE + CONTENT_OUTSIDE;
 
 const SHINGLE = 8, REPEAT_LIMIT = 200, REVEAL_FACTOR = 3;
 const MIN_PAGES = 2, MIN_CHARACTERS = 40;
@@ -71,7 +77,8 @@ function measure(output) {
 
 class SelfCheck14Views extends SelfCheck13Views {
     get readPrompt() { return READ14_PROMPT; }
-    get skipRevealed() { return true; }
+    get repetitionChecks() { return false; }
+    get skipRevealed() { return this.repetitionChecks; }
     priceCue(value) { return priceCue(value); }
     redactCue(value) { return this.priceCue(value).text; }
     // Frozen outline.cjs calls cue for outlines, queries, baselines and previews.
@@ -100,7 +107,7 @@ class SelfCheck14Views extends SelfCheck13Views {
         const check = super.readingCheck(i, rule, rendered);
         if (output && check.summary) {
             const stats = measure(output);
-            check.summary.repeatedCharactersInOutput = stats.repeated;
+            if (this.repetitionChecks) check.summary.repeatedCharactersInOutput = stats.repeated;
             this.measures.set(check, stats);
         }
         return check;
@@ -112,6 +119,7 @@ class SelfCheck14Views extends SelfCheck13Views {
         const cache = new Map(), current = this.pages.map((_, i) => this.measures.get(checks[i]));
         const baseline = i => current[i] ??= measure(v3.render(this.pages[i], rule));
         this.outsideRegions(rule, checks, findings, matches, baseline);
+        if (!this.repetitionChecks) return;
         const probe = (selector, adding) => {
             if (cache.has(selector)) return cache.get(selector);
             const reveal = adding ? [...rule.reveal, selector] : rule.reveal.filter(s => s !== selector);
@@ -210,4 +218,4 @@ class SelfCheck14Views extends SelfCheck13Views {
     }
 }
 
-module.exports = { SelfCheck14Views, READ14_PROMPT, SELFCHECK14_GUIDANCE, repeatedCharacters };
+module.exports = { SELFCHECK14_REPETITION_GUIDANCE, SelfCheck14Views, READ14_PROMPT, SELFCHECK14_GUIDANCE, repeatedCharacters };

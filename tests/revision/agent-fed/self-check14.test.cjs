@@ -6,7 +6,7 @@ const { JSDOM } = require('jsdom');
 const { runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
 const { prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { SelfCheck13Views } = require('../../../backend/agent-fed/self-check13.cjs');
-const { SelfCheck14Views, READ14_PROMPT, SELFCHECK14_GUIDANCE, repeatedCharacters } = require('../../../backend/agent-fed/self-check14.cjs');
+const { SelfCheck14Views, READ14_PROMPT, SELFCHECK14_GUIDANCE, SELFCHECK14_REPETITION_GUIDANCE, repeatedCharacters } = require('../../../backend/agent-fed/self-check14.cjs');
 
 const seed = () => ({ P0: { ok: true, html: '<main class="story"></main>' }, P1: { ok: false, html: '' } });
 const prose = Array.from({ length: 90 }, (_, i) => 'detail' + i).join(' ');
@@ -26,6 +26,8 @@ function docs(t, extra = '', count = 2) {
     t.after(() => doms.forEach(d => d.window.close()));
     return doms.map(d => d.window.document);
 }
+// 2026-12-19 (owner Q11 A): repetition parts are off by default; their tests use this subclass.
+class Rep14 extends SelfCheck14Views { get repetitionChecks() { return true; } }
 function labelled(pages, Views = SelfCheck14Views, decide = () => 'content') {
     const v = new Views(pages, { check: 'output', baselines: pages.map(seed) });
     v.blockLists.forEach((blocks, i) => v.setLabels(i, Object.fromEntries(blocks.map(b => [b.id, decide(b, i)]))));
@@ -59,7 +61,7 @@ test('eight-word shingles count only the repeated words, once even across overla
 });
 
 test('a broad tab reveal gets no hint and only the offending selector gets a fix', t => {
-    const v = labelled(docs(t, tabs));
+    const v = labelled(docs(t, tabs), Rep14);
     const before = v.preview(rule());
     assert.ok(before.accepted);
     assert.ok(before.pages.every(p => p.readingCheck.summary.repeatedCharactersInOutput === 0));
@@ -95,21 +97,22 @@ test('final-selection rejects an unpreviewed last-turn reveal that repeats code'
         return { content: JSON.stringify(actions.shift()) };
     } };
     const result = await runLoop({ pages, pageCount: pages.length, runner, ledger, check: 'output', baselines: pages.map(seed),
-        viewsClass: SelfCheck14Views, selfcheck6: true, selectChecked: true, prepare: prepareReading, maxTurns: 1 });
+        viewsClass: Rep14, selfcheck6: true, selectChecked: true, prepare: prepareReading, maxTurns: 1 });
     assert.deepEqual(result.rule, best);
     const last = result.history.at(-1);
     assert.equal(last.action, 'final-selection');
     assert.equal(last.chosen, 'earlier');
     assert.equal(last.errors.submitted, 2 * example.replace(/ /g, '').length);
     assert.equal(last.errors.earlier[0].error, 0);
-    assert.match(SELFCHECK14_GUIDANCE, /reveal-repeats-text/);
+    assert.match(SELFCHECK14_REPETITION_GUIDANCE, /reveal-repeats-text/);
+    assert.doesNotMatch(SELFCHECK14_GUIDANCE, /reveal-repeats-text/);
     assert.match(SELFCHECK14_GUIDANCE, /content-outside-regions/);
 });
 
 test('a narrow reveal survives when a wider hint exposes too much unrelated text', t => {
     const html = '<section><div hidden class="panel short">This text explains the options for the current example.</div>' +
         '<div hidden class="panel">A much longer unrelated panel with entirely different information about other features and how to choose between them.</div></section>';
-    const v = labelled(docs(t, html));
+    const v = labelled(docs(t, html), Rep14);
     const finding = v.preview(rule()).selfCheck.findings.find(f => f.kind === 'hidden-in-region');
     const item = finding.items.find(x => x.cue.startsWith('This text'));
     assert.equal(item.advice, 'reveal');
@@ -151,7 +154,7 @@ test('hidden, excluded, isolated, disputed or too-short omissions are not outsid
 });
 
 test('passing pages have no new findings even with naturally repeated prose', t => {
-    const v = labelled(docs(t, '<section>' + (example + ' ').repeat(4) + '</section>'));
+    const v = labelled(docs(t, '<section>' + (example + ' ').repeat(4) + '</section>'), Rep14);
     const result = v.preview(rule());
     assert.ok(result.pages.every(p => p.readingCheck.summary.repeatedCharactersInOutput > 200));
     assert.deepEqual(result.selfCheck, { findings: [], counts: {}, fix: 0 });
@@ -210,11 +213,11 @@ test('dry selfcheck14 uses the recaptured pages and records its own guidance and
     assert.deepEqual(trial.learningPages, ids);
     assert.equal(trial.promptHash, hash(SYSTEM_PROMPT + SELFCHECK14_GUIDANCE));
     assert.equal(trial.history.at(-1).action, 'final-selection');
-    assert.deepEqual(trial.readingCheckAtSubmit.map(c => c.summary.repeatedCharactersInOutput), [0, 0, 0]);
+    assert.deepEqual(trial.readingCheckAtSubmit.map(c => c.summary.repeatedCharactersInOutput), [undefined, undefined, undefined]);
 });
 
 test('the reveal size limit accepts exactly three times the flagged text', t => {
-    const v = labelled(docs(t, '<div class="extra" hidden>Check the optional parameters before saving the file.</div>', 3));
+    const v = labelled(docs(t, '<div class="extra" hidden>Check the optional parameters before saving the file.</div>', 3), Rep14);
     const check = v.preview(rule()).selfCheck;
     const hidden = check.findings.filter(f => f.kind === 'hidden-in-region');
     assert.equal(hidden.length, 3);
@@ -234,4 +237,11 @@ test('the outside-region minimum includes 40 characters across two pages, for an
         assert.equal(finding.characters, 40);
         assert.equal(finding.hasPrice, false);
     }
+});
+
+test('by default (Q11 A) a broad reveal gets no repetition finding, no hint change and no repeated count', t => {
+    const v = labelled(docs(t, tabs));
+    const result = v.preview({ ...rule(), reveal: ['.md-code__content'] });
+    assert.ok(result.pages.every(p => p.readingCheck.summary.repeatedCharactersInOutput === undefined));
+    assert.ok(!result.selfCheck.findings.some(f => f.kind === 'reveal-repeats-text'));
 });

@@ -1,6 +1,6 @@
 {
-  "step": "16d Q10 done (selfcheck14 replay reported); wait for Q11",
-  "at": "2026-12-18T11:32:41.153110+00:00",
-  "decision_digest": "02ba9d56363e223bb5f64f983ef8917a0b6e8b1dacb75279655fe0f22263903b",
+  "step": "16d Q11 A: free auto-add-region test (Adafruit) and page-type coverage study (12 never-seen pages); fix 1 switched off",
+  "at": "2026-12-19T01:50:03.413266+00:00",
+  "decision_digest": "c8a91ec83bccb12de807a118579dc90e05ea1c2cf7f65116e4f86b07f759b4da",
   "done": false
 }

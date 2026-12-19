@@ -368,5 +368,17 @@
       "fires on 8 sites, true on eval-12/eval-38; refined rule fires only on those 2 (post hoc); counterfactual ld 310706/310708: eval-38 3/3 pass without .breadcrumb; eval-12 blocked by the frozen executor (role=banner)"
     ],
     "acknowledged": true
+  },
+  {
+    "what": "Hard-coding attempts (owner 2026-12-19, free replays). DONE: A1 blind prune (eval 89/93 pass/usable vs base 87/91, dev 80/82 vs 82/83; data-hc-a1m-scores), A2 generalise (no held-out page moved; data-hc-a2-scores), A4 guarded prune (eval 88/92, dev 82/83, 50 of 144 single-page selectors dropped; data-hc-a4-scores). RUNNING: A3 proportional-presence dev replay ld 310828 -> bg chain a3-merge.sh -> hc-score a3 (eval half: prop changes selection on 2/40 sites, eval-24 and eval-27); A5 = A4 then A2 generalise (generalize.cjs START_RULES=rules-a4.jsonl POLICY=P4-a5both) ld 310841/310842 -> rules-a5.jsonl -> render diag-out-a5 -> hc-score a5 (bg chain)",
+    "check": "ld jobs | grep -E \"hc-a3|hc-a5|hc-score-a[35]\"",
+    "on_result": "per-page diff (stage hc-diff.py data-hc-cmp P4-base <pol>), selector counts; report to owner mechanisms first; record in milestones 16d evidence 'HARD-CODING RESULTS'",
+    "id": "833b6788a3ff4a94a39fe5af41f85adb",
+    "result": [
+      "hard-coding attempts A1-A5",
+      "finished",
+      "A4/A5 guarded prune: eval 88/92 vs 87/91, dev unchanged, selectors 721->671, one-page share 20%->14%; A1 net zero; A2, A3 no gain"
+    ],
+    "acknowledged": true
   }
 ]

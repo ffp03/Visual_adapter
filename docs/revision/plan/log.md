@@ -190,3 +190,5 @@
 - 2026-12-19T02:29:41.071788+00:00 Next: 16d: waiting for owner Q12/Q13 after Q11 A results (title check, Adafruit auto-add, page-type study)
 - 2026-12-19T13:08:05.697912+00:00 Next: 16d hard-coding audit (owner 2026-12-19): (1) our code, (2) agent rules; then up to 5 attempts to reduce it, measured on held-out pages
 - 2026-12-19T13:28:14.244513+00:00 Next: 16d hard-coding attempts: read A1/A2/A3 scores (running.json), decide A4/A5, report to owner
+- 2026-12-19T15:15:02.836327+00:00 done: 16d hard-coding attempts A1-A5 (free): A5 guarded prune+widen best, eval 88/92 vs 87/91, selectors 721->671
+- 2026-12-19T15:15:03.030996+00:00 Next: 16d: waiting for owner Q14 (adopt A5), Q12, Q13 after the hard-coding report

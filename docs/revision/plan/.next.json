@@ -1,6 +1,6 @@
 {
-  "step": "16d hard-coding attempts: read A1/A2/A3 scores (running.json), decide A4/A5, report to owner",
-  "at": "2026-12-19T13:28:14.244513+00:00",
+  "step": "16d: waiting for owner Q14 (adopt A5), Q12, Q13 after the hard-coding report",
+  "at": "2026-12-19T15:15:03.030996+00:00",
   "decision_digest": "5bff1fec12e8c589dc63befe58e86fd0bb00f5e166ca3093ce63178890050373",
   "done": false
 }

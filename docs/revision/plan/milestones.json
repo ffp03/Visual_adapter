@@ -1,220 +1,220 @@
 {
- "task": "aiipcc69233-revision",
- "milestones": [
-  {
-   "id": "1",
-   "title": "Pilot design spec (rule format v3, agent loop, gate, measures, reference format, de-identification)",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Summary shown to the user in chat",
-   "evidence": "docs/revision/DESIGN-2026-11.md; user 2026-11-20: continue without stopping"
-  },
-  {
-   "id": "2",
-   "title": "Pilot corpus 4 sites x 5 pages with independent references, baselines scored",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Table in chat: does the ceiling reproduce",
-   "evidence": "Superseded by the 12 development sites (REVISION-PROGRESS.md 2026-11-21 blocks)"
-  },
-  {
-   "id": "3",
-   "title": "Agent loop prototype on the pilot",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Per-page comparison against reader and Readability in chat",
-   "evidence": "Tuning runs 1-7 on development sites, 2026-11-21"
-  },
-  {
-   "id": "4",
-   "title": "Full corpus 40 x 5 captured, references drafted, ~20% audit sample",
-   "status": "blocked",
-   "owner_checks": true,
-   "check": "Audit sample passed by user/Randy",
-   "evidence": "Corpus and references done (WP-A3b, WP-A4); audit not done, waits for user/Randy; paper states references are unaudited"
-  },
-  {
-   "id": "5",
-   "title": "Extension changes (v3 rules and checks, minimized de-identified input, consent/disclosure, fallback)",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Project and browser tests pass; Codex review findings resolved",
-   "evidence": "Committed with the freeze v5/v6 code (c48c870, 928eec8); owner A 2026-11-23: extension and runtime use the evaluated output-only check and prompt (66dcb78; 166/166 agent+eval checks, browser test pass)"
-  },
-  {
-   "id": "6",
-   "title": "Full rerun with all comparators, ablations and models",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Complete accounting, every attempt counted, site-clustered intervals",
-   "evidence": "Freeze v5 evaluation 2026-11-22; audit review-audit-v5.json 0 problems"
-  },
-  {
-   "id": "7",
-   "title": "Sanitized export to the paper project plus result summary",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Summary in chat or a Google Doc",
-   "evidence": "Paper repo inputs/results/2026-11-22-revision-evaluation; v5 results Doc 2026-11-22"
-  },
-  {
-   "id": "8",
-   "title": "Fix DeepSeek thinking output cap and gate refusing clutter removals",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Tests pass; dev sites re-scored",
-   "evidence": "2026-11-22 21:20 UTC: 117 requests, 0 output-limit; P4-on 44.4 vs P1 19.4 on 12 dev sites"
-  },
-  {
-   "id": "9",
-   "title": "Find and fix why the agent misses remaining clutter",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Before/after table on development sites",
-   "evidence": "2026-11-23 user A; guidance-m9.txt; estimate-m9.txt clutter 6.7 -> 4.9"
-  },
-  {
-   "id": "10",
-   "title": "Rerun P4 on the 40 evaluation sites with the fixes (freeze v6)",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Table vs P1/P0 with site-clustered intervals",
-   "evidence": "2026-11-23 07:50 UTC freeze v6 5ae6dac2: page pass AI 45.8, P1 27.5, P0 24.2; AI-P1 +18.3 [+3.3, +32.5]; export commit 62f95b0"
-  },
-  {
-   "id": "10b",
-   "title": "Local model and Codex on the v6 code",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Paired results vs P4-on/P1/P0 in the export",
-   "evidence": "2026-11-23 14:50 UTC: local 41.7 (40 sites), Codex 43.3 (10 sites); export 017fcc2"
-  },
-  {
-   "id": "11",
-   "title": "Response plan: each reviewer point -> change + evidence, in a Google Doc",
-   "status": "done",
-   "owner_checks": true,
-   "check": "User reads the Doc",
-   "evidence": "Doc 1l_5S7kZ6x1CFMEHjQtfhFM1JO1jzhTTuKjfSDeYkH30 (response-plan.json); user answered self-citations B"
-  },
-  {
-   "id": "12",
-   "title": "Revised manuscript sources (paper repo drafts/*.md)",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Every number traced to an export; Codex claim review",
-   "evidence": "2026-11-23 18:15 UTC: paper repo e4e38f7, e0a0db9; artifacts/number-trace-2026-11-23.md; claim review 31 findings acted on (claim-review-m12)"
-  },
-  {
-   "id": "13",
-   "title": "Word/PDF in the VDE template (<= 7 pages, anonymous) plus response letter",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Rendered pages inspected; user checks; submission stays with the user/Kevin",
-   "evidence": "Built 2026-11-23 18:30 UTC, paper repo 92808ee: drafts/aiipcc2026_revision1.docx/.pdf, 7 pages, anonymous, all pages inspected; response letter Doc 1iRwIXp6LfCW6ug9nZDCKvfx1yboKfyrZ0LK4VaF_yh0. Waiting for the user check. It6 2026-11-23 19:16 UTC (owner A, Section 4.2 and limitation 6): paper repo f68aaee, 7 pages. Owner 2026-12-12: \"the publication is done\".",
-   "read": [
-    "REVISION-PROGRESS.md / START HERE (milestone 13)",
-    "paper repo tools/manuscript-v4/README.md",
-    "paper repo TASK-023-PROGRESS.md"
-   ]
-  },
-  {
-   "id": "14",
-   "title": "Fifteen held-out pages judged by eye (original page vs AI rule vs basic reader): verdict, failure kind, scorer agreement; posted in a Google Doc",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Doc lists all 15 with screenshots/excerpts and verdicts; owner checks in from time to time",
-   "evidence": "2026-12-13 ~05:40 UTC: 15 pages judged (workspace/revision/analysis/2026-12-12-judge/judgements.md, dossier.cjs, dossiers/); journal Doc entries 1-2 https://docs.google.com/document/d/1YNVje5gTxsAl-jUJPVwqNtH70ngtr70WoAie8vTz418/edit. Rule: good 6, acceptable 3, leaning wrong 4, wrong 1, no rule 1; scorer disagrees on 6 of 15.",
-   "read": [
-    "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
-    "workspace/revision/analysis/2026-12-12-judge/"
-   ]
-  },
-  {
-   "id": "15",
-   "title": "Correctness defined per page type from the judgements; scorer fixed (clutter count) and checked against the 15 verdicts",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Scorer verdict agrees with the human verdict on the 15 pages, disagreements explained",
-   "evidence": "2026-12-12: scorer v2 tests/revision/eval/score-v2.cjs (+16 tests in score-v2.test.cjs; frozen score.cjs unchanged); correctness per page type workspace/revision/analysis/2026-12-12-scorer-v2/CORRECTNESS.md. Agreement with eye on the 14 judged pages with a rule: v2 12/14 (Pimoroni order+clutter, ScienceDaily citation labelled clutter), frozen 6/14; blind 8 new pages 8/8 incl. band. Codex review: 10 findings, 7 fixed with tests, 3 recorded limits (5 segmentation-dependent repetition, 9 price-rule wording, 8 presence rules inherited from v1, partly fixed), verdicts unchanged (codex-review-findings.md, journal-entry-3.txt). Usable 75.8 counts AI rules' own output; 15% band chosen after the first sample. Rescore 510 rows via ld: usable AI 75.8 / local 54.2 / P1 41.7 / P0 39.2 (AI-P1 +34.2 [+17.5,+50.0]); clean AI 55.8. Journal entry 3 posted.",
-   "read": [
-    "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
-    "workspace/revision/analysis/2026-12-12-judge/"
-   ]
-  },
-  {
-   "id": "16",
-   "title": "Rule improvements by failure kind, measured on the 40 evaluation sites with the fixed scorer and spot-checked by eye",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Pass rate and by-eye checks before/after on the same pages; model calls only within authorization",
-   "evidence": "2026-12-12: post-process clean-up extension/cleanup-v1.js (cleanup-v1-2026-12-12c; parts hidden copies, placeholders, widgets, marked, related, duplicates; guards h1/price/half text), 26 tests tests/revision/extension/cleanup-v1.test.cjs; not yet wired into the extension. No model calls. Scorer v2 on 120 held-out pages (ld, stage workspace/revision/analysis/2026-12-12-clutter/stage confirm-c-P4-*/ and per-part final-P4-*/): AI rule usable 78.3->85.8, clean 58.3->68.3, mean clutter .082->.042, 9 fixed/0 broken; local model usable 57.5->64.2, clean 49.2->52.5, clutter .144->.086, 8 fixed/0 broken; no title or price lost; 4 pages lose 0.6-3.9% content (all >=.96, explained). By eye 15 pages: removals clutter except weather tabs and a forum link in a sentence (both fixed) and NASA CTA link (borderline). Codex review 12 findings, 11 fixed (speed open: 23 s on CDC eval-01-p4 in jsdom). Journal entry 4 posted (j4.txt in analysis folder). Denominator: the 78.3 starting point includes basic-reader output where no rule produced output.",
-   "read": [
-    "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
-    "workspace/revision/analysis/2026-12-12-judge/"
-   ]
-  },
-  {
-   "id": "16b",
-   "title": "Agent-fed rule generation: the agent sees flagged candidate blocks and its own trial errors; trial on the development sites",
-   "status": "done",
-   "owner_checks": true,
-   "check": "On the 12 development sites, rules from the fed agent vs today's agent (scorer v2, by eye on changed pages); requests and cost within the approved 300 requests / $2; owner sees the trial before the 40-site run",
-   "evidence": "DONE: six-site pilot (6 of 12 dev sites). OPEN: the registered 12-site scope (owner has not decided). | Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check. Scope: 6 of the registered 12 development sites (budget); owner has not accepted the narrower scope. | Block judging (owner chose a 2026-12-13): trials 1-2 + forum rerun, 43 requests $0.068; 18 held-out pages: usable 17/18, clean 16, clutter .017 (best of all arms; fed 17/13/.029, layout 16/15/.036, ctl 16/11/.047); one fail = dev-08-p4 reference quirk; journal 8, 8b; owner saw the trial and chose 'a' (forum rerun then 16c block judging on the 40 sites). | Qualification (review 2026-12-14-9): the owner saw the trial and approved widening (forum rerun, 40-site run), but the registered 12-site check was not met: 6 dev sites only, scope decision still open. The forum rerun restored the title because the agent labelled it; the automatic h1 fallback was not exercised there (its evidence is the unit test).",
-   "read": [
-    "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
-    "workspace/revision/analysis/2026-12-12-clutter/"
-   ]
-  },
-  {
-   "id": "16c",
-   "title": "Block judging on the 40 evaluation sites (owner 'a' 2026-12-13): agent alone vs agent + clean-up vs block judging (+ clean-up as safety net)",
-   "status": "done",
-   "owner_checks": false,
-   "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
-   "evidence": "RAN: block judging (judge arm, owner \"a\" 2026-12-13), not the fed agent named in the title. | Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators. | 2026-12-13 owner 'a': 16c runs block judging (judge arm) on the 40 sites within the remaining approved requests (172 left; max 4 turns/site). | Result 2026-12-13 (journal 9): block judging on the 40 eval sites (116 req, $0.175; 39/40 rules): alone usable 88/120 clean 68 clutter .087; + clean-up 91/74/.057; today's agent alone 94/70/.082, + clean-up 103/82/.042. Paired usable diff alone vs alone -5.0 pts [-16.7,+6.7], with clean-up -10.0 [-22.5,+1.7] (site-clustered bootstrap). Broken pages by eye: generic layout-class excludes (eval-31), kept context nav box (eval-10), title outside region (eval-38, eval-12), content lost (eval-29, -09, -40). Today's agent + clean-up remains best. Scores stage/m16c-P4-judge, report stage/m16c-report.py, results results/m16c-judge-eval. | Qualifications (review 2026-12-14-9): the arm run was block judging, not the fed agent (owner 'a'); 4-turn cap on eval; 2 sites submitted without page-2 labels; eval-39 had no rule (3 basic-reader fallback rows counted); evaluation pages were exposed during clean-up design. 6 dev sites and a reused dev-11 result limit the claim that a small dev set caused the drop. Page counts recounted 2026-12-14: judging alone vs today's agent alone fixed 8, broke 14 (88 vs 94); with clean-up on both fixed 6, broke 18 (91 vs 103). Denominator: 120 eval pages, rule output incl. basic-reader fallback where no rule; journal 9's '9 fixed, 13 broke' was wrong.",
-   "read": [
-    "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
-    "workspace/revision/analysis/2026-12-12-clutter/"
-   ]
-  },
-  {
-   "id": "16d",
-   "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 22 tuning development sites first (smallest trial on the 10 new ones), confirmed on the 8 check sites",
-   "status": "doing",
-   "owner_checks": true,
-   "check": "Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Targets: >= 103/120 usable and >= 114/120 passing with clutter < 10%. History: Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12).",
-   "evidence": "EVAL 2026-12-17 (owner Q5 A, cap $14): selfcheck13 agent alone on the 40 eval sites (new learning pages: 37 sites 5, Pimoroni 4, Django 3, Logitech 2): usable 91/120, pass 87/120 (targets 103/114: NOT MET); 40/40 rules accepted, 0 fallback; today alone 94/86, today + clean-up 103/97, cross2 alone 88/77; paired vs today alone usable -2.5 [-10.8,+5.8], pass +0.8 [-7.5,+9.2]. 430 requests $2.40, ledger $13.30. Self-check ran at submit on 40/40; 8/40 submitted with fix findings left (target <= 10%); 0 content-loss warnings at submit. 33 failing pages by mechanism: duplicated text in output 9 (eval-02 x3 code tabs, eval-25 x3, eval-09-p4, eval-16-p5, eval-21-p4); clutter the reading labelled content on learning pages 4 (eval-30 x3 results timeline, eval-09-p3); clutter absent from learning pages 5 (eval-10-p4, eval-11-p3, eval-26 x3 at .11-.13); title missing 6 (eval-12 x3, eval-38 x3: held-out pages of another template); content/price lost 6 (eval-14 x3 qty-discount price table, eval-31-p4, eval-36-p5, eval-37-p5); order 3 (eval-19-p5, eval-24-p3/p5). Diagnosis: stage/diag-sc13eval/diag.txt (sc13-eval-diag.cjs). ATTRIBUTION LIMITS (review 28): 'held-out page of another template' is established only for the 6 title pages; the 6 content/price and 3 order fails are not yet checked against the learning pages. CONTENT/PRICE CHECKED 2026-12-18 (scratch dup/lost.cjs on source pages): Adafruit x3 NOT a template difference: qty-discount price table on all 5 learning pages, reading labelled it content, but no region covers it and the self-check had 0 findings (it checks what excludes remove, not content outside regions); learning-page prices appear as '$[phone]' in the agent's input (de-identification masks price digits); video titles excluded via .lyt-playbtn. NPS p4 template difference CONFIRMED: exclude div[class~=park-card] (side promos on article learning pages) removes the park list that is the content of the map/list page. Vue p5: over-broad exclude div.options-api:has(> div.vueschool) removes explanation paragraphs with the ad; one missing code example not explained. Svelte p5: reference counts hover type pop-ups (.twoslash-popover, excluded; reading conflict flagged on c3) as content: reference judgement. Order fails (Pololu p5, Pimoroni p3/p5) not traced. DUPLICATES CHECKED 2026-12-18 (saved outputs + payloads; scratch dup/): FastAPI x3 CAUSED BY THE SELF-CHECK: on the last turn (must submit) it flagged one hidden 47-char line on p1 and advised reveal '.md-code__content', which matches every code block (9-22 per page) incl. hidden tab variants; the agent added it unpreviewed; the final check has no repeated-text finding; tabbed blocks exist on learning pages c3/c4. Logitech x3: feature texts 2-3x (product-info, key-features banner, carousel slides; carousel on r1/r2, repeats there not checked). Quanta p4: every Escher caption twice (wide + small-screen figcaption 's:hidden'; renderer ignores breakpoints; on no learning page). OpenIntro p4: same resource card in two lists. OCaml p5: mostly scorer artefact (sr-only 'post by <name> on <date>' headings repeat across posts; 403-word page). EXPOSURE (eval): held-out URLs informed candidate discovery (URL patterns generalised from each site's 5 corpus URLs, p3-p5 included) and held-out text informed candidate exclusion (leak guard against all 5 corpus pages); the guard's furniture stripping can also remove genuine copied text shared by two corpus pages, so it shows similarity below .2 on the remaining text only. WHY THE EVAL WAS RUN: recommended (Q5 A) as the milestone's next check although H1/H2 were short of target and selfcheck13 had shown little benefit in replay; the report stated the expectation 'most likely below the 114/120 target'. BUDGET: cap $14 (Q5 A), $13.30 spent, $0.70 left; earlier caps ($13 Q1 A, $10, $4.72, $4.42) are history; the 'Q3 A' reply approved nothing. EARLIER: CURRENT (2026-12-17, review 26): best arm selfcheck12 (reading definitions aligned with guideline v2): tuning 22 sites 62/66 pass (selfcheck6 59/66 same pages), check 8 sites 20/24 (= selfcheck6; selfcheck10 20/24 combined after the NHS/CTAN rerun, 14/24 in its first run incl. budget refusals); dev 82/90. EXPOSURE: check sites are not clean confirmation: Godot and DFRobot check failures shaped selfcheck7-10 design (child/data-attribute hints, class-less headings, preview-first) and the label audits included check-site learning pages (dev-18, 25, 28); results kept as measured, disclosed when read as confirmation. cross3: checked on the 8 check sites 17/24 < cross2 18/24 -> not taken to the eval. Earlier eval run: cross2 alone usable 88 / pass 77 (today alone 94 / 86). Q2 A targets (owner 2026-12-17): H1 >= 80% of kept clutter separable with a clean selector: 49% of audited reference-listed kept clutter is seen-separable (+13% own block unseen) -- separability, not correct labelling; H2: final rules checked 22/22, contradictions 0 AT SUBMIT (earlier 26/99 counted opposite advice across all turns: not like-for-like), fix findings left 4/30 (selfcheck13 replay estimate 2/30), content-loss advice right 1 of 4 flags, catches 1 of 9 real losses (truth on recaptured learning pages r1/r2, not held-out) -> not met, bounded by reading labels. Ruled out free 2026-12-17: repetition/sparse-box tie-breakers; learning-page output repetition. Budget: last unambiguous cap $13 (Q1 A), $10.90 spent; Q3 'A' was an answer to a replaced question (no approval). Eval learning pages (Q1 A) being captured (5 per site, leak guard against the 5 corpus pages). Final 40-site eval needs the owner's OK. CORRECTION 2026-12-18 (selfcheck14 no-model replay, owner Q10): FastAPI's repetition was NOT caused by the self-check's reveal advice. The held-out outputs repeat the same characters with and without reveal '.md-code__content' (p3 23,830, p4 3,799, p5 9,152 repeated characters either way); the copies are the 'Other versions and variants' code examples in closed <details> (alternative versions of the same example), which the renderer keeps and the scorer counts as repeated; the readings call them content (excluding 'article details' raised the self-check error). SELFCHECK14 (commit 6beefde, Codex build, 181/181 tests): replay reproduces the saved final choice on eval-02 and eval-14; on Adafruit the new content-outside-regions finding fires (fix) on every checked rule with the price now shown ('$12.50' instead of '$[phone]'), plus 'In stock' and two tab headings; on FastAPI nothing changes (reveal adds no repetition). Remaining 68 runs replaying for false alarms. SELFCHECK14 REPLAY RESULT 2026-12-18 (all 70 saved runs: 40 eval selfcheck13, 30 dev selfcheck12; no model calls; old check reproduces the saved final choice 70/70): content-outside-regions fires at the final rule only on Adafruit (eval-14), 0 of the passing sites; at any turn also dev-20 (passing, 2 turns), eval-16 and eval-36 (failing); catches 1 of 7 content/price-failing sites (the rest lose text only on held-out pages). Fix 1 premise wrong (FastAPI); reveal-repeats-text fires on 5 sites, all passing (dev-09, dev-15, dev-28, eval-06, eval-13); repeated text in final selection changes the choice on 4 sites (dev-09, dev-28, eval-06, eval-24): scored 3: dev-28 and eval-06 identical, eval-24 worse (clutter .07/.04/.06 -> .18/.09/.14, pass count unchanged). Best case if the agent acts on the new finding: Adafruit 3 pages, 87 -> 90/120.",
-   "read": [
-    "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
-    ".research/personal/findings/llm-web-extraction-rule-induction/"
-   ]
-  },
-  {
-   "id": "16e",
-   "title": "Development set grown to the evaluation mix: 18 new sites (30 in all) matching the 40 evaluation sites' page types, 5 pages each, references drafted blind and lint-clean; 8 new sites held aside as a check set; today's agent and cross2 scored on it",
-   "status": "done",
-   "owner_checks": true,
-   "check": "Owner 2026-12-15: \"grow the dev set to match the eval mix. you can go ahead with $10 budget on api\". Done when: 18 new public sites (no evaluation hosts) captured fresh (5 pages, one template, robots respected), every page's reference drafted blind under guideline v2 and passing validateReference + lint L1-L6; per-type counts within one of 0.75 x the evaluation mix; 8 of the new sites marked check-only (never used to tune); today's agent and cross2 scored on the 22 tuning sites and the 8 check sites (pass rule as 16d). Owner sees the site list and the two baselines. API spend within $10 (ledger).",
-   "evidence": "CURRENT baselines (journal 15b): today's agent 59/90 pass (usable 66), cross2 70/90 (usable 76); both 18/30 on the 10 new tuning sites. | 2026-12-15: 18 new sites x 5 pages captured (dev-30 Open Library -> CTAN, dev-27 Paul Graham -> Norvig; robots respected, no bypass); type mix within one of 0.75 x eval (synonym labels merged); check set dev-14,18,19,22,23,25,28,30; 90 references blind (3 Codex jobs), 90/90 lint pass, hashes in dev-manifest; 2 checked by eye. Baselines pass (16d rule, fallback = fail): ctl old12 28/36, new tune 15/30, check 13/24, all 56/90; cross2 34/36, 15/30, 18/24, 67/90; usable 63 vs 73; clutter .071 vs .061. Spend 222 requests $0.33 (ledger $4.99). Journal 15. Waiting for owner check. | owner \"R\" 2026-12-15: accepted. | CORRECTION 2026-12-15 (report keyed fallbacks by page id across both agents): ctl 59/90 (new tune 18/30), usable 66; cross2 70/90 (new tune 18/30), usable 76; check and old-12 unchanged (journal 15b).",
-   "read": [
-    "docs/revision/DESIGN-2026-11.md",
-    "tests/revision/capture/DECISIONS.md"
-   ]
-  },
-  {
-   "id": "17",
-   "title": "Durability: saved rules applied to fresh captures of the 40 sites",
-   "status": "todo",
-   "owner_checks": true,
-   "check": "Share of rules still producing a passing page weeks later; needs the owner's OK for live capture",
-   "evidence": "",
-   "read": [
-    "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
-    "workspace/revision/analysis/2026-12-12-judge/"
-   ]
-  }
- ],
- "goal_sha256_of_purpose_section": "ef06eb5cbaa5e22e0c5550720954a48dd7ae0d883ca3c56131a274983978d707",
- "approach_sha256_of_approach_section": "d337273d9001fcaf2f84e0fc158012d7bf239da8fd9fa2be799b2bdec8bb3850"
+  "task": "aiipcc69233-revision",
+  "milestones": [
+    {
+      "id": "1",
+      "title": "Pilot design spec (rule format v3, agent loop, gate, measures, reference format, de-identification)",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Summary shown to the user in chat",
+      "evidence": "docs/revision/DESIGN-2026-11.md; user 2026-11-20: continue without stopping"
+    },
+    {
+      "id": "2",
+      "title": "Pilot corpus 4 sites x 5 pages with independent references, baselines scored",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Table in chat: does the ceiling reproduce",
+      "evidence": "Superseded by the 12 development sites (REVISION-PROGRESS.md 2026-11-21 blocks)"
+    },
+    {
+      "id": "3",
+      "title": "Agent loop prototype on the pilot",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Per-page comparison against reader and Readability in chat",
+      "evidence": "Tuning runs 1-7 on development sites, 2026-11-21"
+    },
+    {
+      "id": "4",
+      "title": "Full corpus 40 x 5 captured, references drafted, ~20% audit sample",
+      "status": "blocked",
+      "owner_checks": true,
+      "check": "Audit sample passed by user/Randy",
+      "evidence": "Corpus and references done (WP-A3b, WP-A4); audit not done, waits for user/Randy; paper states references are unaudited"
+    },
+    {
+      "id": "5",
+      "title": "Extension changes (v3 rules and checks, minimized de-identified input, consent/disclosure, fallback)",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Project and browser tests pass; Codex review findings resolved",
+      "evidence": "Committed with the freeze v5/v6 code (c48c870, 928eec8); owner A 2026-11-23: extension and runtime use the evaluated output-only check and prompt (66dcb78; 166/166 agent+eval checks, browser test pass)"
+    },
+    {
+      "id": "6",
+      "title": "Full rerun with all comparators, ablations and models",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Complete accounting, every attempt counted, site-clustered intervals",
+      "evidence": "Freeze v5 evaluation 2026-11-22; audit review-audit-v5.json 0 problems"
+    },
+    {
+      "id": "7",
+      "title": "Sanitized export to the paper project plus result summary",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Summary in chat or a Google Doc",
+      "evidence": "Paper repo inputs/results/2026-11-22-revision-evaluation; v5 results Doc 2026-11-22"
+    },
+    {
+      "id": "8",
+      "title": "Fix DeepSeek thinking output cap and gate refusing clutter removals",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Tests pass; dev sites re-scored",
+      "evidence": "2026-11-22 21:20 UTC: 117 requests, 0 output-limit; P4-on 44.4 vs P1 19.4 on 12 dev sites"
+    },
+    {
+      "id": "9",
+      "title": "Find and fix why the agent misses remaining clutter",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Before/after table on development sites",
+      "evidence": "2026-11-23 user A; guidance-m9.txt; estimate-m9.txt clutter 6.7 -> 4.9"
+    },
+    {
+      "id": "10",
+      "title": "Rerun P4 on the 40 evaluation sites with the fixes (freeze v6)",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Table vs P1/P0 with site-clustered intervals",
+      "evidence": "2026-11-23 07:50 UTC freeze v6 5ae6dac2: page pass AI 45.8, P1 27.5, P0 24.2; AI-P1 +18.3 [+3.3, +32.5]; export commit 62f95b0"
+    },
+    {
+      "id": "10b",
+      "title": "Local model and Codex on the v6 code",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Paired results vs P4-on/P1/P0 in the export",
+      "evidence": "2026-11-23 14:50 UTC: local 41.7 (40 sites), Codex 43.3 (10 sites); export 017fcc2"
+    },
+    {
+      "id": "11",
+      "title": "Response plan: each reviewer point -> change + evidence, in a Google Doc",
+      "status": "done",
+      "owner_checks": true,
+      "check": "User reads the Doc",
+      "evidence": "Doc 1l_5S7kZ6x1CFMEHjQtfhFM1JO1jzhTTuKjfSDeYkH30 (response-plan.json); user answered self-citations B"
+    },
+    {
+      "id": "12",
+      "title": "Revised manuscript sources (paper repo drafts/*.md)",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Every number traced to an export; Codex claim review",
+      "evidence": "2026-11-23 18:15 UTC: paper repo e4e38f7, e0a0db9; artifacts/number-trace-2026-11-23.md; claim review 31 findings acted on (claim-review-m12)"
+    },
+    {
+      "id": "13",
+      "title": "Word/PDF in the VDE template (<= 7 pages, anonymous) plus response letter",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Rendered pages inspected; user checks; submission stays with the user/Kevin",
+      "evidence": "Built 2026-11-23 18:30 UTC, paper repo 92808ee: drafts/aiipcc2026_revision1.docx/.pdf, 7 pages, anonymous, all pages inspected; response letter Doc 1iRwIXp6LfCW6ug9nZDCKvfx1yboKfyrZ0LK4VaF_yh0. Waiting for the user check. It6 2026-11-23 19:16 UTC (owner A, Section 4.2 and limitation 6): paper repo f68aaee, 7 pages. Owner 2026-12-12: \"the publication is done\".",
+      "read": [
+        "REVISION-PROGRESS.md / START HERE (milestone 13)",
+        "paper repo tools/manuscript-v4/README.md",
+        "paper repo TASK-023-PROGRESS.md"
+      ]
+    },
+    {
+      "id": "14",
+      "title": "Fifteen held-out pages judged by eye (original page vs AI rule vs basic reader): verdict, failure kind, scorer agreement; posted in a Google Doc",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Doc lists all 15 with screenshots/excerpts and verdicts; owner checks in from time to time",
+      "evidence": "2026-12-13 ~05:40 UTC: 15 pages judged (workspace/revision/analysis/2026-12-12-judge/judgements.md, dossier.cjs, dossiers/); journal Doc entries 1-2 https://docs.google.com/document/d/1YNVje5gTxsAl-jUJPVwqNtH70ngtr70WoAie8vTz418/edit. Rule: good 6, acceptable 3, leaning wrong 4, wrong 1, no rule 1; scorer disagrees on 6 of 15.",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    },
+    {
+      "id": "15",
+      "title": "Correctness defined per page type from the judgements; scorer fixed (clutter count) and checked against the 15 verdicts",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Scorer verdict agrees with the human verdict on the 15 pages, disagreements explained",
+      "evidence": "2026-12-12: scorer v2 tests/revision/eval/score-v2.cjs (+16 tests in score-v2.test.cjs; frozen score.cjs unchanged); correctness per page type workspace/revision/analysis/2026-12-12-scorer-v2/CORRECTNESS.md. Agreement with eye on the 14 judged pages with a rule: v2 12/14 (Pimoroni order+clutter, ScienceDaily citation labelled clutter), frozen 6/14; blind 8 new pages 8/8 incl. band. Codex review: 10 findings, 7 fixed with tests, 3 recorded limits (5 segmentation-dependent repetition, 9 price-rule wording, 8 presence rules inherited from v1, partly fixed), verdicts unchanged (codex-review-findings.md, journal-entry-3.txt). Usable 75.8 counts AI rules' own output; 15% band chosen after the first sample. Rescore 510 rows via ld: usable AI 75.8 / local 54.2 / P1 41.7 / P0 39.2 (AI-P1 +34.2 [+17.5,+50.0]); clean AI 55.8. Journal entry 3 posted.",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    },
+    {
+      "id": "16",
+      "title": "Rule improvements by failure kind, measured on the 40 evaluation sites with the fixed scorer and spot-checked by eye",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Pass rate and by-eye checks before/after on the same pages; model calls only within authorization",
+      "evidence": "2026-12-12: post-process clean-up extension/cleanup-v1.js (cleanup-v1-2026-12-12c; parts hidden copies, placeholders, widgets, marked, related, duplicates; guards h1/price/half text), 26 tests tests/revision/extension/cleanup-v1.test.cjs; not yet wired into the extension. No model calls. Scorer v2 on 120 held-out pages (ld, stage workspace/revision/analysis/2026-12-12-clutter/stage confirm-c-P4-*/ and per-part final-P4-*/): AI rule usable 78.3->85.8, clean 58.3->68.3, mean clutter .082->.042, 9 fixed/0 broken; local model usable 57.5->64.2, clean 49.2->52.5, clutter .144->.086, 8 fixed/0 broken; no title or price lost; 4 pages lose 0.6-3.9% content (all >=.96, explained). By eye 15 pages: removals clutter except weather tabs and a forum link in a sentence (both fixed) and NASA CTA link (borderline). Codex review 12 findings, 11 fixed (speed open: 23 s on CDC eval-01-p4 in jsdom). Journal entry 4 posted (j4.txt in analysis folder). Denominator: the 78.3 starting point includes basic-reader output where no rule produced output.",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    },
+    {
+      "id": "16b",
+      "title": "Agent-fed rule generation: the agent sees flagged candidate blocks and its own trial errors; trial on the development sites",
+      "status": "done",
+      "owner_checks": true,
+      "check": "On the 12 development sites, rules from the fed agent vs today's agent (scorer v2, by eye on changed pages); requests and cost within the approved 300 requests / $2; owner sees the trial before the 40-site run",
+      "evidence": "DONE: six-site pilot (6 of 12 dev sites). OPEN: the registered 12-site scope (owner has not decided). | Trial 2026-12-12: 6 dev sites, 18 held-out pages, scorer v2: today's agent usable 16/18 clean 11 clutter .047; fed 17/18, 13, .029 (+clean-up 17/13/.028); by eye better on 3 sites, slightly worse on 2; 56 requests $0.08; journal entry 5. Waiting for owner check. Scope: 6 of the registered 12 development sites (budget); owner has not accepted the narrower scope. | Block judging (owner chose a 2026-12-13): trials 1-2 + forum rerun, 43 requests $0.068; 18 held-out pages: usable 17/18, clean 16, clutter .017 (best of all arms; fed 17/13/.029, layout 16/15/.036, ctl 16/11/.047); one fail = dev-08-p4 reference quirk; journal 8, 8b; owner saw the trial and chose 'a' (forum rerun then 16c block judging on the 40 sites). | Qualification (review 2026-12-14-9): the owner saw the trial and approved widening (forum rerun, 40-site run), but the registered 12-site check was not met: 6 dev sites only, scope decision still open. The forum rerun restored the title because the agent labelled it; the automatic h1 fallback was not exercised there (its evidence is the unit test).",
+      "read": [
+        "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
+        "workspace/revision/analysis/2026-12-12-clutter/"
+      ]
+    },
+    {
+      "id": "16c",
+      "title": "Block judging on the 40 evaluation sites (owner 'a' 2026-12-13): agent alone vs agent + clean-up vs block judging (+ clean-up as safety net)",
+      "status": "done",
+      "owner_checks": false,
+      "check": "Usable/clean on the 120 held-out pages with site-clustered intervals, broken pages explained by eye; total DeepSeek use within 300 requests / $2",
+      "evidence": "RAN: block judging (judge arm, owner \"a\" 2026-12-13), not the fed agent named in the title. | Note for reporting: the 120 pages were used to design the clean-up (M16) and several evaluation sites were looked at while refining the feed (16b); disclose this exposure and label denominators. | 2026-12-13 owner 'a': 16c runs block judging (judge arm) on the 40 sites within the remaining approved requests (172 left; max 4 turns/site). | Result 2026-12-13 (journal 9): block judging on the 40 eval sites (116 req, $0.175; 39/40 rules): alone usable 88/120 clean 68 clutter .087; + clean-up 91/74/.057; today's agent alone 94/70/.082, + clean-up 103/82/.042. Paired usable diff alone vs alone -5.0 pts [-16.7,+6.7], with clean-up -10.0 [-22.5,+1.7] (site-clustered bootstrap). Broken pages by eye: generic layout-class excludes (eval-31), kept context nav box (eval-10), title outside region (eval-38, eval-12), content lost (eval-29, -09, -40). Today's agent + clean-up remains best. Scores stage/m16c-P4-judge, report stage/m16c-report.py, results results/m16c-judge-eval. | Qualifications (review 2026-12-14-9): the arm run was block judging, not the fed agent (owner 'a'); 4-turn cap on eval; 2 sites submitted without page-2 labels; eval-39 had no rule (3 basic-reader fallback rows counted); evaluation pages were exposed during clean-up design. 6 dev sites and a reused dev-11 result limit the claim that a small dev set caused the drop. Page counts recounted 2026-12-14: judging alone vs today's agent alone fixed 8, broke 14 (88 vs 94); with clean-up on both fixed 6, broke 18 (91 vs 103). Denominator: 120 eval pages, rule output incl. basic-reader fallback where no rule; journal 9's '9 fixed, 13 broke' was wrong.",
+      "read": [
+        "REVISION-PROGRESS.md / START HERE (milestones 14-17) line, M16 segments",
+        "workspace/revision/analysis/2026-12-12-clutter/"
+      ]
+    },
+    {
+      "id": "16d",
+      "title": "Agent capability: the agent alone (no clean-up) reaches today's agent + clean-up (103/120 usable) on the 40 sites; levers trialled on the 22 tuning development sites first (smallest trial on the 10 new ones), confirmed on the 8 check sites",
+      "status": "doing",
+      "owner_checks": true,
+      "check": "Scope from owner \"R\" 2026-12-15 (after journal 15): tune on the 22 tuning sites, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 evaluation sites; API within the $10 (16e). Final on the 40 eval sites (agent alone; >= 103/120 usable and the 95% pass target) needs the owner's OK. Targets: >= 103/120 usable and >= 114/120 passing with clutter < 10%. History: Owner 2026-12-14 (after journal 12): target >= 95% of held-out pages pass (base checks + clutter < 10%); up to 3 literature methods x 3 iterations (9 attempts) on the 12 dev sites (36 pages), model calls approved (+750 requests, $4.42 cap unchanged), no stop for approval. Baseline today's agent 28/36 pass. Earlier check: first trial reading check vs today's agent on 6 untried dev sites (done, journal 12).",
+      "evidence": "EVAL 2026-12-17 (owner Q5 A, cap $14): selfcheck13 agent alone on the 40 eval sites (new learning pages: 37 sites 5, Pimoroni 4, Django 3, Logitech 2): usable 91/120, pass 87/120 (targets 103/114: NOT MET); 40/40 rules accepted, 0 fallback; today alone 94/86, today + clean-up 103/97, cross2 alone 88/77; paired vs today alone usable -2.5 [-10.8,+5.8], pass +0.8 [-7.5,+9.2]. 430 requests $2.40, ledger $13.30. Self-check ran at submit on 40/40; 8/40 submitted with fix findings left (target <= 10%); 0 content-loss warnings at submit. 33 failing pages by mechanism: duplicated text in output 9 (eval-02 x3 code tabs, eval-25 x3, eval-09-p4, eval-16-p5, eval-21-p4); clutter the reading labelled content on learning pages 4 (eval-30 x3 results timeline, eval-09-p3); clutter absent from learning pages 5 (eval-10-p4, eval-11-p3, eval-26 x3 at .11-.13); title missing 6 (eval-12 x3, eval-38 x3: held-out pages of another template); content/price lost 6 (eval-14 x3 qty-discount price table, eval-31-p4, eval-36-p5, eval-37-p5); order 3 (eval-19-p5, eval-24-p3/p5). Diagnosis: stage/diag-sc13eval/diag.txt (sc13-eval-diag.cjs). ATTRIBUTION LIMITS (review 28): 'held-out page of another template' is established only for the 6 title pages; the 6 content/price and 3 order fails are not yet checked against the learning pages. CONTENT/PRICE CHECKED 2026-12-18 (scratch dup/lost.cjs on source pages): Adafruit x3 NOT a template difference: qty-discount price table on all 5 learning pages, reading labelled it content, but no region covers it and the self-check had 0 findings (it checks what excludes remove, not content outside regions); learning-page prices appear as '$[phone]' in the agent's input (de-identification masks price digits); video titles excluded via .lyt-playbtn. NPS p4 template difference CONFIRMED: exclude div[class~=park-card] (side promos on article learning pages) removes the park list that is the content of the map/list page. Vue p5: over-broad exclude div.options-api:has(> div.vueschool) removes explanation paragraphs with the ad; one missing code example not explained. Svelte p5: reference counts hover type pop-ups (.twoslash-popover, excluded; reading conflict flagged on c3) as content: reference judgement. Order fails (Pololu p5, Pimoroni p3/p5) not traced. DUPLICATES CHECKED 2026-12-18 (saved outputs + payloads; scratch dup/): FastAPI x3 CAUSED BY THE SELF-CHECK: on the last turn (must submit) it flagged one hidden 47-char line on p1 and advised reveal '.md-code__content', which matches every code block (9-22 per page) incl. hidden tab variants; the agent added it unpreviewed; the final check has no repeated-text finding; tabbed blocks exist on learning pages c3/c4. Logitech x3: feature texts 2-3x (product-info, key-features banner, carousel slides; carousel on r1/r2, repeats there not checked). Quanta p4: every Escher caption twice (wide + small-screen figcaption 's:hidden'; renderer ignores breakpoints; on no learning page). OpenIntro p4: same resource card in two lists. OCaml p5: mostly scorer artefact (sr-only 'post by <name> on <date>' headings repeat across posts; 403-word page). EXPOSURE (eval): held-out URLs informed candidate discovery (URL patterns generalised from each site's 5 corpus URLs, p3-p5 included) and held-out text informed candidate exclusion (leak guard against all 5 corpus pages); the guard's furniture stripping can also remove genuine copied text shared by two corpus pages, so it shows similarity below .2 on the remaining text only. WHY THE EVAL WAS RUN: recommended (Q5 A) as the milestone's next check although H1/H2 were short of target and selfcheck13 had shown little benefit in replay; the report stated the expectation 'most likely below the 114/120 target'. BUDGET: cap $14 (Q5 A), $13.30 spent, $0.70 left; earlier caps ($13 Q1 A, $10, $4.72, $4.42) are history; the 'Q3 A' reply approved nothing. EARLIER: CURRENT (2026-12-17, review 26): best arm selfcheck12 (reading definitions aligned with guideline v2): tuning 22 sites 62/66 pass (selfcheck6 59/66 same pages), check 8 sites 20/24 (= selfcheck6; selfcheck10 20/24 combined after the NHS/CTAN rerun, 14/24 in its first run incl. budget refusals); dev 82/90. EXPOSURE: check sites are not clean confirmation: Godot and DFRobot check failures shaped selfcheck7-10 design (child/data-attribute hints, class-less headings, preview-first) and the label audits included check-site learning pages (dev-18, 25, 28); results kept as measured, disclosed when read as confirmation. cross3: checked on the 8 check sites 17/24 < cross2 18/24 -> not taken to the eval. Earlier eval run: cross2 alone usable 88 / pass 77 (today alone 94 / 86). Q2 A targets (owner 2026-12-17): H1 >= 80% of kept clutter separable with a clean selector: 49% of audited reference-listed kept clutter is seen-separable (+13% own block unseen) -- separability, not correct labelling; H2: final rules checked 22/22, contradictions 0 AT SUBMIT (earlier 26/99 counted opposite advice across all turns: not like-for-like), fix findings left 4/30 (selfcheck13 replay estimate 2/30), content-loss advice right 1 of 4 flags, catches 1 of 9 real losses (truth on recaptured learning pages r1/r2, not held-out) -> not met, bounded by reading labels. Ruled out free 2026-12-17: repetition/sparse-box tie-breakers; learning-page output repetition. Budget: last unambiguous cap $13 (Q1 A), $10.90 spent; Q3 'A' was an answer to a replaced question (no approval). Eval learning pages (Q1 A) being captured (5 per site, leak guard against the 5 corpus pages). Final 40-site eval needs the owner's OK. CORRECTION 2026-12-18 (selfcheck14 no-model replay, owner Q10): FastAPI's repetition was NOT caused by the self-check's reveal advice. The held-out outputs repeat the same characters with and without reveal '.md-code__content' (p3 23,830, p4 3,799, p5 9,152 repeated characters either way); the copies are the 'Other versions and variants' code examples in closed <details> (alternative versions of the same example), which the renderer keeps and the scorer counts as repeated; the readings call them content (excluding 'article details' raised the self-check error). SELFCHECK14 (commit 6beefde, Codex build, 181/181 tests): replay reproduces the saved final choice on eval-02 and eval-14; on Adafruit the new content-outside-regions finding fires (fix) on every checked rule with the price now shown ('$12.50' instead of '$[phone]'), plus 'In stock' and two tab headings; on FastAPI nothing changes (reveal adds no repetition). Remaining 68 runs replaying for false alarms. SELFCHECK14 REPLAY RESULT 2026-12-18 (all 70 saved runs: 40 eval selfcheck13, 30 dev selfcheck12; no model calls; old check reproduces the saved final choice 70/70): content-outside-regions fires at the final rule only on Adafruit (eval-14), 0 of the passing sites; at any turn also dev-20 (passing, 2 turns), eval-16 and eval-36 (failing); catches 1 of 7 content/price-failing sites (the rest lose text only on held-out pages). Fix 1 premise wrong (FastAPI); reveal-repeats-text fires on 5 sites, all passing (dev-09, dev-15, dev-28, eval-06, eval-13); repeated text in final selection changes the choice on 4 sites (dev-09, dev-28, eval-06, eval-24): scored 3: dev-28 and eval-06 identical, eval-24 worse (clutter .07/.04/.06 -> .18/.09/.14, pass count unchanged). Best case if the agent acts on the new finding: Adafruit 3 pages, 87 -> 90/120. Q11 A RESULTS 2026-12-19 (free, no model calls): (1) Auto-add-region diagnostic on Adafruit saved rules (designed after seeing this site; one site): adding the flagged price block as a new region was impossible (it contains the title region: would duplicate); the gallery block was added because the reading labels its heading content -> held-out 0/3, clutter .07-.13. Widening (price block replaces the title region) + gallery 2/3; price widening only 3/3 (content .96, price present, clutter <.01). Not adopted (owner check). (2) Page-type coverage study (40 eval sites, 120 held-out pages; ld-pack-pagetype/out): template similarity to learning pages does not separate pass (.850) from fail (.847); for the 12 'never-seen' failing pages a same-URL-type learning page already existed for 8, a URL-type chooser would cover 9. Widget probe: the missed element is on the learning pages for most: eval-12 title h1.heading-1 on all learning pages (inside role=banner, stripped by the frozen executor's noise list on learning pages too); eval-38 title removed by the rule's own .breadcrumb exclude on all learning pages; eval-26 clutter texts on 5/5 learning pages; eval-10 #related_concepts on r1/r2; eval-31 items text on 3/5; only eval-11-p3 ('source work progress') is on no learning or spare page. CORRECTION: the '12 never-seen pages' class (shift 29) was wrong for about 11 of 12; page-type selection of learning pages is not supported. Title mechanism: readings label a title on only 40 of 70 saved runs; on the rest (incl. eval-12, eval-38) the self-check cannot see a lost title (titleKept null). TITLE CHECK 2026-12-19 (free): learning-page first h1 kept by the saved final rule, 70 runs (ld-pack-m16b/diag-out-title): fires on 8 sites; true on eval-12 and eval-38 (all 6 held-out title fails), false alarms dev-24, eval-02 (pilcrow link marks dropped, heading kept), eval-24, eval-33 (site-wide h1 'search'/'the rust programming language'), eval-22, eval-23 (1-2 of 5). Refined after seeing the data (exposed): letters/digits comparison, >=4 of 5 lost, >=3 distinct headings -> fires only on eval-12 and eval-38. Counterfactual renders: eval-38 dropping the .breadcrumb exclude -> held-out 3/3 pass; eval-12 unfixable by any rule: the frozen executor (procedure-core matches() filters outsideNoise) never matches a node inside role=banner, where this site puts its h1. Upper bound of the free levers found: Adafruit +3, eval-38 +3 -> 93/120 if the agent acts (target 114).",
+      "read": [
+        "workspace/revision/analysis/2026-12-12-clutter/stage/diag-gap/causes.txt",
+        ".research/personal/findings/llm-web-extraction-rule-induction/"
+      ]
+    },
+    {
+      "id": "16e",
+      "title": "Development set grown to the evaluation mix: 18 new sites (30 in all) matching the 40 evaluation sites' page types, 5 pages each, references drafted blind and lint-clean; 8 new sites held aside as a check set; today's agent and cross2 scored on it",
+      "status": "done",
+      "owner_checks": true,
+      "check": "Owner 2026-12-15: \"grow the dev set to match the eval mix. you can go ahead with $10 budget on api\". Done when: 18 new public sites (no evaluation hosts) captured fresh (5 pages, one template, robots respected), every page's reference drafted blind under guideline v2 and passing validateReference + lint L1-L6; per-type counts within one of 0.75 x the evaluation mix; 8 of the new sites marked check-only (never used to tune); today's agent and cross2 scored on the 22 tuning sites and the 8 check sites (pass rule as 16d). Owner sees the site list and the two baselines. API spend within $10 (ledger).",
+      "evidence": "CURRENT baselines (journal 15b): today's agent 59/90 pass (usable 66), cross2 70/90 (usable 76); both 18/30 on the 10 new tuning sites. | 2026-12-15: 18 new sites x 5 pages captured (dev-30 Open Library -> CTAN, dev-27 Paul Graham -> Norvig; robots respected, no bypass); type mix within one of 0.75 x eval (synonym labels merged); check set dev-14,18,19,22,23,25,28,30; 90 references blind (3 Codex jobs), 90/90 lint pass, hashes in dev-manifest; 2 checked by eye. Baselines pass (16d rule, fallback = fail): ctl old12 28/36, new tune 15/30, check 13/24, all 56/90; cross2 34/36, 15/30, 18/24, 67/90; usable 63 vs 73; clutter .071 vs .061. Spend 222 requests $0.33 (ledger $4.99). Journal 15. Waiting for owner check. | owner \"R\" 2026-12-15: accepted. | CORRECTION 2026-12-15 (report keyed fallbacks by page id across both agents): ctl 59/90 (new tune 18/30), usable 66; cross2 70/90 (new tune 18/30), usable 76; check and old-12 unchanged (journal 15b).",
+      "read": [
+        "docs/revision/DESIGN-2026-11.md",
+        "tests/revision/capture/DECISIONS.md"
+      ]
+    },
+    {
+      "id": "17",
+      "title": "Durability: saved rules applied to fresh captures of the 40 sites",
+      "status": "todo",
+      "owner_checks": true,
+      "check": "Share of rules still producing a passing page weeks later; needs the owner's OK for live capture",
+      "evidence": "",
+      "read": [
+        "REVISION-PROGRESS.md / STATUS 2026-12-12 lines",
+        "workspace/revision/analysis/2026-12-12-judge/"
+      ]
+    }
+  ],
+  "goal_sha256_of_purpose_section": "ef06eb5cbaa5e22e0c5550720954a48dd7ae0d883ca3c56131a274983978d707",
+  "approach_sha256_of_approach_section": "d337273d9001fcaf2f84e0fc158012d7bf239da8fd9fa2be799b2bdec8bb3850"
 }

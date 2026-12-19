@@ -18,3 +18,4 @@
 - [2026-12-16] Python urllib.robotparser misreads wildcard robots.txt rules (Wikipedia, W3C, Discourse read as disallowed); check robots with tests/revision/capture/capture.cjs robotsAllowed instead → propose: project rule
 - [2026-12-16] Owner: once a total API budget is approved ($10 for 16d/16e), run paid trials within it without asking again; report results instead. Live capture still needs its own OK. → propose: project rule
 - [2026-12-18] Before building a fix on a traced cause, confirm the cause with a counterfactual render (with vs without the suspected change); the FastAPI 'reveal advice' cause was wrong and a build followed it → propose: project rule
+- [2026-12-19] A new ld pack folder needs its own .ldignore, or ld snapshots the whole repository and the submit hangs → propose: skill:lab-dispatch

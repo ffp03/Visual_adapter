@@ -186,3 +186,5 @@
 - 2026-12-18T11:32:41.153110+00:00 Next: 16d Q10 done (selfcheck14 replay reported); wait for Q11
 - 2026-12-19T01:45:47.195884+00:00 Next: 16d Q11 A: switch off fix 1 in selfcheck14; free test of the code adding the flagged region (Adafruit saved rules); free page-type coverage study for the 12 never-seen failing pages
 - 2026-12-19T01:50:03.413266+00:00 Next: 16d Q11 A: free auto-add-region test (Adafruit) and page-type coverage study (12 never-seen pages); fix 1 switched off
+- 2026-12-19T02:23:58.979361+00:00 Next: 16d: free title-check replay (ld 310705) then report Q11 A results + Q12
+- 2026-12-19T02:29:41.071788+00:00 Next: 16d: waiting for owner Q12/Q13 after Q11 A results (title check, Adafruit auto-add, page-type study)

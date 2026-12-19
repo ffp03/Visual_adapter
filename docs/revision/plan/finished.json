@@ -1,330 +1,372 @@
 [
- {
-  "what": "ld 309704: 16d attempt 5 (synth3) paid run, 12 dev sites, ~100 requests ~$0.18",
-  "check": "ld jobs | grep 309704",
-  "on_result": "bash workspace/revision/ld/m16d-after.sh 309704 out-synth3 synth3 (ledger merge + scoring), then stage/m16d-pass.py; record a5 in STATE.md/attempts.md",
-  "id": "d2545bcb1def4d178aef7045898d241d",
-  "result": [
-   "ld 309704: 16d attempt 5 (synth3) paid run, 12 dev sites, ~100 requests ~$0.18",
-   "finished",
-   "exit 1",
-   "bash workspace/revision/ld/m16d-after.sh 309704 out-synth3 synth3 (ledger merge + scoring), then stage/m16d-pass.py; record a5 in STATE.md/attempts.md"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "ld 309710: 16d attempt 6 no-model replay (Synth3 vs Cross synthesis on a5 readings, 12 dev sites)",
-  "check": "ld jobs | grep 309710",
-  "on_result": "read ld-pack-m16b/diag-out6/log.txt; if dev-03/dev-12 fixed and no site worse, dry run + paid run arm cross",
-  "id": "d32800d86dcc459687a415cf4dbc4307",
-  "result": [
-   "ld 309710: 16d attempt 6 no-model replay (Synth3 vs Cross synthesis on a5 readings, 12 dev sites)",
-   "finished",
-   "exit 1",
-   "read ld-pack-m16b/diag-out6/log.txt; if dev-03/dev-12 fixed and no site worse, dry run + paid run arm cross"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "ld 309722: 16d attempt 6 (cross) paid run, 12 dev sites, ~100 requests ~$0.15",
-  "check": "ld jobs | grep 309722",
-  "on_result": "bash workspace/revision/ld/m16d-after.sh 309722 out-cross cross, then stage/m16d-pass.py with @rows fallback counting; record a6",
-  "id": "239c8f136e2d4577942d37ac6103789a",
-  "result": [
-   "ld 309722: 16d attempt 6 (cross) paid run, 12 dev sites, ~100 requests ~$0.15",
-   "finished",
-   "exit 1",
-   "bash workspace/revision/ld/m16d-after.sh 309722 out-cross cross, then stage/m16d-pass.py with @rows fallback counting; record a6"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "16e capture of 17 new dev sites (local Playwright Chromium, tracked bg task; started 03:58 UTC 2026-12-15)",
-  "check": "tail workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt; ls workspace/revision/corpus/dev | wc -l",
-  "on_result": "replace any rejected site (respect robots; no bypass), spot-check one screenshot per page type, lock the check set (sites.json set=check) before tuning; then 2 reference workers via sudo codex-job on claude-host (documented codex-remote route for git-ignored data; captures stay in place) with briefs workspace/revision/briefs/WP-E1-dev-13.md and WP-E1-dev-22.md after codex-budget GO, announced with the 5%/day threshold",
-  "id": "16e-capture",
-  "finishedAt": "2026-12-15T05:51:46.481779+00:00",
-  "result": "17/18 captured; dev-30 rejected (replaced by CTAN, captured 5/5)",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16e reference worker dev-13..dev-21 (sudo codex-job tag b01b0c3e, effort high, timeout 3 h; started 04:24 UTC 2026-12-15)",
-  "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-1[3-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-2[01]/*/reference-lint.json | wc -l (45 = done)",
-  "on_result": "lint all 45 (validateReference + L1-L6), read notes workspace/revision/corpus/dev-annotation-notes-dev-13.md, spot-check 2 references by eye; report actual Codex usage",
-  "id": "f31a02c5b1e74ea693aa4e7e0d543f7a",
-  "finishedAt": "2026-12-15T05:51:46.481779+00:00",
-  "result": "45/45 references pass lint",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16e reference worker dev-22..dev-30 (sudo codex-job tag b8d432e2, effort high, timeout 3 h; started 04:25 UTC 2026-12-15)",
-  "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-2[2-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-30/*/reference-lint.json | wc -l (45 = done)",
-  "on_result": "lint all 45, read notes dev-annotation-notes-dev-22.md, spot-check 2 references by eye; report actual Codex usage",
-  "id": "b6cd9f63d3a64fb39fe257233c24aaa4",
-  "finishedAt": "2026-12-15T05:51:46.481779+00:00",
-  "result": "40/45 pass; dev-27 Paul Graham unannotatable (image titles) -> site replaced",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16e dry run ld 309857 (18 new dev sites, ctl+cross2, no key)",
-  "check": "ld jobs | grep 309857",
-  "on_result": "36 sites x arms ok in out-e-dry/run/rows.jsonl -> submit paid run (STATE.md Running line)",
-  "id": "e3a5ca33ba54499da9291efe32693d96",
-  "finishedAt": "2026-12-15T05:51:46.481779+00:00",
-  "result": "36/36 ran; scripted rule refused on 5 sites (expected)",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16e paid baselines ld 309858 (dev-13..30, ctl+cross2, DeepSeek; pack out-e-base; started 05:02 UTC)",
-  "check": "ld jobs | grep 309858; ld logs 309858 | grep -c site-done (36 = done)",
-  "on_result": "ld pull twice; merge ledger from out-e-base/stage/workspace/revision/ledger.jsonl with prefix check; score once references are linted",
-  "id": "c80543e2943e47358f875d197e29a5d1",
-  "finishedAt": "2026-12-15T05:51:46.481779+00:00",
-  "result": "done: 208 requests $0.31, ledger merged",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16e dev-27 replacement: Codex refs worker (tag 6dfe4662, 45 min) + ld 309861 baselines ctl+cross2 (out-e-base27)",
-  "check": "systemctl list-units --no-legend | grep codex-job; ld jobs | grep 309861",
-  "on_result": "merge ledger (prefix check), copy run to results/m16e-base27-dev; lint whole dev corpus (node tests/revision/capture/check-reference.cjs --json, read-only), spot-check 2 references by eye; score",
-  "id": "f0803b71ec6f41a7bec08e1489d02203",
-  "finishedAt": "2026-12-15T05:51:46.481779+00:00",
-  "result": "Norvig dev-27: 5/5 references pass; ld 309861 done 14 requests $0.017",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16d cross3 no-model replay 2 (22 tuning sites; ld-pack-m16b diag-out-c3) and its scoring (data-m16d-c3r-P4-{cross2r,cross3r})",
-  "check": "replay.jsonl sameAsSaved for Cross2Views; ablate.csv rows",
-  "on_result": "compare pass counts cross2r vs cross3r",
-  "id": "368252ff43484f339beff8357a290140",
-  "finishedAt": "2026-12-15T13:30:00+00:00",
-  "result": "Cross2Views reproduced the saved rule 21/21; pass unchanged (new 10: 18/30 both, old 12: 34/36 both); cross3 changed dev-02, dev-07, dev-17",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16d cross3 dry run (10 new tuning sites, scripted rules, no key)",
-  "check": "per-site accepted/refused",
-  "on_result": "paid trial",
-  "id": "9f08ca39ce864f93b9230ae60fe692a0",
-  "finishedAt": "2026-12-15T13:50:00+00:00",
-  "result": "pipeline completed; 6/10 sites accepted the scripted rule, 4 scripted refusals (dev-16, 26, 27, 29) as in the 16e placeholder runs",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16d cross3 paid trial (10 new tuning sites) + ledger merge + scoring",
-  "check": "ablate.csv in stage/m16d-out-c3-P4-cross3; m16e-report.py",
-  "on_result": "owner check (journal 16)",
-  "id": "865c12fe097249d6894b0ee3bc19304c",
-  "finishedAt": "2026-12-15T14:30:00+00:00",
-  "result": "72 requests $0.09, 10/10 accepted, ledger 12,601 lines; pass 20/30, usable 26/30 vs cross2 18/30, 24/30",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16d self-check build + free detection test (ld 310069/310072/310083, scoring 310086-310090)",
-  "check": "stage/data-m16d-sc3-P4-*/ablate.csv",
-  "on_result": "journal 19",
-  "id": "7de17bbbbcdf4b17ab9932e2c6cffa14",
-  "finishedAt": "2026-12-16T06:20:00+00:00",
-  "result": "upper bound with every suggestion applied: cross2 70->73/90, cross3 37->43/54; fixes: hidden-text advisory per page, child/data-attribute safe excludes",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "16d selfcheck dry run + paid trial on the 10 new tuning sites (ld 310091, 310092) + ledger merge + scoring",
-  "check": "stage/m16d-out-sc-P4-selfcheck/ablate.csv; m16e-report.py",
-  "on_result": "owner check (journal 19)",
-  "id": "6abec66a89e242a98e3ce6e57e5ac651",
-  "finishedAt": "2026-12-16T06:35:00+00:00",
-  "result": "74 requests $0.21, 10/10 accepted, ledger 13,005; pass 21/30 usable 27/30 vs cross3 20/30 26/30",
-  "status": "done",
-  "acknowledged": true
- },
- {
-  "what": "H1 audit with selfcheck11 views (ld 310231, out ld-pack-m16b/diag-out-h1v11; then ld pull 310231 and python3 diag-in/h1-report.py diag-out-h1v11 <stage>)",
-  "check": "ld jobs | grep -E '^310231 +running'",
-  "on_result": "pull, run h1-report.py on diag-out-h1v11, compare categories with diag-out-h1/report.txt (target >=80% of kept clutter separable with a clean selector)",
-  "id": "a19c9e90d42c454590ebd799d7c949f9",
-  "result": [
-   "H1 audit with selfcheck11 views (ld 310231, out ld-pack-m16b/diag-out-h1v11; then ld pull 310231 and python3 diag-in/h1-report.py diag-out-h1v11 <stage>)",
-   "finished",
-   "exit 1",
-   "pull, run h1-report.py on diag-out-h1v11, compare categories with diag-out-h1/report.txt (target >=80% of kept clutter separable with a clean selector)"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Paid reading check reading11 vs reading12 on 30 dev sites (ld 310251, out ld-pack-m16b/out-r12; ~120 requests ~$0.25)",
-  "check": "ld jobs | grep -E '^310251 +running'",
-  "on_result": "ld pull 310251; merge ledger (prefix check); python3 diag-in/make-r12-input.py out-r12/run diag-in/r12; ld submit label audit IN=diag-in/r12 OUT=diag-out-r12 bash diag-in/h1-labels3.sh; compare costly categories reading11 vs reading12",
-  "id": "14312ffcbde1422eb639c0a5cf3bb1a8",
-  "result": [
-   "Paid reading check reading11 vs reading12 on 30 dev sites (ld 310251, out ld-pack-m16b/out-r12; ~120 requests ~$0.25)",
-   "finished",
-   "exit 1",
-   "ld pull 310251; merge ledger (prefix check); python3 diag-in/make-r12-input.py out-r12/run diag-in/r12; ld submit label audit IN=diag-in/r12 OUT=diag-out-r12 bash diag-in/h1-labels3.sh; compare costly categories reading11 vs reading12"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Paid selfcheck12 on the 22 tuning sites (ld 310255, out ld-pack-m16b/out-sc12; ~260 requests ~$1.3)",
-  "check": "ld jobs | grep -E '^310255 +running'",
-  "on_result": "bash workspace/revision/ld/m16d-after.sh 310255 out-sc12 selfcheck12 (merges ledger, scores); then pass report vs selfcheck6/10 on the same pages, per-failure diagnosis (convo-dump/sc-turns/heldout-diff), label audit of its r1/r2 readings; owner report",
-  "id": "d5b7a0fed74b42129310d33fbdd11679",
-  "result": [
-   "Paid selfcheck12 on the 22 tuning sites (ld 310255, out ld-pack-m16b/out-sc12; ~260 requests ~$1.3)",
-   "finished",
-   "exit 1",
-   "bash workspace/revision/ld/m16d-after.sh 310255 out-sc12 selfcheck12 (merges ledger, scores); then pass report vs selfcheck6/10 on the same pages, per-failure diagnosis (convo-dump/sc-turns/heldout-diff), label audit of its r1/r2 readings; owner report"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "selfcheck12 on the 8 check sites (ld 310258, out ld-pack-m16b/out-sc12c; ~90 requests ~$0.30); after-script running in shift 24 (if lost: bash workspace/revision/ld/m16d-after.sh 310258 out-sc12c selfcheck12)",
-  "check": "ld jobs | grep -E '^310258 +running'",
-  "on_result": "pass report: stage/m16e-report.py corpus-grow/sites.json selfcheck12=m16d-out-sc12c-P4-selfcheck12/ablate.csv@ld-pack-m16b/out-sc12c/run/rows.jsonl vs selfcheck10/6 on check sites (20/24); per-failure diagnosis; owner report",
-  "id": "f90fb3ce9eb246d6a4b4feb2600f582b",
-  "result": [
-   "selfcheck12 on the 8 check sites (ld 310258, out ld-pack-m16b/out-sc12c; ~90 requests ~$0.30); after-script running in shift 24 (if lost: bash workspace/revision/ld/m16d-after.sh 310258 out-sc12c selfcheck12)",
-   "finished",
-   "exit 1",
-   "pass report: stage/m16e-report.py corpus-grow/sites.json selfcheck12=m16d-out-sc12c-P4-selfcheck12/ablate.csv@ld-pack-m16b/out-sc12c/run/rows.jsonl vs selfcheck10/6 on check sites (20/24); per-failure diagnosis; owner report"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Label audit of selfcheck12 tuning-run readings (ld 310257, out ld-pack-m16b/diag-out-sc12l)",
-  "check": "ld jobs | grep -E '^310257 +running'",
-  "on_result": "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12",
-  "id": "03b858e889794e6a80c6d7806ecceff9",
-  "result": [
-   "Label audit of selfcheck12 tuning-run readings (ld 310257, out ld-pack-m16b/diag-out-sc12l)",
-   "finished",
-   "exit 1",
-   "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Signal audit (repeated-verbatim, sparse-box) on selfcheck12 readings, 30 sites (ld 310260, out ld-pack-m16b/diag-out-sig)",
-  "check": "ld jobs | grep 310260",
-  "on_result": "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings",
-  "id": "87d9dc895f3e4acb85d887bbf2d776ab",
-  "result": [
-   "Signal audit (repeated-verbatim, sparse-box) on selfcheck12 readings, 30 sites (ld 310260, out ld-pack-m16b/diag-out-sig)",
-   "finished",
-   "exit 1",
-   "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Content-loss advice test old vs prototype verdict, 264 writer excludes (ld 310261, out ld-pack-m16b/diag-out-h2adv)",
-  "check": "ld jobs | grep 310261",
-  "on_result": "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it",
-  "id": "3a786661e0764f2e82943d550be367a7",
-  "result": [
-   "Content-loss advice test old vs prototype verdict, 264 writer excludes (ld 310261, out ld-pack-m16b/diag-out-h2adv)",
-   "finished",
-   "exit 1",
-   "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "selfcheck13 verdict replay on 264 writer excludes (ld 310264, out ld-pack-m16b/diag-out-h2adv13/advice.jsonl)",
-  "check": "ld jobs | grep 310264",
-  "on_result": "ld pull 310264; check v13 == proto verdicts (expect flagged 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2)",
-  "id": "3487802eca8845498f5783ecc619bc10",
-  "result": [
-   "selfcheck13 verdict replay on 264 writer excludes (ld 310264, out ld-pack-m16b/diag-out-h2adv13/advice.jsonl)",
-   "finished",
-   "lab exit 0 (ld notice); read: v13 = proto on 260/264 excludes; dev-15 'summary' real loss missed by v13 (distinct short exercises taken as tiny controls) -> fixed commit 762d9c0, recheck ld 310267",
-   "ld pull 310264; check v13 == proto verdicts (expect flagged 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2)"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Learning-page duplicate-text check of final selfcheck12 rules, 30 sites (ld 310265, out ld-pack-m16b/diag-out-dup/dup.jsonl; script diag-in/dup-learn.cjs)",
-  "check": "ld jobs | grep 310265",
-  "on_result": "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)",
-  "id": "24cb9d8a7857454eb100f76070ccda18",
-  "result": [
-   "Learning-page duplicate-text check of final selfcheck12 rules, 30 sites (ld 310265, out ld-pack-m16b/diag-out-dup/dup.jsonl; script diag-in/dup-learn.cjs)",
-   "finished",
-   "lab exit 0 (ld notice); read: RULED OUT. Learning-page output repetition high on passing sites (GOV.UK ~.30, dev-22 .285, W3C .20), absent on iFixit, <= .043 MIT; repeated-text finding and its paid trial dropped",
-   "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
-  "check": "ld jobs | grep 310267",
-  "on_result": "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE",
-  "id": "b196101c4cbd476eaa9f52129e797556",
-  "result": [
-   "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
-   "finished",
-   "lab exit 0; v13 still missed dev-15 (controls-only pages blocked the verdict) -> 2nd fix 1d5c1b6, replay 3 ld 310272",
-   "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "selfcheck13 replay 3 (ld 310272, diag-out-h2adv13c) and debug job ld 310270",
-  "check": "ld jobs | grep 310272",
-  "on_result": "compare v13 with proto",
-  "id": "3e9e8d8861ad4b10b47bea96eae94ddc",
-  "result": [
-   "selfcheck13 replay 3",
-   "finished",
-   "lab exit 0; v13 = proto: flagged 4, right 1, caught 1/9",
-   "read"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Eval learning-page candidate discovery, 40 eval sites (local, workspace/revision/corpus-learn/discover-eval.out -> discovered-eval.json)",
-  "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/discover-eval.out",
-  "on_result": "then SPLIT=eval CAPTURE_BROWSER=chromium node capture-learn.cjs learn-sites-eval.json discovered-eval.json; python3 choose-learn.py eval; python3 build-manifest.py eval",
-  "id": "5b4427a99f7a4aa8a0eae5b444fcd0c9",
-  "result": [
-   "eval learning-page discovery + capture",
-   "finished",
-   "273 capture lines, 4 refused/404; leak guard (furniture-stripped) dropped 11 (was misstated as 12; corrected 2026-12-18); 194 learning pages (37 sites x5, Pimoroni 4, Django 3, Logitech 2); pack synced"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "Free dry run selfcheck13 on eval-01,25,32 (ld 310297, ld-pack-m16b/out-sc13evaldry)",
-  "check": "ld jobs | grep 310297",
-  "on_result": "check site-done, learning page counts 2/4/5, no errors; then owner report with Q5",
-  "id": "sc13evaldry-310297",
-  "result": [
-   "eval dry run selfcheck13",
-   "finished",
-   "3/3 accepted, 0 cost; learning pages 5/2/3 as in the manifest; configurations tested: 5, 2 and 3 learning pages (the 4-page case, Pimoroni eval-24, was not dry-run; it ran first in the paid eval, accepted) [corrected 2026-12-18, review 28]"
-  ],
-  "acknowledged": true
- },
- {
-  "what": "ld 310321 sc13-eval40: selfcheck13 paid eval on the 40 eval sites (owner Q5 A, cap $14), dilab-5080, started 05:55 UTC, expect ~120 min; after-script task (m16d-after.sh 310321 out-sc13eval selfcheck13) waits, merges ledger, scores",
-  "check": "ld jobs | grep 310321; ld logs 310321 | grep -c site-done; scratchpad after-sc13eval.log",
-  "on_result": "score with stage/m16d-eval-report.py (agent alone, fallback = fail) vs 103/114; per-failure mechanisms report; then Q7 (replaces Q6)",
-  "id": "98d108fc0b034fe2a18f08e440b73bbc",
-  "result": [
-   "selfcheck13 eval 40 sites",
-   "finished",
-   "40/40 accepted, 0 fallback, 430 requests, $2.40 (ledger $13.30 of $14); agent alone usable 91/120, pass 87/120 (targets 103/114; today alone 94/86, today+clean-up 103/97, cross2 alone 88/77); paired vs today alone usable -2.5 [-10.8,+5.8], pass +0.8 [-7.5,+9.2]; scores stage/m16d-out-sc13eval-P4-selfcheck13, diagnosis stage/diag-sc13eval/diag.txt"
-  ],
-  "acknowledged": true
- }
+  {
+    "what": "ld 309704: 16d attempt 5 (synth3) paid run, 12 dev sites, ~100 requests ~$0.18",
+    "check": "ld jobs | grep 309704",
+    "on_result": "bash workspace/revision/ld/m16d-after.sh 309704 out-synth3 synth3 (ledger merge + scoring), then stage/m16d-pass.py; record a5 in STATE.md/attempts.md",
+    "id": "d2545bcb1def4d178aef7045898d241d",
+    "result": [
+      "ld 309704: 16d attempt 5 (synth3) paid run, 12 dev sites, ~100 requests ~$0.18",
+      "finished",
+      "exit 1",
+      "bash workspace/revision/ld/m16d-after.sh 309704 out-synth3 synth3 (ledger merge + scoring), then stage/m16d-pass.py; record a5 in STATE.md/attempts.md"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "ld 309710: 16d attempt 6 no-model replay (Synth3 vs Cross synthesis on a5 readings, 12 dev sites)",
+    "check": "ld jobs | grep 309710",
+    "on_result": "read ld-pack-m16b/diag-out6/log.txt; if dev-03/dev-12 fixed and no site worse, dry run + paid run arm cross",
+    "id": "d32800d86dcc459687a415cf4dbc4307",
+    "result": [
+      "ld 309710: 16d attempt 6 no-model replay (Synth3 vs Cross synthesis on a5 readings, 12 dev sites)",
+      "finished",
+      "exit 1",
+      "read ld-pack-m16b/diag-out6/log.txt; if dev-03/dev-12 fixed and no site worse, dry run + paid run arm cross"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "ld 309722: 16d attempt 6 (cross) paid run, 12 dev sites, ~100 requests ~$0.15",
+    "check": "ld jobs | grep 309722",
+    "on_result": "bash workspace/revision/ld/m16d-after.sh 309722 out-cross cross, then stage/m16d-pass.py with @rows fallback counting; record a6",
+    "id": "239c8f136e2d4577942d37ac6103789a",
+    "result": [
+      "ld 309722: 16d attempt 6 (cross) paid run, 12 dev sites, ~100 requests ~$0.15",
+      "finished",
+      "exit 1",
+      "bash workspace/revision/ld/m16d-after.sh 309722 out-cross cross, then stage/m16d-pass.py with @rows fallback counting; record a6"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "16e capture of 17 new dev sites (local Playwright Chromium, tracked bg task; started 03:58 UTC 2026-12-15)",
+    "check": "tail workspace/revision/corpus-grow/capture-log.txt; grep -c REJECT workspace/revision/corpus-grow/capture-log.txt; ls workspace/revision/corpus/dev | wc -l",
+    "on_result": "replace any rejected site (respect robots; no bypass), spot-check one screenshot per page type, lock the check set (sites.json set=check) before tuning; then 2 reference workers via sudo codex-job on claude-host (documented codex-remote route for git-ignored data; captures stay in place) with briefs workspace/revision/briefs/WP-E1-dev-13.md and WP-E1-dev-22.md after codex-budget GO, announced with the 5%/day threshold",
+    "id": "16e-capture",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "17/18 captured; dev-30 rejected (replaced by CTAN, captured 5/5)",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e reference worker dev-13..dev-21 (sudo codex-job tag b01b0c3e, effort high, timeout 3 h; started 04:24 UTC 2026-12-15)",
+    "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-1[3-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-2[01]/*/reference-lint.json | wc -l (45 = done)",
+    "on_result": "lint all 45 (validateReference + L1-L6), read notes workspace/revision/corpus/dev-annotation-notes-dev-13.md, spot-check 2 references by eye; report actual Codex usage",
+    "id": "f31a02c5b1e74ea693aa4e7e0d543f7a",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "45/45 references pass lint",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e reference worker dev-22..dev-30 (sudo codex-job tag b8d432e2, effort high, timeout 3 h; started 04:25 UTC 2026-12-15)",
+    "check": "systemctl list-units 'codex-job-*'; ls workspace/revision/corpus/dev/dev-2[2-9]/*/reference-lint.json workspace/revision/corpus/dev/dev-30/*/reference-lint.json | wc -l (45 = done)",
+    "on_result": "lint all 45, read notes dev-annotation-notes-dev-22.md, spot-check 2 references by eye; report actual Codex usage",
+    "id": "b6cd9f63d3a64fb39fe257233c24aaa4",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "40/45 pass; dev-27 Paul Graham unannotatable (image titles) -> site replaced",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e dry run ld 309857 (18 new dev sites, ctl+cross2, no key)",
+    "check": "ld jobs | grep 309857",
+    "on_result": "36 sites x arms ok in out-e-dry/run/rows.jsonl -> submit paid run (STATE.md Running line)",
+    "id": "e3a5ca33ba54499da9291efe32693d96",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "36/36 ran; scripted rule refused on 5 sites (expected)",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e paid baselines ld 309858 (dev-13..30, ctl+cross2, DeepSeek; pack out-e-base; started 05:02 UTC)",
+    "check": "ld jobs | grep 309858; ld logs 309858 | grep -c site-done (36 = done)",
+    "on_result": "ld pull twice; merge ledger from out-e-base/stage/workspace/revision/ledger.jsonl with prefix check; score once references are linted",
+    "id": "c80543e2943e47358f875d197e29a5d1",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "done: 208 requests $0.31, ledger merged",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16e dev-27 replacement: Codex refs worker (tag 6dfe4662, 45 min) + ld 309861 baselines ctl+cross2 (out-e-base27)",
+    "check": "systemctl list-units --no-legend | grep codex-job; ld jobs | grep 309861",
+    "on_result": "merge ledger (prefix check), copy run to results/m16e-base27-dev; lint whole dev corpus (node tests/revision/capture/check-reference.cjs --json, read-only), spot-check 2 references by eye; score",
+    "id": "f0803b71ec6f41a7bec08e1489d02203",
+    "finishedAt": "2026-12-15T05:51:46.481779+00:00",
+    "result": "Norvig dev-27: 5/5 references pass; ld 309861 done 14 requests $0.017",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d cross3 no-model replay 2 (22 tuning sites; ld-pack-m16b diag-out-c3) and its scoring (data-m16d-c3r-P4-{cross2r,cross3r})",
+    "check": "replay.jsonl sameAsSaved for Cross2Views; ablate.csv rows",
+    "on_result": "compare pass counts cross2r vs cross3r",
+    "id": "368252ff43484f339beff8357a290140",
+    "finishedAt": "2026-12-15T13:30:00+00:00",
+    "result": "Cross2Views reproduced the saved rule 21/21; pass unchanged (new 10: 18/30 both, old 12: 34/36 both); cross3 changed dev-02, dev-07, dev-17",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d cross3 dry run (10 new tuning sites, scripted rules, no key)",
+    "check": "per-site accepted/refused",
+    "on_result": "paid trial",
+    "id": "9f08ca39ce864f93b9230ae60fe692a0",
+    "finishedAt": "2026-12-15T13:50:00+00:00",
+    "result": "pipeline completed; 6/10 sites accepted the scripted rule, 4 scripted refusals (dev-16, 26, 27, 29) as in the 16e placeholder runs",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d cross3 paid trial (10 new tuning sites) + ledger merge + scoring",
+    "check": "ablate.csv in stage/m16d-out-c3-P4-cross3; m16e-report.py",
+    "on_result": "owner check (journal 16)",
+    "id": "865c12fe097249d6894b0ee3bc19304c",
+    "finishedAt": "2026-12-15T14:30:00+00:00",
+    "result": "72 requests $0.09, 10/10 accepted, ledger 12,601 lines; pass 20/30, usable 26/30 vs cross2 18/30, 24/30",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d self-check build + free detection test (ld 310069/310072/310083, scoring 310086-310090)",
+    "check": "stage/data-m16d-sc3-P4-*/ablate.csv",
+    "on_result": "journal 19",
+    "id": "7de17bbbbcdf4b17ab9932e2c6cffa14",
+    "finishedAt": "2026-12-16T06:20:00+00:00",
+    "result": "upper bound with every suggestion applied: cross2 70->73/90, cross3 37->43/54; fixes: hidden-text advisory per page, child/data-attribute safe excludes",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "16d selfcheck dry run + paid trial on the 10 new tuning sites (ld 310091, 310092) + ledger merge + scoring",
+    "check": "stage/m16d-out-sc-P4-selfcheck/ablate.csv; m16e-report.py",
+    "on_result": "owner check (journal 19)",
+    "id": "6abec66a89e242a98e3ce6e57e5ac651",
+    "finishedAt": "2026-12-16T06:35:00+00:00",
+    "result": "74 requests $0.21, 10/10 accepted, ledger 13,005; pass 21/30 usable 27/30 vs cross3 20/30 26/30",
+    "status": "done",
+    "acknowledged": true
+  },
+  {
+    "what": "H1 audit with selfcheck11 views (ld 310231, out ld-pack-m16b/diag-out-h1v11; then ld pull 310231 and python3 diag-in/h1-report.py diag-out-h1v11 <stage>)",
+    "check": "ld jobs | grep -E '^310231 +running'",
+    "on_result": "pull, run h1-report.py on diag-out-h1v11, compare categories with diag-out-h1/report.txt (target >=80% of kept clutter separable with a clean selector)",
+    "id": "a19c9e90d42c454590ebd799d7c949f9",
+    "result": [
+      "H1 audit with selfcheck11 views (ld 310231, out ld-pack-m16b/diag-out-h1v11; then ld pull 310231 and python3 diag-in/h1-report.py diag-out-h1v11 <stage>)",
+      "finished",
+      "exit 1",
+      "pull, run h1-report.py on diag-out-h1v11, compare categories with diag-out-h1/report.txt (target >=80% of kept clutter separable with a clean selector)"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Paid reading check reading11 vs reading12 on 30 dev sites (ld 310251, out ld-pack-m16b/out-r12; ~120 requests ~$0.25)",
+    "check": "ld jobs | grep -E '^310251 +running'",
+    "on_result": "ld pull 310251; merge ledger (prefix check); python3 diag-in/make-r12-input.py out-r12/run diag-in/r12; ld submit label audit IN=diag-in/r12 OUT=diag-out-r12 bash diag-in/h1-labels3.sh; compare costly categories reading11 vs reading12",
+    "id": "14312ffcbde1422eb639c0a5cf3bb1a8",
+    "result": [
+      "Paid reading check reading11 vs reading12 on 30 dev sites (ld 310251, out ld-pack-m16b/out-r12; ~120 requests ~$0.25)",
+      "finished",
+      "exit 1",
+      "ld pull 310251; merge ledger (prefix check); python3 diag-in/make-r12-input.py out-r12/run diag-in/r12; ld submit label audit IN=diag-in/r12 OUT=diag-out-r12 bash diag-in/h1-labels3.sh; compare costly categories reading11 vs reading12"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Paid selfcheck12 on the 22 tuning sites (ld 310255, out ld-pack-m16b/out-sc12; ~260 requests ~$1.3)",
+    "check": "ld jobs | grep -E '^310255 +running'",
+    "on_result": "bash workspace/revision/ld/m16d-after.sh 310255 out-sc12 selfcheck12 (merges ledger, scores); then pass report vs selfcheck6/10 on the same pages, per-failure diagnosis (convo-dump/sc-turns/heldout-diff), label audit of its r1/r2 readings; owner report",
+    "id": "d5b7a0fed74b42129310d33fbdd11679",
+    "result": [
+      "Paid selfcheck12 on the 22 tuning sites (ld 310255, out ld-pack-m16b/out-sc12; ~260 requests ~$1.3)",
+      "finished",
+      "exit 1",
+      "bash workspace/revision/ld/m16d-after.sh 310255 out-sc12 selfcheck12 (merges ledger, scores); then pass report vs selfcheck6/10 on the same pages, per-failure diagnosis (convo-dump/sc-turns/heldout-diff), label audit of its r1/r2 readings; owner report"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "selfcheck12 on the 8 check sites (ld 310258, out ld-pack-m16b/out-sc12c; ~90 requests ~$0.30); after-script running in shift 24 (if lost: bash workspace/revision/ld/m16d-after.sh 310258 out-sc12c selfcheck12)",
+    "check": "ld jobs | grep -E '^310258 +running'",
+    "on_result": "pass report: stage/m16e-report.py corpus-grow/sites.json selfcheck12=m16d-out-sc12c-P4-selfcheck12/ablate.csv@ld-pack-m16b/out-sc12c/run/rows.jsonl vs selfcheck10/6 on check sites (20/24); per-failure diagnosis; owner report",
+    "id": "f90fb3ce9eb246d6a4b4feb2600f582b",
+    "result": [
+      "selfcheck12 on the 8 check sites (ld 310258, out ld-pack-m16b/out-sc12c; ~90 requests ~$0.30); after-script running in shift 24 (if lost: bash workspace/revision/ld/m16d-after.sh 310258 out-sc12c selfcheck12)",
+      "finished",
+      "exit 1",
+      "pass report: stage/m16e-report.py corpus-grow/sites.json selfcheck12=m16d-out-sc12c-P4-selfcheck12/ablate.csv@ld-pack-m16b/out-sc12c/run/rows.jsonl vs selfcheck10/6 on check sites (20/24); per-failure diagnosis; owner report"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Label audit of selfcheck12 tuning-run readings (ld 310257, out ld-pack-m16b/diag-out-sc12l)",
+    "check": "ld jobs | grep -E '^310257 +running'",
+    "on_result": "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12",
+    "id": "03b858e889794e6a80c6d7806ecceff9",
+    "result": [
+      "Label audit of selfcheck12 tuning-run readings (ld 310257, out ld-pack-m16b/diag-out-sc12l)",
+      "finished",
+      "exit 1",
+      "ld pull 310257; python3 scratchpad-copy workspace/revision/ld-pack-m16b/diag-in/r12-compare.py style summary (req as clutter, noise as content) for run selfcheck12"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Signal audit (repeated-verbatim, sparse-box) on selfcheck12 readings, 30 sites (ld 310260, out ld-pack-m16b/diag-out-sig)",
+    "check": "ld jobs | grep 310260",
+    "on_result": "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings",
+    "id": "87d9dc895f3e4acb85d887bbf2d776ab",
+    "result": [
+      "Signal audit (repeated-verbatim, sparse-box) on selfcheck12 readings, 30 sites (ld 310260, out ld-pack-m16b/diag-out-sig)",
+      "finished",
+      "exit 1",
+      "ld pull 310260; python3 diag-in/sig-report.py diag-out-sig/labels.jsonl; decide whether S1/S2 are safe self-check findings"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Content-loss advice test old vs prototype verdict, 264 writer excludes (ld 310261, out ld-pack-m16b/diag-out-h2adv)",
+    "check": "ld jobs | grep 310261",
+    "on_result": "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it",
+    "id": "3a786661e0764f2e82943d550be367a7",
+    "result": [
+      "Content-loss advice test old vs prototype verdict, 264 writer excludes (ld 310261, out ld-pack-m16b/diag-out-h2adv)",
+      "finished",
+      "exit 1",
+      "ld pull 310261; precision/recall of removes-content (old vs proto) vs lostReq >= 20; if proto >= 80% right without missing real losses, build selfcheck13 with it"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "selfcheck13 verdict replay on 264 writer excludes (ld 310264, out ld-pack-m16b/diag-out-h2adv13/advice.jsonl)",
+    "check": "ld jobs | grep 310264",
+    "on_result": "ld pull 310264; check v13 == proto verdicts (expect flagged 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2)",
+    "id": "3487802eca8845498f5783ecc619bc10",
+    "result": [
+      "selfcheck13 verdict replay on 264 writer excludes (ld 310264, out ld-pack-m16b/diag-out-h2adv13/advice.jsonl)",
+      "finished",
+      "lab exit 0 (ld notice); read: v13 = proto on 260/264 excludes; dev-15 'summary' real loss missed by v13 (distinct short exercises taken as tiny controls) -> fixed commit 762d9c0, recheck ld 310267",
+      "ld pull 310264; check v13 == proto verdicts (expect flagged 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2)"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Learning-page duplicate-text check of final selfcheck12 rules, 30 sites (ld 310265, out ld-pack-m16b/diag-out-dup/dup.jsonl; script diag-in/dup-learn.cjs)",
+    "check": "ld jobs | grep 310265",
+    "on_result": "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)",
+    "id": "24cb9d8a7857454eb100f76070ccda18",
+    "result": [
+      "Learning-page duplicate-text check of final selfcheck12 rules, 30 sites (ld 310265, out ld-pack-m16b/diag-out-dup/dup.jsonl; script diag-in/dup-learn.cjs)",
+      "finished",
+      "lab exit 0 (ld notice); read: RULED OUT. Learning-page output repetition high on passing sites (GOV.UK ~.30, dev-22 .285, W3C .20), absent on iFixit, <= .043 MIT; repeated-text finding and its paid trial dropped",
+      "ld pull 310265; compare learning-page dup share per site with held-out dupShare (stage ablate.csv); if failing sites (Godot, iFixit, MIT) show it on learning pages and passing sites don't, design a 'repeated-text' self-check finding (output-based, label-free)"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
+    "check": "ld jobs | grep 310267",
+    "on_result": "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE",
+    "id": "b196101c4cbd476eaa9f52129e797556",
+    "result": [
+      "selfcheck13 corrected verdict replay on 264 writer excludes (ld 310267, out ld-pack-m16b/diag-out-h2adv13b/advice.jsonl)",
+      "finished",
+      "lab exit 0; v13 still missed dev-15 (controls-only pages blocked the verdict) -> 2nd fix 1d5c1b6, replay 3 ld 310272",
+      "ld pull 310267 (no sleep before pull); expect v13 == proto (flag 4: dev-15 summary right, dev-20 optional, dev-07 .copyright x2); record in STATE"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "selfcheck13 replay 3 (ld 310272, diag-out-h2adv13c) and debug job ld 310270",
+    "check": "ld jobs | grep 310272",
+    "on_result": "compare v13 with proto",
+    "id": "3e9e8d8861ad4b10b47bea96eae94ddc",
+    "result": [
+      "selfcheck13 replay 3",
+      "finished",
+      "lab exit 0; v13 = proto: flagged 4, right 1, caught 1/9",
+      "read"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Eval learning-page candidate discovery, 40 eval sites (local, workspace/revision/corpus-learn/discover-eval.out -> discovered-eval.json)",
+    "check": "tail -2 /home/randy/Dev/Visual_adapter/workspace/revision/corpus-learn/discover-eval.out",
+    "on_result": "then SPLIT=eval CAPTURE_BROWSER=chromium node capture-learn.cjs learn-sites-eval.json discovered-eval.json; python3 choose-learn.py eval; python3 build-manifest.py eval",
+    "id": "5b4427a99f7a4aa8a0eae5b444fcd0c9",
+    "result": [
+      "eval learning-page discovery + capture",
+      "finished",
+      "273 capture lines, 4 refused/404; leak guard (furniture-stripped) dropped 11 (was misstated as 12; corrected 2026-12-18); 194 learning pages (37 sites x5, Pimoroni 4, Django 3, Logitech 2); pack synced"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "Free dry run selfcheck13 on eval-01,25,32 (ld 310297, ld-pack-m16b/out-sc13evaldry)",
+    "check": "ld jobs | grep 310297",
+    "on_result": "check site-done, learning page counts 2/4/5, no errors; then owner report with Q5",
+    "id": "sc13evaldry-310297",
+    "result": [
+      "eval dry run selfcheck13",
+      "finished",
+      "3/3 accepted, 0 cost; learning pages 5/2/3 as in the manifest; configurations tested: 5, 2 and 3 learning pages (the 4-page case, Pimoroni eval-24, was not dry-run; it ran first in the paid eval, accepted) [corrected 2026-12-18, review 28]"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "ld 310321 sc13-eval40: selfcheck13 paid eval on the 40 eval sites (owner Q5 A, cap $14), dilab-5080, started 05:55 UTC, expect ~120 min; after-script task (m16d-after.sh 310321 out-sc13eval selfcheck13) waits, merges ledger, scores",
+    "check": "ld jobs | grep 310321; ld logs 310321 | grep -c site-done; scratchpad after-sc13eval.log",
+    "on_result": "score with stage/m16d-eval-report.py (agent alone, fallback = fail) vs 103/114; per-failure mechanisms report; then Q7 (replaces Q6)",
+    "id": "98d108fc0b034fe2a18f08e440b73bbc",
+    "result": [
+      "selfcheck13 eval 40 sites",
+      "finished",
+      "40/40 accepted, 0 fallback, 430 requests, $2.40 (ledger $13.30 of $14); agent alone usable 91/120, pass 87/120 (targets 103/114; today alone 94/86, today+clean-up 103/97, cross2 alone 88/77); paired vs today alone usable -2.5 [-10.8,+5.8], pass +0.8 [-7.5,+9.2]; scores stage/m16d-out-sc13eval-P4-selfcheck13, diagnosis stage/diag-sc13eval/diag.txt"
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "ld 310702 page-type coverage study (Q11 A, free): workspace/revision/ld-pack-pagetype/out/{pagetype.json,summary.txt}",
+    "check": "ld jobs | grep 310702; then ld pull 310702 in workspace/revision/ld-pack-pagetype",
+    "on_result": "read summary.txt; check the 12 never-seen pages and pass/fail controls; report to owner with the Adafruit auto-add result",
+    "id": "182f8881e1c840df89849738c6973712",
+    "result": [
+      "page-type coverage study",
+      "finished",
+      "2026-12-19: template similarity does not separate pass (.850) from fail (.847); 8 of 12 never-seen pages already had a same-URL-type learning page; a URL-type chooser would cover 9/12; widget probe: the missed title/clutter elements are on the learning pages for 10-11 of 12 (only eval-11-p3 truly unseen, and no spare page has it). Page-type selection not supported."
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "ld 310690/310691/310694 Adafruit auto-add-region test (Q11 A diagnostic, free): ld-pack-m16b/diag-out-auto1 (add only), diag-out-auto (widen+gallery), diag-out-auto2 (price widen only); scores stage/data-auto14-scores{,2}",
+    "check": "files listed",
+    "on_result": "reported",
+    "result": [
+      "Adafruit (eval-14): first run could not add the price block (it contains the title region: overlaps-region) and added the gallery (reading labelled its heading content): held-out 0/3, clutter .07-.13. Widen (replace the title region by the price block) + gallery: 2/3. Price widen only: 3/3 (content .96, price present, clutter <.01). Designed after seeing this site; one site only."
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "shift 29 selfcheck14 build (Codex, commit 6beefde), two-site replay ld 310626/310627 (diag-out-sc14a), 65-run replay (diag-out-sc14b), heavy dev-07/09/15 rerun at 24 GB ld 310638 (diag-out-sc14c), scoring ld 310639/310640 (stage data-sc14sel-P4-*)",
+    "check": "files listed",
+    "on_result": "reported",
+    "result": [
+      "old check reproduced saved choice 70/70; content-outside-regions fires at final rule only on eval-14; fix 1 changed selection on dev-09, dev-28, eval-06, eval-24 (dev-09 not scored), eval-24 worse; fix 1 switched off (Q11 A)."
+    ],
+    "acknowledged": true
+  },
+  {
+    "what": "ld 310705 title-check replay (free): learning-page main heading kept by the saved final rule, 70 runs; ld-pack-m16b/diag-out-title/title.jsonl",
+    "check": "ld jobs | grep 310705",
+    "on_result": "compare runs with lost headings vs held-out titlePresent (eval sc13eval ablate; dev sc12/sc12c); report with Q11 A results",
+    "id": "01b3cbd9f32446ff98cd6ed5f783cc3e",
+    "result": [
+      "title check replay",
+      "finished",
+      "fires on 8 sites, true on eval-12/eval-38; refined rule fires only on those 2 (post hoc); counterfactual ld 310706/310708: eval-38 3/3 pass without .breadcrumb; eval-12 blocked by the frozen executor (role=banner)"
+    ],
+    "acknowledged": true
+  }
 ]

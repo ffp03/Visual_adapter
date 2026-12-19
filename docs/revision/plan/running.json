@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "what": "Hard-coding attempts (owner 2026-12-19, free replays): A1 prune scoring (bg chain: ld 310821 renders -> stage hc-score.sh a1 -> data-hc-a1-scores/{P4-base,P4-a1prune}.csv); A2 generalise ld 310825 (eval) / 310826 (dev) -> diag-out-a2-{eval,dev}/rules.jsonl -> diag-in/rules-a2.jsonl -> render diag-out-a2 (bg chain) -> score: cd stage && bash hc-score.sh ../../../ld-pack-m16b/diag-out-a2 a2 P4-a2gen; A3 proportional-presence selection replay ld 310827 (eval) / 310828 (dev) -> diag-out-a3-{eval,dev}/a3.jsonl + data/out (P4-a3old, P4-a3prop) -> merge data dirs and hc-score a3",
+    "check": "ld jobs | grep -E \"31082[1-8]\"",
+    "on_result": "compare pass/usable vs P4-base (eval 120, dev 90) and the hard-coding counts (selectors per rule, share matching <=1 learning page); decide A4/A5; report to owner (mechanisms first)"
+  }
+]

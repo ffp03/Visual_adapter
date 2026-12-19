@@ -384,3 +384,14 @@ test('nested wrappers of one widget become one group (outermost); positions past
     const data = positionData(pages[0]); data.page.height = 50;
     assert.match(positions(pages[0], data).format(pages[0].querySelector('h1') || pages[0].querySelector('p')), /^\w+ 120px /);
 });
+
+test('proportionalPresence (2026-12-19, off by default) gives the same totals when blocks are wholly kept or removed', t => {
+    class Prop extends SelfCheck6Views { get proportionalPresence() { return true; } }
+    assert.equal(new SelfCheck6Views(docs(t), options).proportionalPresence, false);
+    const pages = docs(t), a = labels(new SelfCheck6Views(pages, options)), b = labels(new Prop(pages, options));
+    for (const r of [rule(), rule(['div.vote-widget'])]) {
+        const x = a.readingCheck(0, r).summary, y = b.readingCheck(0, r).summary;
+        assert.equal(y.clutterCharactersInOutput, x.clutterCharactersInOutput);
+        assert.equal(y.contentCharacters, x.contentCharacters); assert.ok(Math.abs(y.contentKeptShare - x.contentKeptShare) < 1e-9);
+    }
+});

@@ -188,3 +188,5 @@
 - 2026-12-19T01:50:03.413266+00:00 Next: 16d Q11 A: free auto-add-region test (Adafruit) and page-type coverage study (12 never-seen pages); fix 1 switched off
 - 2026-12-19T02:23:58.979361+00:00 Next: 16d: free title-check replay (ld 310705) then report Q11 A results + Q12
 - 2026-12-19T02:29:41.071788+00:00 Next: 16d: waiting for owner Q12/Q13 after Q11 A results (title check, Adafruit auto-add, page-type study)
+- 2026-12-19T13:08:05.697912+00:00 Next: 16d hard-coding audit (owner 2026-12-19): (1) our code, (2) agent rules; then up to 5 attempts to reduce it, measured on held-out pages
+- 2026-12-19T13:28:14.244513+00:00 Next: 16d hard-coding attempts: read A1/A2/A3 scores (running.json), decide A4/A5, report to owner

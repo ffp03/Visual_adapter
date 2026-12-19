@@ -57,6 +57,7 @@ function positions(doc, source) {
 }
 
 class SelfCheck6Views extends SelfCheckViews {
+    get proportionalPresence() { return false; }
     get readPrompt() { return READ6_PROMPT; }
     constructor(pages, options = {}) {
         super(pages, options);
@@ -255,8 +256,11 @@ class SelfCheck6Views extends SelfCheckViews {
                 if (retained(p.parent) && at >= 0) { found += text.length; offsets.set(text, at + text.length); }
             }
             const present = total > 0 && found / total >= 0.6;
-            if (label === 'content') { summary.contentCharacters += characters; if (present) contentKept += characters; }
-            else if (label === 'clutter') { if (present) summary.clutterCharactersInOutput += characters; }
+            // 2026-12-19 (owner: reduce hard-coding): proportionalPresence credits the share actually kept
+            // instead of the fixed 60% whole-block threshold. Off by default.
+            const share = this.proportionalPresence ? (total > 0 ? found / total : 0) : Number(present);
+            if (label === 'content') { summary.contentCharacters += characters; contentKept += characters * share; }
+            else if (label === 'clutter') { summary.clutterCharactersInOutput += Math.round(characters * share); }
             else summary[label + 'Kept'] = summary[label + 'Kept'] !== false && present;
             if ((label === 'clutter') !== present) continue;
             if (!entries.has(block)) entries.set(block, { block, label, characters: 0, cue, instances: 0 });

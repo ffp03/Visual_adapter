@@ -200,3 +200,5 @@
 - 2026-12-20T11:56:00.604016+00:00 done: 16d Q16 A: heading check validation, H2 eval audit, eval-26/10/31 traces, prefix-candidate and redundant-exclude replays (dev first), order and Vue traces
 - 2026-12-20T11:56:00.807939+00:00 Next: 16d: Q18 and Q19 open (owner); journal 23 posted; no spend until answered
 - 2026-12-20 Q16 A step 3 levers: prefix candidates 0/16 dev; redundant prune rejected on dev; order fails reference vs DOM order (no review: replays only)
+- 2026-12-20T23:03:50.300760+00:00 Next: 16d Q18 B + owner 'fix all such problems': audit every hard-coded filter that overrules or hides the agent's rule (executor noise list first), fix in a copy, free replay of the 70 saved rules; then Q19 A duplicate trace (dev first)
+- 2026-12-20T23:14:16.834600+00:00 Next: 16d Q18 B: read the 70-rule replay (stage data-hc-cmp/P4-q18b.csv via hc-diff vs P4-base; expect no page moves, explain any); then free fixes by rank (final selection keeps the agent's submitted rule; form option text/reveal), port to live extension with tests + Codex review; then Q19 A duplicate trace

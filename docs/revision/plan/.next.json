@@ -1,6 +1,6 @@
 {
-  "step": "16d Q18 B + owner 'fix all such problems': audit every hard-coded filter that overrules or hides the agent's rule (executor noise list first), fix in a copy, free replay of the 70 saved rules; then Q19 A duplicate trace (dev first)",
-  "at": "2026-12-20T23:03:50.300760+00:00",
+  "step": "16d Q18 B: read the 70-rule replay (stage data-hc-cmp/P4-q18b.csv via hc-diff vs P4-base; expect no page moves, explain any); then free fixes by rank (final selection keeps the agent's submitted rule; form option text/reveal), port to live extension with tests + Codex review; then Q19 A duplicate trace",
+  "at": "2026-12-20T23:14:16.834600+00:00",
   "decision_digest": "1eaaa368481ab4a167f4e287f2b3903c3b02f982d5d77f38f4379b9ceb7b0901",
   "done": false
 }

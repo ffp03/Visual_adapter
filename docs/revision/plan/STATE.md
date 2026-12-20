@@ -30,7 +30,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Nothing running (running.json empty). Owner wait recorded (plan_v1 wait-owner).
+Nothing running (running.json empty). Q16 A in progress (free); Q18 open. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 

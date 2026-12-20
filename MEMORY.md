@@ -20,3 +20,4 @@
 - [2026-12-18] Before building a fix on a traced cause, confirm the cause with a counterfactual render (with vs without the suspected change); the FastAPI 'reveal advice' cause was wrong and a build followed it → propose: project rule
 - [2026-12-19] A new ld pack folder needs its own .ldignore, or ld snapshots the whole repository and the submit hangs → propose: skill:lab-dispatch
 - [2026-12-20] A written 'never rm -rf, archive with mv' lesson did not stop a repeat (shift 30, diag-out-a2s); a PreToolUse hook blocking rm -rf in Bash would enforce it → propose: global rule (hook via update-config)
+- [2026-12-20] ld submit: repeating --outputs keeps only the last folder; give several folders after one --outputs (--outputs a b). Recover a missed folder with ld pull --from-worker <id> <folder>. → propose: skill:lab-dispatch

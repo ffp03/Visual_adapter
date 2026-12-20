@@ -128,3 +128,9 @@
 - Redundant-exclude prune from the Vue trace: rejected on dev (defensive excludes act on held-out pages only). The eval run went in parallel with dev for speed; its result was read after the dev verdict and reported as exploratory.
 - Order fails traced to reference order vs DOM order (not rule errors).
 - Codex boundary audit (2026-12-20): codex-budget GO, announced to the owner before dispatch with the 5%/day rule; codex-remote run --effort high, worker dilab-5080; read-only, no patch; actual usage not shown in the log. First launch used `&` inside a background Bash, so the harness lost track; recovered with a tracked PID wait.
+
+## 2026-12-20 shift 33
+- Q18 B replay (free): unfiltered agent selectors moved only eval-03 (footer article cards hidden from the agent's outline). View-versioned rules (selectorView) -> exact base 87/91 eval, 82/83 dev.
+- Rank 3 (free): last-submitted vs selected on 7 differing runs: 0 pass changes.
+- Q19 A (free): dup-vis on learning pages (positions.json): 0.5% of duplicate chars are unrendered copies of shown text; blanket unrendered drop would cut 103k unique chars (rejected). Inline-hidden dedupe on held-out: dev +1 (dev-13-p4), eval 0 (eval-01-p4 unscorable by scorer limit).
+- Port to live: tests base 322/361 vs port 307/361 (15 new failures, triage pending).

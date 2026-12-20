@@ -1,7 +1,1 @@
-[
-  {
-    "what": "eval-26 promo structure probe (Q16 A step 3): ld cue-anc -> ld-pack-m16b/diag-out-cueanc/eval-26.txt (bg chain bbxhzty3f)",
-    "check": "ld jobs | grep cue-anc",
-    "on_result": "does a clean class selector for the 'We've Got You Covered' promo exist on the learning pages that our safe-exclude generator missed (H1 input vs generator)? record in milestones 16d evidence; continue the trace"
-  }
-]
+[]

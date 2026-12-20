@@ -380,5 +380,17 @@
       "A4/A5 guarded prune: eval 88/92 vs 87/91, dev unchanged, selectors 721->671, one-page share 20%->14%; A1 net zero; A2, A3 no gain; EXPLORATORY (A5 chosen on eval results; only eval gain is the disputed eval-36 reference-judgement page). A3 dev-15 out of memory at 20 GB in the main run; rerun first with a wrong file name (out-sc12c, cancelled), then out-sc12__dev-15.json with a 30 GB heap -> ld-pack-m16b/diag-out-a3-dev15b/a3.jsonl: old and proportional selection identical (submitted turn 7, error 143), so its held-out pages equal base; NOT merged into data-hc-a3-scores (P4-a3prop there has 87 dev rows); A3 dev 82/83 stated by identity. A1 render overran the 45 m limit at 365/420; tail eval-31..40 rendered separately and merged in diag-out-a1m (data-hc-a1m-scores); data-hc-a1 is partial."
     ],
     "acknowledged": true
+  },
+  {
+    "what": "Q16 A step 1-3 free runs: heading check on 47 independent dev runs (diag-out-hv), H2 audit of 40 eval runs (diag-out-h2eval), eval-26 promo probe (diag-out-cueanc)",
+    "check": "ls ../../../workspace/revision/ld-pack-m16b/diag-out-hv",
+    "on_result": "recorded",
+    "id": "a88b294827b741b7bab41999273a06c9",
+    "result": [
+      "Q16 A steps",
+      "finished",
+      "heading check 0/44 false alarms, no positives; H2 0 contradictions, uptake 61%, 20/40 final rules unseen; eval-26 generator gap ([id^=warranty])"
+    ],
+    "acknowledged": true
   }
 ]

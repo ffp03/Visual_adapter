@@ -1,6 +1,6 @@
 {
-  "step": "16d: waiting for owner Q14 (adopt A5), Q12, Q13 after the hard-coding report",
-  "at": "2026-12-19T15:15:03.030996+00:00",
-  "decision_digest": "5bff1fec12e8c589dc63befe58e86fd0bb00f5e166ca3093ce63178890050373",
+  "step": "16d Q16 A (free): (1) heading check on saved dev runs not used to design it; (2) systematic H2 audit of saved eval turns; (3) trace eval-10/26/31, order fails, Vue; then one lever with cost. Q13 open (owner asked why the executor limits the agent)",
+  "at": "2026-12-20T11:07:32.237878+00:00",
+  "decision_digest": "20890f4ae95739ff68dad142dc88d30fd3e2ce02100b493d63487075055a567b",
   "done": false
 }

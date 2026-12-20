@@ -193,3 +193,6 @@
 - 2026-12-19T15:15:02.836327+00:00 done: 16d hard-coding attempts A1-A5 (free): A5 guarded prune+widen best, eval 88/92 vs 87/91, selectors 721->671
 - 2026-12-19T15:15:03.030996+00:00 Next: 16d: waiting for owner Q14 (adopt A5), Q12, Q13 after the hard-coding report
 - 2026-12-20T02:24:30Z change-review T2 (GOAL.md corrections: $14 cap, H2 0-contradictions status, Q11 note, 2026-12-19 approach): draft workspace/revision/analysis/2026-12-19-hardcoding/goal31/GOAL.after.md against GOAL.md at ec1730e; Codex reading 1: 1 blocking (spend condition) + 2 minor, fixed; reading 2: no blocking, no new findings. Waiting for the owner's yes to the exact text (Q17); not applied.
+- 2026-12-20T02:24:47.132941+00:00 Next: 16d: waiting for owner Q13, Q15, Q16, Q17 (review 31 applied)
+- 2026-12-20T11:07:31Z GOAL.md: owner Q17 'only 4' (2026-12-20): correction 4 (2026-12-19 approach line) applied exactly as reviewed (reading 2 clean); corrections 1-3 not applied. PLAN.md Purpose/Approach unchanged, so no plan.py init.
+- 2026-12-20T11:07:32.237878+00:00 Next: 16d Q16 A (free): (1) heading check on saved dev runs not used to design it; (2) systematic H2 audit of saved eval turns; (3) trace eval-10/26/31, order fails, Vue; then one lever with cost. Q13 open (owner asked why the executor limits the agent)

@@ -24,6 +24,7 @@ Registered plan: milestones.json (evidence there). Active: 16d, target NOT met o
 - 2026-12-14 user: up to 3 literature methods x 3 iterations on the dev sites, target >= 95% of pages pass with clutter < 10% (the 750-request envelope under the existing dollar cap was the agent's translation, not the owner's words).
 - 2026-12-15 user ("r"): cross2 on the 40 eval sites, budget 3,487 requests / $4.72; references unchanged (dev-08-p4, dev-12-p3 reported as reading-vs-reference disagreements).
 - 2026-12-15 user: grow the dev set to match the eval mix, $10 API budget (16e).
+- 2026-12-19 user: audit the hard-coding in our page-filtering and agent-input code and in the agent's rules; up to five autonomous attempts to reduce it, judged by generalisation on held-out pages (PLAN.md Decision Log 2026-12-19, owner's words). Director's reading: no new spend is authorised by these words; the attempts stay free unless a later question approves a paid run.
 - 2026-12-15 user ("R"): 16e accepted (30 dev sites: 22 tune, 8 check); PLAN.md Purpose set to the reliability text; 16d next: tune on the 22 tuning sites against the observed failure kinds, smallest trial on the 10 new tuning sites first, confirm on the 8 check sites, then the 40 eval sites, within the $10.
 
 - 2026-12-12 user chose "a": the agent decides per site with fed evidence (clean-up flags, title/price checks) while writing rules; hand-written clean-up only as a switchable safety net; DeepSeek up to 300 requests and $2 (PLAN.md Decision Log).

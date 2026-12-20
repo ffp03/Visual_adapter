@@ -197,3 +197,6 @@
 - 2026-12-20T11:07:31Z GOAL.md: owner Q17 'only 4' (2026-12-20): correction 4 (2026-12-19 approach line) applied exactly as reviewed (reading 2 clean); corrections 1-3 not applied. PLAN.md Purpose/Approach unchanged, so no plan.py init.
 - 2026-12-20T11:07:32.237878+00:00 Next: 16d Q16 A (free): (1) heading check on saved dev runs not used to design it; (2) systematic H2 audit of saved eval turns; (3) trace eval-10/26/31, order fails, Vue; then one lever with cost. Q13 open (owner asked why the executor limits the agent)
 - 2026-12-20T11:17:53.483385+00:00 Next: 16d Q16 A: free replay on dev runs: do id/class-prefix candidates give 'check'-level clutter findings a safe exclude (dev first, then eval); then trace eval-10, order fails, Vue; one lever with its cost. Q18 open
+- 2026-12-20T11:56:00.604016+00:00 done: 16d Q16 A: heading check validation, H2 eval audit, eval-26/10/31 traces, prefix-candidate and redundant-exclude replays (dev first), order and Vue traces
+- 2026-12-20T11:56:00.807939+00:00 Next: 16d: Q18 and Q19 open (owner); journal 23 posted; no spend until answered
+- 2026-12-20 Q16 A step 3 levers: prefix candidates 0/16 dev; redundant prune rejected on dev; order fails reference vs DOM order (no review: replays only)

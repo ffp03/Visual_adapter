@@ -122,3 +122,8 @@
 - Evidence gaps: A1 and A3 full runs had no representative content check first; A4 smoke checked learning-page error only. Attempts chosen on eval results (A5) are exploratory.
 - Deletion recurrence: `rm -rf diag-out-a2s` (shift 30) repeated a prohibited operation despite the archive-only lesson; a written lesson did not prevent it. Mechanism proposed (MEMORY.md inbox): a PreToolUse hook that blocks `rm -rf` in Bash for this project; until then, outputs of a re-submitted job go to a NEW folder name (as done for diag-out-a3-dev15b) instead of clearing the old one.
 - Reporting slips (shift 31): successful job IDs and machine-local (UTC) fallback times were given to the owner. Owner times are Toronto; job IDs only for failures.
+
+## 2026-12-20 (shift 32, Q16 A step 3)
+- Prefix candidates for the safe-exclude generator: smoke on eval-26 exposed a stem cut at the first digit of a hash id ([id^="pnxssr_fc"]) that passed the 5-page clutterOnly test by chance; stems restricted to whole word segments. A second bug (mixed separators re-joined with one separator, dev-08 styled-components classes) found while reading dev misses; 6 sites rerun. Dev result 0/16: the idea came from one eval site and does not generalise. Verdict: a one-site design case needs a dev count before building; it was done here before any build.
+- Redundant-exclude prune from the Vue trace: rejected on dev (defensive excludes act on held-out pages only). The eval run went in parallel with dev for speed; its result was read after the dev verdict and reported as exploratory.
+- Order fails traced to reference order vs DOM order (not rule errors).

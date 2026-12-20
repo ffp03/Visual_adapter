@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "what": "Q18 B replay: 70 saved final rules rendered on held-out p3-p5 with the Q18 B executor copy (ld-pack-m16b/diag-in/exec-q18b; render-rules-x.cjs EXEC_DIR; out diag-out-q18b; policy P4-q18b), bg chain scores and diffs vs P4-base",
+  "check": "ld jobs | grep q18b-replay",
+  "on_result": "expect no page to move (saved rules never select inside banners); any move = side effect to explain before porting to the live executor"
+ },
+ {
+  "what": "Codex read-only boundary audit (overrule/hide/steer, safety vs content judgement), codex-remote run --effort high, log workspace/revision/analysis/2026-12-19-hardcoding/boundary-codex.log",
+  "check": "tail workspace/revision/analysis/2026-12-19-hardcoding/boundary-codex.log",
+  "on_result": "rank content-judgement OVERRULE/HIDE items; fix plan per item (free replay where possible); report usage"
+ }
+]

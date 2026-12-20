@@ -1,6 +1,6 @@
 {
-  "step": "16d: Q18 and Q19 open (owner); journal 23 posted; no spend until answered",
-  "at": "2026-12-20T11:56:00.807939+00:00",
-  "decision_digest": "20890f4ae95739ff68dad142dc88d30fd3e2ce02100b493d63487075055a567b",
+  "step": "16d Q18 B + owner 'fix all such problems': audit every hard-coded filter that overrules or hides the agent's rule (executor noise list first), fix in a copy, free replay of the 70 saved rules; then Q19 A duplicate trace (dev first)",
+  "at": "2026-12-20T23:03:50.300760+00:00",
+  "decision_digest": "1eaaa368481ab4a167f4e287f2b3903c3b02f982d5d77f38f4379b9ceb7b0901",
   "done": false
 }

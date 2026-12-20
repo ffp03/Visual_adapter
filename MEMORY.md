@@ -19,3 +19,4 @@
 - [2026-12-16] Owner: once a total API budget is approved ($10 for 16d/16e), run paid trials within it without asking again; report results instead. Live capture still needs its own OK. → propose: project rule
 - [2026-12-18] Before building a fix on a traced cause, confirm the cause with a counterfactual render (with vs without the suspected change); the FastAPI 'reveal advice' cause was wrong and a build followed it → propose: project rule
 - [2026-12-19] A new ld pack folder needs its own .ldignore, or ld snapshots the whole repository and the submit hangs → propose: skill:lab-dispatch
+- [2026-12-20] A written 'never rm -rf, archive with mv' lesson did not stop a repeat (shift 30, diag-out-a2s); a PreToolUse hook blocking rm -rf in Bash would enforce it → propose: global rule (hook via update-config)

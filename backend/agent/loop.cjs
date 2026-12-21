@@ -31,6 +31,9 @@ function parseAction(result) {
     if (Object.keys(action).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(action,k))) throw Error('invalid-action-fields');
     if (action.action === 'query' && typeof action.selector !== 'string') throw Error('invalid-query');
     if (['preview','submit'].includes(action.action) && (!action.rule || typeof action.rule !== 'object' || Array.isArray(action.rule))) throw Error('invalid-rule-action');
+    // Frozen v6 product loop: the matching view is ours to set, never the agent's. A rule here is written
+    // against reader-cleaned snapshots, so any selectorView it carries is dropped (on a copy).
+    if (action.rule && Object.hasOwn(action.rule, 'selectorView')) { const { selectorView, ...rule } = action.rule; return { ...action, rule }; }
     return action;
 }
 async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new Ledger(), mode = 'P4', cueLength = 60,
@@ -50,7 +53,9 @@ async function runLoop({ pages,pageIds, runner, ledger = runner?.ledger || new L
     try{
     if (!['P3','P4'].includes(mode) || (mode === 'P3' ? pages?.length !== 1 : pages?.length !== 2)) throw Error('mode-page-count');
     if (!Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 6) throw Error('invalid-turn-budget');
-    const views = new Views(pages, { cueLength, mode,baselines,check });
+    // Frozen v6 product loop: rules carry no selectorView and runtime snapshots are reader-cleaned, so the
+    // agent's outline uses the same reader-filtered view (Q18 B review 2026-12-21).
+    const views = new Views(pages, { cueLength, mode,baselines,check,fullView:false });
     const initial = [{role:'system',content:systemPrompt},{role:'user',content:JSON.stringify({ mode,hostname:pages[0].location.hostname, model:runner.model || 'scripted', inductionPages:pages.length,
         cueLength, remainingTurns:maxTurns, pages:views.initial() })}];
     const actionLog=[];let observation={remainingTurns:maxTurns,mustSubmit:maxTurns===1};

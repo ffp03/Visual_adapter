@@ -3,9 +3,10 @@ const v3 = require('../../extension/procedure-v3.js');
 // Observations only: these candidates never rewrite a submitted rule.
 function catalog(view, index, seeds = {}, budget = { remaining: 12000 }) {
     const doc = view.pages[index], map = view.maps[index], nodes = new Set();
-    for (const node of v3.matches(doc, 'main,article,[role="main"],h1')) nodes.add(node);
+    const match = (d, s) => view.match ? view.match(d, s) : v3.matches(d, s);
+    for (const node of match(doc, 'main,article,[role="main"],h1')) nodes.add(node);
     for (const baseline of Object.values(seeds)) for (const selector of baseline.sourceContainers || [])
-        for (const node of v3.matches(doc, selector)) nodes.add(node);
+        for (const node of match(doc, selector)) nodes.add(node);
     nodes.add(doc.body);
     const result = [], used = new Set();
     for (const node of nodes) {
@@ -13,7 +14,7 @@ function catalog(view, index, seeds = {}, budget = { remaining: 12000 }) {
         const hints = [...view.selectorHints(node), node.tagName.toLowerCase()];
         for (const selector of hints) {
             if (used.has(selector) || !v3.validSelector(selector, doc)) continue;
-            const counts = view.pages.map(d => v3.matches(d, selector).length);
+            const counts = view.pages.map(d => match(d, selector).length);
             if (counts.some(n => n !== 1)) continue;
             used.add(selector);
             result.push({ selector, counts, node: map.ids.get(node), tag: node.tagName.toLowerCase(),

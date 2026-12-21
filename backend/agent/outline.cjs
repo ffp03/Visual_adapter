@@ -6,20 +6,25 @@ const {redact}=require('./privacy.cjs');
 const observed=require('./catalog.cjs');
 
 class Views {
-    constructor(pages, { cueLength = 60, mode = pages.length === 1 ? 'P3' : 'P4',baselines,check = 'gate' } = {}) {
+    match(doc, selector) { return (this.fullView ? v3.matches : v3.readerMatches)(doc, selector); }
+    // fullView (Q18 B, owner 2026-12-20): the agent sees and selects the whole page except safety tags, as
+    // full-view rules execute. The base class (the frozen v6 product loop, runtime disclosure and layouts)
+    // keeps the reader-filtered view its rules and runtime snapshots use; the experiment view classes opt in.
+    static defaultFullView = false;
+    constructor(pages, { cueLength = 60, mode = pages.length === 1 ? 'P3' : 'P4',baselines,check = 'gate',fullView = new.target.defaultFullView === true } = {}) {
         if (![0,60,'full'].includes(cueLength)) throw Error('cue-length-must-be-0-60-or-full');
-        this.pages = pages; this.cueLength = cueLength; this.mode = mode; this.check = check;
-        this.inventories = v3.inventory(pages, { mode });
+        this.pages = pages; this.cueLength = cueLength; this.mode = mode; this.check = check; this.fullView = fullView;
+        this.inventories = v3.inventory(pages, { mode, fullView });
         this.baselines=baselines||synchronous(pages);this.precisionCache=new Map();
         this.maps = pages.map(doc => {
             const elements = [doc.body, ...doc.body.querySelectorAll('*')];
             const ids = new Map(elements.map((n, i) => [n, 'n' + (i+1)]));
             const nodes = new Map(elements.map(n => [ids.get(n), n]));
-            const allowed = new Set(v3.matches(doc, '*'));
-            const sanitized=new Map(),clean=v3.clean(doc.body,doc,true,sanitized);
+            const allowed = new Set(this.match(doc, '*'));
+            const sanitized=new Map(),clean=v3.clean(doc.body,doc,true,sanitized,this.fullView);
             // Remove form values in their entirety, including options and labels
             // represented by interactive buttons. No value attributes are emitted.
-            clean.querySelectorAll('input,textarea,select,button').forEach(n => { n.textContent = ''; n.removeAttribute('value'); });
+            clean.querySelectorAll(this.fullView ? 'input,textarea,select,button,output' : 'input,textarea,select,button').forEach(n => { n.textContent = ''; n.removeAttribute('value'); });
             const stats = new Map();
             const measure = node => {
                 if (!stats.has(node)) {
@@ -47,7 +52,7 @@ class Views {
     disambiguate(selector){
         if(this.precisionCache.has(selector))return this.precisionCache.get(selector);
         if(this.pages.some(d=>!v3.validSelector(selector,d)))return [];
-        const sets=this.pages.map(d=>v3.matches(d,selector)),candidates=[],targets=new Set();
+        const sets=this.pages.map(d=>this.match(d,selector)),candidates=[],targets=new Set();
         for(const node of sets[0].slice(0,24)){
             const local=this.selectorHints(node),choices=[...local];
             for(let parent=node.parentElement,depth=0;parent&&depth<2;parent=parent.parentElement,depth++){
@@ -55,7 +60,7 @@ class Views {
             }
             for(const candidate of choices){
                 if(!v3.validSelector(candidate,this.pages[0])||candidate===selector)continue;
-                const resolved=this.pages.map(d=>v3.matches(d,candidate));
+                const resolved=this.pages.map(d=>this.match(d,candidate));
                 if(resolved.some((ns,i)=>ns.length!==1||!sets[i].includes(ns[0]))||targets.has(resolved[0][0]))continue;
                 targets.add(resolved[0][0]);candidates.push({selector:candidate,nodes:resolved.map((ns,i)=>this.maps[i].ids.get(ns[0]))});break;
             }
@@ -70,7 +75,7 @@ class Views {
             const covered=v3.coverage(inv.nonSidebar,out,{excludeSidebars:true}),kept=inv.nonSidebar.filter(n=>!covered.missing.includes(n));
             let common=kept[0]?.node;
             while(common&&!kept.every(n=>common.contains(n.node)))common=common.parentElement;
-            const direct=[...out.children].filter(n=>!n.id||!!doc.getElementById(n.id)).flatMap(n=>this.selectorHints(n)).filter(s=>v3.validSelector(s,doc)&&v3.matches(doc,s).length===1);
+            const direct=[...out.children].filter(n=>!n.id||!!doc.getElementById(n.id)).flatMap(n=>this.selectorHints(n)).filter(s=>v3.validSelector(s,doc)&&this.match(doc,s).length===1);
             while(common&&!this.selectorHints(common).length&&!['MAIN','ARTICLE','BODY'].includes(common.tagName))common=common.parentElement;
             const sourceContainers=direct.length?direct.slice(0,3):common?this.selectorHints(common).slice(0,2):[];
             if(common&&['MAIN','ARTICLE','BODY'].includes(common.tagName)&&!sourceContainers.length)sourceContainers.push(common.tagName.toLowerCase());
@@ -139,7 +144,7 @@ class Views {
     query(selector) {
         return this.pages.map((doc, page) => {
             if (!v3.validSelector(selector, doc)) return { page: page+1, error: 'invalid-selector' };
-            const nodes = v3.matches(doc, selector), budget = { remaining: 12000 };
+            const nodes = this.match(doc, selector), budget = { remaining: 12000 };
             return { page: page+1, count: nodes.length, matches: nodes.slice(0,5).map(n => this.summary(page, n, budget)),
                 disambiguatingSelectors:nodes.length>1?this.disambiguate(selector):[],
                 observedAlternatives:nodes.length===0?observed.alternatives(this,page,selector):[] };
@@ -154,7 +159,7 @@ class Views {
                 const output = this.pages[i].createElement('div'); output.innerHTML = v.html || '';
                 const precision=(Array.isArray(rule?.regions)?rule.regions:[]).flatMap((r,region)=>{
                     if(r.multiple||!v3.validSelector(r.selector,this.pages[i]))return [];
-                    const count=v3.matches(this.pages[i],r.selector).length;
+                    const count=v3.ruleMatches(rule)(this.pages[i],r.selector).length;
                     return count===1?[]:[{region,count,selector:redact(r.selector),candidates:count>1?this.disambiguate(r.selector):[],observedAlternatives:count===0?observed.alternatives(this,i,r.selector):[]}];
                 });
                 const g6=v.g6?{...v.g6,missing:v.g6.missing.slice(0,40).map(b=>({node:this.maps[i].ids.get(b.node),characters:b.protectedCharacters,cue:this.cue(b.protectedText,budget)}))}:null;

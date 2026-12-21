@@ -40,7 +40,17 @@
     const norm = value => (value || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
     const hostnameKey = host => typeof host === 'string' ? host.replace(/^www\./, '') : null;
     const all = (node, selector) => [...(node.matches?.(selector) ? [node] : []), ...node.querySelectorAll(selector)];
-    const matches = (doc, selector) => core.matches(doc, selector);
+    // Q18 B (owner 2026-12-20): the agent's own selectors (regions, exclude, reveal, anchors) are filtered
+    // only for SAFETY tags; banner/footer/contentinfo/nav are content judgements the agent may override.
+    // The built-in reader (h1 check, inventory, substantive blocks) keeps the frozen core filter.
+    const SAFETY = 'script,style,link,noscript,iframe,object,embed,template,svg animate,svg set,svg animateMotion,svg animateTransform';
+    const readerMatches = (doc, selector) => core.matches(doc, selector);
+    // <output> shows form state (calculated or mirrored values); under the full view it is not selectable.
+    const matches = (doc, selector) => [...doc.querySelectorAll(selector)].filter(n => !n.closest(SAFETY + ',output'));
+    // A rule records the page view its selectors were written against. Rules saved before the
+    // full view (no selectorView) keep the reader-filtered matching they were checked under.
+    const fullView = rule => rule?.selectorView === 'full';
+    const ruleMatches = rule => fullView(rule) ? matches : readerMatches;
     const isNoise = node => node.matches(NOISE) || (node.matches(NAVIGATION) && !node.parentElement?.closest(READING));
 
     // Preserve frozen core's source-ancestry NOISE/URL semantics. The reviewed
@@ -61,21 +71,30 @@
         }
         return candidates.join(', ');
     }
-    function clean(element, doc, preserveBody = false,mapping) {
+    function clean(element, doc, preserveBody = false,mapping,full = false) {
         const clone = element.cloneNode(true);
         const originals = all(element, '*'), copies = all(clone, '*');
         if(mapping)originals.forEach((node,i)=>mapping.set(node,copies[i]));
-        originals.forEach((original, index) => { if (isNoise(original)) copies[index].remove(); });
-        all(clone, 'input,textarea,select,option,button').forEach(node => {
+        // Clear form state in every copy before any noise copy is detached, so a detached copy that a
+        // caller still reaches through the mapping never carries typed text (Q18 B review 2026-12-21).
+        copies.filter(node => node.matches(full ? 'input,textarea,select,option,button,output' : 'input,textarea,select,option,button')).forEach(node => {
             if(!node.matches('button'))node.textContent='';
             if('value' in node)node.value='';
             if('selected' in node)node.selected=false;
             if('checked' in node)node.checked=false;
             for(const key of ['value','selected','checked'])node.removeAttribute(key);
         });
+        originals.forEach((original, index) => {
+            if (!isNoise(original)) return;
+            // Q18 B + 'fix all such problems' (owner 2026-12-20): under the full view only safety noise goes.
+            // Footers, banners, contentinfo and navigation inside an agent-selected region are the agent's
+            // call: they render as the agent's outline and preview show them, and the agent's exclude removes them.
+            if (full && !original.matches(SAFETY)) return;
+            copies[index].remove();
+        });
         all(clone, '*').forEach(node => {
             [...node.attributes].forEach(attribute => {
-                if (/^on/i.test(attribute.name) || ['srcdoc','action','formaction'].includes(attribute.name)) node.removeAttribute(attribute.name);
+                if (/^on/i.test(attribute.name) || ['srcdoc','action','formaction','data-va-view'].includes(attribute.name)) node.removeAttribute(attribute.name);
             });
             for (const attribute of ['href','src','poster','xlink:href']) {
                 if (!node.hasAttribute(attribute)) continue;
@@ -98,10 +117,14 @@
         return clone;
     }
     // Exclude form values even from measurements. clean() otherwise follows v2.
+    // Sections rendered from a full-view rule carry FULL_SECTION; their retained footers, banners
+    // and navigation are delivered text, so only safety noise is dropped when measuring them.
+    const FULL_SECTION = 'section[data-va-view="full"]';
+    const droppedNoise = (n, inFull) => n.matches(SAFETY) || !(inFull || n.closest(FULL_SECTION));
     function text(node) {
-        const copy = node.cloneNode(true);
+        const copy = node.cloneNode(true), inFull = !!node.closest?.(FULL_SECTION);
         all(copy, 'input,textarea,select,button').forEach(n => n.remove());
-        all(copy, NOISE).forEach(n => n.remove());
+        all(copy, NOISE).filter(n => droppedNoise(n, inFull)).forEach(n => n.remove());
         return norm(copy.textContent);
     }
     function visibleText(output) {
@@ -114,7 +137,8 @@
                 if (inheritedVisibility) parts.push(node.nodeValue);
                 continue;
             }
-            if (node.nodeType !== 1 || node.hasAttribute('hidden') || node.matches('input,textarea,select,button,' + NOISE)) continue;
+            if (node.nodeType !== 1 || node.hasAttribute('hidden') || node.matches('input,textarea,select,button') ||
+                (node.matches(NOISE) && droppedNoise(node, false))) continue;
             const style = node.style;
             if (style?.display === 'none' || style?.getPropertyValue('content-visibility') === 'hidden' ||
                 parseFloat(style?.opacity) === 0) continue;
@@ -179,7 +203,7 @@
     }
     function regionCounts(doc, rule) {
         return rule.regions.flatMap((r, i) => {
-            const count = matches(doc, r.selector).length;
+            const count = ruleMatches(rule)(doc, r.selector).length;
             return (!r.multiple && count !== 1) || (r.required && !count) ? [`G1:region-count:${i}:${count}`] : [];
         });
     }
@@ -190,14 +214,14 @@
         const wrapper = doc.createElement('div');
         // Resolve exclusions/reveals in the ORIGINAL DOM: ancestor selectors must
         // retain their meaning after detaching the selected regions.
-        const excluded = rule.exclude.flatMap(s => matches(doc, s));
-        const revealed = new Set(rule.reveal.flatMap(s => matches(doc, s)));
-        for (const region of rule.regions) for (const node of matches(doc, region.selector)) {
+        const excluded = rule.exclude.flatMap(s => ruleMatches(rule)(doc, s));
+        const revealed = new Set(rule.reveal.flatMap(s => ruleMatches(rule)(doc, s)));
+        for (const region of rule.regions) for (const node of ruleMatches(rule)(doc, region.selector)) {
             const originalNodes = all(node, '*');
             if (excluded.some(ex => ex.contains(node))) continue;
             // clean against source ancestry, then transfer the exclusion/reveal
             // edits by applying them to the sanitized source clone in parallel.
-            const mapping=new Map(),sanitized = clean(node, doc,false,mapping);
+            const mapping=new Map(),sanitized = clean(node, doc,false,mapping,fullView(rule));
             originalNodes.forEach(original => {
                 const target=mapping.get(original);
                 if(target!==sanitized&&!sanitized.contains(target))return;
@@ -209,6 +233,7 @@
                 }
             });
             const section = doc.createElement('section'); section.dataset.role = region.role;
+            if (fullView(rule)) section.dataset.vaView = 'full';
             if (region.role === 'title' && !sanitized.matches('h1,h2,h3,h4,h5,h6')) {
                 const heading = doc.createElement('h1');
                 for (const attribute of [...sanitized.attributes]) heading.setAttribute(attribute.name,attribute.value);
@@ -238,7 +263,7 @@
         // Sanitize once, then measure subtrees without repeatedly cloning every
         // paragraph/list/table and each of its links (pathological on large specs).
         const mapping=new Map(),sanitizedBody=clean(doc.body,doc,true,mapping),metrics=blockMetrics(sanitizedBody,{excludeClutter});
-        return matches(doc, SUBSTANTIVE).map(node => {
+        return readerMatches(doc, SUBSTANTIVE).map(node => {
             const cached=metrics.get(mapping.get(node)),sanitized=cached?null:clean(node,doc);
             const value=cached?cached.value:text(sanitized),sidebar=!!node.closest(SIDEBAR);
             const protectedText=sidebar||(excludeClutter&&markedClutter(node))?'':cached?norm(cached.protectedRaw):nonSidebarText(sanitized,{excludeClutter});
@@ -247,14 +272,15 @@
                 protectedText,protectedCharacters:protectedText.length};
         }).filter(b=>b.characters>=40 && b.linkDensity<0.5);
     }
-    function inventory(pages, { mode = pages.length === 1 ? 'P3' : 'P4', excludeClutter = true } = {}) {
+    function inventory(pages, { mode = pages.length === 1 ? 'P3' : 'P4', excludeClutter = true, fullView = false } = {}) {
         const inventories = pages.map(doc => blocks(doc,{excludeClutter}));
         const occurrences = new Map();
         for (const list of inventories) for (const value of new Set(list.map(b => b.text))) occurrences.set(value, (occurrences.get(value) || 0) + 1);
         // Repeat flags also apply to short non-substantive nodes in outlines.
         const repeatTexts = new Map();
         if (mode === 'P4') for (const doc of pages) {
-            const sanitized = clean(doc.body, doc, true);
+            // Repeat evidence for agent views follows their view (Q18 B review); block inventories stay reader-filtered.
+            const sanitized = clean(doc.body, doc, true, undefined, fullView);
             all(sanitized, 'input,textarea,select,button').forEach(n => n.remove());
             for (const value of new Set(all(sanitized, '*').map(n => norm(n.textContent)).filter(t => t.length >= 20))) repeatTexts.set(value, (repeatTexts.get(value) || 0) + 1);
         }
@@ -317,10 +343,16 @@
         const schema = validate(rule, doc), reasons = [...schema.reasons];
         if (reasons.length) return { accepted: false, reasons, html: '' };
         reasons.push(...regionCounts(doc, rule));
+        // Q18 B review (2026-12-21): a full-view rule is counted at induction as it will be at use time,
+        // so a rule whose anchors now also match footer copies is refused while the agent can still fix it.
+        if (induction && fullView(rule)) for (const anchor of rule.applicability.anchors) {
+            const count = matches(doc, anchor.selector).length;
+            if (count < anchor.min || count > anchor.max) reasons.push('G1:anchor-count:' + anchor.selector);
+        }
         if (reasons.length) return { accepted: false, reasons, html: '' };
         const output = render(doc, rule), outputText = text(output);
         const textLength = outputOnly ? visibleText(output).length : outputText.length;
-        const h1 = matches(doc, 'h1').find(n => text(clean(n, doc)));
+        const h1 = readerMatches(doc, 'h1').find(n => text(clean(n, doc)));
         if (h1 && !outputText.includes(text(clean(h1, doc)))) reasons.push('G2:h1-missing');
         const uniqueCoverage = coverage(inv.unique, output,{excludeSidebars:true,excludeClutter:inv.excludeClutter}), templateCoverage = coverage(inv.templates, output);
         const sameInventory=inv.unique.length===inv.nonSidebar.length&&inv.unique.every((b,i)=>b===inv.nonSidebar[i]);
@@ -329,7 +361,7 @@
         if (induction) {
             if (uniqueCoverage.ratio < (inv.mode === 'P3' ? 0.8 : 0.9)) reasons.push('G3:unique-coverage');
             for (const exclusion of rule.exclude) {
-                const removed = matches(doc, exclusion);
+                const removed = ruleMatches(rule)(doc, exclusion);
                 const losesUnique = inv.unique.some(b => {
                     if(b.sidebar || b.linkDensity>=0.3 || b.characters<40)return false;
                     if (removed.some(n => n.contains(b.node))) return true;
@@ -395,7 +427,7 @@
         }
         if (validate(rule, doc).accepted) {
             for (const anchor of rule.applicability.anchors) {
-                const count = matches(doc, anchor.selector).length;
+                const count = ruleMatches(rule)(doc, anchor.selector).length;
                 if (count < anchor.min || count > anchor.max) verdict.reasons.push('applicability:anchor-count:' + anchor.selector);
             }
             if(verdict.substantiveCoverage && verdict.substantiveCoverage.ratio<0.6)verdict.reasons.push('use-time:substantive-coverage');
@@ -406,7 +438,7 @@
     }
     function selectFamily(doc,rules,options = {}) {
         const matching=(Array.isArray(rules)?rules:[]).filter(rule=>validate(rule,doc).accepted&&rule.applicability.anchors.every(a=>{
-            const count=matches(doc,a.selector).length;return count>=a.min&&count<=a.max;
+            const count=ruleMatches(rule)(doc,a.selector).length;return count>=a.min&&count<=a.max;
         }));
         // More independent matching constraints first; stable input order breaks
         // ties. A selected rule failing use-time declines, without trial repairs.
@@ -416,5 +448,5 @@
         const rule=matching[0],verdict=useTime(doc,rule,undefined,options);
         return {...verdict,rule,matchingFamilies:matching.length};
     }
-    return { NOISE, SUBSTANTIVE, SIDEBAR, CLUTTER_PREFIXES, CLUTTER_WORDS, clutterElement, markedClutter, ROLES, norm,hostnameKey, clean,srcsetCandidates,text, nonSidebarText,matches, linkDensity, validSelector,identityAnchor, validate, render, blocks, inventory, coverage, substantiveRatio,baselineProtection,gate,useTime,selectFamily };
+    return { NOISE, SUBSTANTIVE, SIDEBAR, CLUTTER_PREFIXES, CLUTTER_WORDS, clutterElement, markedClutter, ROLES, norm,hostnameKey, clean,srcsetCandidates,text, nonSidebarText,matches,readerMatches,ruleMatches,SAFETY, linkDensity, validSelector,identityAnchor, validate, render, blocks, inventory, coverage, substantiveRatio,baselineProtection,gate,useTime,selectFamily };
 });

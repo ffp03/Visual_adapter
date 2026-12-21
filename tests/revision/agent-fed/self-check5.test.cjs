@@ -12,6 +12,9 @@ const { prepareReading, CrossViews, Cross2Views, Cross3Views } = require('../../
 const { SelfCheckViews, selfCheck, SELFCHECK_GUIDANCE, SELFCHECK5_GUIDANCE } = require('../../../backend/agent-fed/self-check.cjs');
 const baseline = require('../../../backend/agent/baselines.cjs');
 const v3 = require('../../../extension/procedure-v3.js');
+// Q18 B (owner 2026-12-20): our loop code records on each parsed rule that the agent wrote it against the
+// full page view (selectorView 'full'); everything else in the submitted rule is kept exactly.
+const written = r => ({ ...r, selectorView: 'full' });
 const sha = value => createHash('sha256').update(value).digest('hex');
 const ids = ['dev-01-p1', 'dev-01-p2', 'dev-01-c2', 'dev-01-c4', 'dev-01-c5'];
 const names = ['p1', 'p2', 'c2', 'c4', 'c5'];
@@ -159,7 +162,7 @@ test('five readings precede writing; all pages are checked, submit is refused on
     assert.equal(result.history[6].outcome, 'reading-refused');
     assert.ok(result.history[6].reasons.includes('c2:surplus:1'));
     assert.match(JSON.parse(requests[7].messages.at(-1).content).response.submitRefused, /Self-check/);
-    assert.deepEqual(result.rule, submitted); assert.equal(result.synthesis, undefined);
+    assert.deepEqual(result.rule, written(submitted)); assert.equal(result.synthesis, undefined);
     assert.equal(result.selfCheckAtSubmit.error, undefined);
 });
 

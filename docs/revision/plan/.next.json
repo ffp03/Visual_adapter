@@ -1,6 +1,6 @@
 {
-  "step": "16d Q18 B port: triage the 15 new test failures (ld-pack-m16b/diag-out-tests2/new-failures.txt; base.txt vs port.txt), fix code or update tests with reason, rerun via ld overlay, codex-budget + Codex review, commit; then journal 24 + owner report (reflection, audit ranking, replay exact-base, eval-03 view versioning, rank 3 neutral, Q19 A result, paid bundle question)",
-  "at": "2026-12-20T23:56:27.418276+00:00",
+  "step": "16d Q18 B port: tests fixed (322/361 = base, 0 new); Codex review running (workspace/revision/review-q18b/run.out); act on findings, commit port by path; then journal 24 + owner report (reflection, audit ranking, replay exact-base, full-view design incl. nested footers kept, rank 3 neutral, Q19 A result, paid bundle question Q20)",
+  "at": "2026-12-21T00:14:16.159476+00:00",
   "decision_digest": "1eaaa368481ab4a167f4e287f2b3903c3b02f982d5d77f38f4379b9ceb7b0901",
   "done": false
 }

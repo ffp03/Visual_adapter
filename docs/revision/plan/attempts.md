@@ -134,3 +134,6 @@
 - Rank 3 (free): last-submitted vs selected on 7 differing runs: 0 pass changes.
 - Q19 A (free): dup-vis on learning pages (positions.json): 0.5% of duplicate chars are unrendered copies of shown text; blanket unrendered drop would cut 103k unique chars (rejected). Inline-hidden dedupe on held-out: dev +1 (dev-13-p4), eval 0 (eval-01-p4 unscorable by scorer limit).
 - Port to live: tests base 322/361 vs port 307/361 (15 new failures, triage pending).
+
+## 2026-12-21 shift 34
+- Q18 B port (free): full view for agent-written rules in the experiment loop; saved rules byte-identical (210/210); Codex readings found a form-text leak via detached footer copies and an <output> leak (fixed), product-loop stamp mismatch (product kept on reader view), rank 8 option labels ineffective (reverted). Not yet measured with model calls.

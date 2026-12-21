@@ -9,6 +9,9 @@ const { prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { SelfCheck6Views, READ6_PROMPT, SELFCHECK6_GUIDANCE } = require('../../../backend/agent-fed/self-check6.cjs');
 const { SelfCheck7Views, READ7_PROMPT, SELFCHECK7_GUIDANCE, RECONCILE7_PROMPT } = require('../../../backend/agent-fed/self-check7.cjs');
 const { SelfCheck8Views, READ8_PROMPT, SELFCHECK8_GUIDANCE } = require('../../../backend/agent-fed/self-check8.cjs');
+// Q18 B (owner 2026-12-20): our loop code records on each parsed rule that the agent wrote it against the
+// full page view (selectorView 'full'); everything else in the submitted rule is kept exactly.
+const written = r => ({ ...r, selectorView: 'full' });
 
 test('reader and writer prompts for selfcheck6 and selfcheck7 stay frozen', () => {
     assert.equal(hash(READ6_PROMPT), 'e69d15d46150620df2560460b3ecff9a49500159662d2633515deb9a9dfafcb7');
@@ -118,7 +121,7 @@ test("ping-pong returns the submitted rule's last dropped-exclude check once and
     assert.ok(!check.findings.some(f => f.kind === 'clutter-kept'));
     assert.deepEqual(check.mergedRule.selectorsAdded, ['.promo']);
     assert.equal(check.mergedRule.clutterCharactersRemoved, 0);
-    assert.deepEqual(result.rule, b);
+    assert.deepEqual(result.rule, written(b));
 });
 
 test('a returned check offers later excludes too and the writer can submit the union explicitly', async t => {
@@ -152,7 +155,7 @@ test('an unpreviewed submit contributes to later offers and a safe widget fix re
     assert.ok(check.findings.some(f => f.kind === 'clutter-kept' && f.safeExcludes.length));
     assert.ok(check.mergedRule.selectorsAdded.includes('.vote-widget'));
     assert.equal(result.turns, 5);
-    assert.deepEqual(result.rule, current);
+    assert.deepEqual(result.rule, written(current));
 });
 
 test('distinct rules can each return once, sharing the seventh request even with a retry', async t => {
@@ -163,7 +166,7 @@ test('distinct rules can each return once, sharing the seventh request even with
     assert.equal(result.history.filter(h => h.outcome === 'previewed-submit-returned').length, 2);
     assert.equal(observations[6].mustSubmit, true);
     assert.equal(observations[6].remainingTurns, 1);
-    assert.deepEqual(result.rule, c);
+    assert.deepEqual(result.rule, written(c));
 });
 
 test('selfcheck6 and selfcheck7 still accept previewed rules with outstanding fixes directly', async t => {

@@ -99,7 +99,9 @@ function pageContext(doc, labels) {
         clutter: entries.filter(({ role }) => role === 'clutter'),
         lookup: selectorLookup(doc),
         // The renderer's matches filter out source nodes under noise, including top-level navigation.
-        renderable: new Set(v3.matches(doc, '*')),
+        // Compiled rules carry no selectorView, so they render under the reader view (Q18 B, 2026-12-20;
+        // this block-judging arm is inactive since 2026-12-13 and was not moved to the full view).
+        renderable: new Set(v3.readerMatches(doc, '*')),
     };
 }
 
@@ -270,7 +272,7 @@ function measure(page, output = '') {
 // agent ran out of turns before labelling the heading block).
 function withHeading(doc, map, autoNotes, page) {
     if ([...map.values()].includes('title')) return map;
-    const renderable = new Set(v3.matches(doc, '*'));
+    const renderable = new Set(v3.readerMatches(doc, '*'));
     const h1 = [...doc.querySelectorAll('h1')].find(node => renderable.has(node) && v3.text(node).trim());
     if (!h1) return map;
     autoNotes.push(`Page ${page}: no title label; the page heading (h1) is kept as the title.`);

@@ -3,7 +3,8 @@ const v3 = require('../../../extension/procedure-v3.js');
 const { doc, close, prose } = require('./helpers.cjs');
 afterEach(close);
 function oldBlocks(d) {
-    return v3.matches(d, v3.SUBSTANTIVE).map(node => {
+    // Q18 B (2026-12-20): v3.matches is now the agent's full view; the reader inventory keeps the core filter.
+    return v3.readerMatches(d, v3.SUBSTANTIVE).map(node => {
         const sanitized = v3.clean(node, d), value = v3.text(sanitized), sidebar = !!node.closest(v3.SIDEBAR);
         const protectedText = sidebar ? '' : v3.nonSidebarText(sanitized);
         // The independent uncached path preserves original anchor ancestry,

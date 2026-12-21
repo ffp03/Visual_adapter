@@ -25,6 +25,7 @@ const norm = s => String(s || '').normalize('NFKC').replace(/[\u200B-\u200D\u206
 const MAX_FLAGS = 15, PRICE_WINDOW = 3000;
 
 class FedViews extends Views {
+    static defaultFullView = true; // Q18 B: experiment views use the full page view
     // The page's first nonempty h1 (the gate's G2 uses the same one) and the first short
     // price-like element after it, within PRICE_WINDOW characters of text.
     essentialsSource(index) {

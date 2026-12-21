@@ -37,6 +37,7 @@ function kept(node, map, output, skip = []) {
 }
 
 class ReadViews extends withBlocks(Views) {
+    static defaultFullView = true; // Q18 B: experiment views use the full page view
     constructor(pages, options) {
         super(pages, options);
         // 2026-12-16 (16d option A, 5 learning pages): retain numeric action handles,

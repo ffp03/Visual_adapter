@@ -6,6 +6,9 @@ const { JSDOM } = require('jsdom');
 const { SYSTEM_PROMPT, runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
 const { prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { selfCheck, SelfCheckViews, SELFCHECK_GUIDANCE } = require('../../../backend/agent-fed/self-check.cjs');
+// Q18 B (owner 2026-12-20): our loop code records on each parsed rule that the agent wrote it against the
+// full page view (selectorView 'full'); everything else in the submitted rule is kept exactly.
+const written = r => ({ ...r, selectorView: 'full' });
 
 const options = { mode: 'P4', check: 'output' };
 const region = selector => ({ role: 'body', selector, multiple: false, required: true });
@@ -74,10 +77,12 @@ test('clutter suggestions reject a selector covering content on just one page', 
 });
 
 test('unread text groups short controls without form values, noise or exclusions', () => {
-    const v = site('<div class="magnify"><span>Zoom</span><button>Order</button><footer>Links</footer><i class="skip">Skip</i></div>');
-    const f = finding(v, rule(['.skip']), 'unread-output');
-    assert.equal(f.cue, 'Zoom');
-    assert.equal(f.characters, 4);
+    // Q18 B (owner 2026-12-20): under the full view a footer inside the region renders and is the
+    // agent's to keep or exclude, so its text counts as unread output; safety tags (style) never do.
+    const v = site('<div class="magnify"><span>Zoom</span><button>Order</button><style>.x{}</style><footer>Links</footer><i class="skip">Skip</i></div>');
+    const f = finding(v, rule(['.skip'], { selectorView: 'full' }), 'unread-output');
+    assert.equal(f.cue, 'ZoomLinks');
+    assert.equal(f.characters, 9);
     assert.deepEqual(f.selectors, [{ selector: 'div[class~="magnify"]', matches: [1, 1] }]);
 });
 
@@ -177,7 +182,7 @@ test('scripted loop shows findings, refuses once and keeps the exact submitted r
     assert.ok(result.history[3].reasons.includes('p1:surplus:1'));
     assert.match(requests[4].response.submitRefused, /Self-check found 2/);
     assert.deepEqual(result.selfCheckAtSubmit, requests[4].response.selfCheck);
-    assert.deepEqual(result.rule, submitted);
+    assert.deepEqual(result.rule, written(submitted));
 });
 
 test('safe excludes come from a child of the clutter block or a named data attribute (detection test 2026-12-16)', () => {

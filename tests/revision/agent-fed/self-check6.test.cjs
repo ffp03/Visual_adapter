@@ -10,6 +10,9 @@ const { SelfCheckViews, selfCheck, SELFCHECK5_GUIDANCE } = require('../../../bac
 const { READ3_PROMPT } = require('../../../backend/agent-fed/read-views.cjs');
 const { parseAction, runLoop, SYSTEM_PROMPT } = require('../../../backend/agent-fed/fed-loop.cjs');
 const { FedRegistry, FedLedger, runSite } = require('../../../backend/agent-fed/fed-run.cjs');
+// Q18 B (owner 2026-12-20): our loop code records on each parsed rule that the agent wrote it against the
+// full page view (selectorView 'full'); everything else in the submitted rule is kept exactly.
+const written = r => ({ ...r, selectorView: 'full' });
 const sha = s => createHash('sha256').update(s).digest('hex');
 const ids = ['dev-01-r1', 'dev-01-r2', 'dev-01-c2'];
 const options = { mode: 'P4', check: 'output', pageIds: ids };
@@ -63,8 +66,11 @@ test('a widget already cut out on one capture is grouped like its nested instanc
 
 test('the shared 90-block budget drops the group with fewer characters first', t => {
     // At most 40 instances per page are grouped (offline block check, 2026-12-16); plain articles fill the budget.
+    // Q18 B (2026-12-20): the footer is now a reading block (full view), so the last plain article has no
+    // second block; the base stays at 89 blocks and the two widget groups still overflow the budget by one.
     const pages = docs(t, () => '<main class="product">' + Array.from({ length: 64 }, (_, k) => k < 40
         ? `<article><p>${prose}</p><div class="small-widget">Small vote</div><div class="large-widget">A larger feedback widget today</div></article>`
+        : k === 63 ? `<article><p>${prose}</p></article>`
         : `<article><p>${prose}</p><div class="plain">${prose} ${k}</div></article>`).join('') +
         `<footer class="f"><p>${prose} end</p></footer><aside class="g"><p>${prose} side</p></aside></main>`);
     const views = new SelfCheck6Views(pages, options);
@@ -169,7 +175,7 @@ test('last-turn changed submit gets one final preview and a seventh must-submit 
     } };
     const result = await runLoop({ pages, runner, ledger, pageCount: 3, check: 'output', viewsClass: SelfCheck6Views, selfcheck6: true });
     assert.equal(result.accepted, true); assert.equal(result.turns, 7); assert.equal(result.accounting.requests, 7);
-    assert.equal(result.history[5].outcome, 'unpreviewed-submit-returned'); assert.deepEqual(result.rule, final);
+    assert.equal(result.history[5].outcome, 'unpreviewed-submit-returned'); assert.deepEqual(result.rule, written(final));
     const observation = JSON.parse(requests[6].at(-1).content);
     assert.equal(observation.mustSubmit, true); assert.equal(observation.remainingTurns, 1); assert.ok(observation.response.selfCheck);
 });

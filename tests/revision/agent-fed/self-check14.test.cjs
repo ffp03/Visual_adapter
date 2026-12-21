@@ -7,6 +7,9 @@ const { runLoop } = require('../../../backend/agent-fed/fed-loop.cjs');
 const { prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { SelfCheck13Views } = require('../../../backend/agent-fed/self-check13.cjs');
 const { SelfCheck14Views, READ14_PROMPT, SELFCHECK14_GUIDANCE, SELFCHECK14_REPETITION_GUIDANCE, repeatedCharacters } = require('../../../backend/agent-fed/self-check14.cjs');
+// Q18 B (owner 2026-12-20): our loop code records on each parsed rule that the agent wrote it against the
+// full page view (selectorView 'full'); everything else in the submitted rule is kept exactly.
+const written = r => ({ ...r, selectorView: 'full' });
 
 const seed = () => ({ P0: { ok: true, html: '<main class="story"></main>' }, P1: { ok: false, html: '' } });
 const prose = Array.from({ length: 90 }, (_, i) => 'detail' + i).join(' ');
@@ -98,7 +101,7 @@ test('final-selection rejects an unpreviewed last-turn reveal that repeats code'
     } };
     const result = await runLoop({ pages, pageCount: pages.length, runner, ledger, check: 'output', baselines: pages.map(seed),
         viewsClass: Rep14, selfcheck6: true, selectChecked: true, prepare: prepareReading, maxTurns: 1 });
-    assert.deepEqual(result.rule, best);
+    assert.deepEqual(result.rule, written(best));
     const last = result.history.at(-1);
     assert.equal(last.action, 'final-selection');
     assert.equal(last.chosen, 'earlier');

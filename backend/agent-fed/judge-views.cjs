@@ -130,8 +130,10 @@ class JudgeViews extends withBlocks(LayoutViews) {
         const doc = this.pages[index], kept = new Map();
         let output = '';
         try { output = norm(v3.text(v3.render(doc, rule))); } catch (error) { return { error: error.message.split(';')[0], kept }; }
-        const regions = rule.regions.flatMap(r => v3.matches(doc, r.selector)), excluded = rule.exclude.flatMap(sel => v3.matches(doc, sel));
-        const renderable = new Set(v3.matches(doc, '*'));
+        // Resolve with the rule's own view (Q18 B): unstamped rules render reader-filtered, full-view rules do not.
+        const m = v3.ruleMatches(rule);
+        const regions = rule.regions.flatMap(r => m(doc, r.selector)), excluded = rule.exclude.flatMap(sel => m(doc, sel));
+        const renderable = new Set(m(doc, '*'));
         const walker = doc.createTreeWalker(doc.body, 4), pieces = [];
         for (let t = walker.nextNode(); t; t = walker.nextNode()) {
             const value = norm(t.nodeValue), parent = t.parentElement;

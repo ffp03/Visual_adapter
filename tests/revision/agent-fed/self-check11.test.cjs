@@ -10,6 +10,9 @@ const { FedRegistry, runSite } = require('../../../backend/agent-fed/fed-run.cjs
 const { prepareReading } = require('../../../backend/agent-fed/read-views.cjs');
 const { SelfCheck10Views } = require('../../../backend/agent-fed/self-check10.cjs');
 const { SelfCheck11Views, READ11_PROMPT, SELFCHECK11_GUIDANCE } = require('../../../backend/agent-fed/self-check11.cjs');
+// Q18 B (owner 2026-12-20): our loop code records on each parsed rule that the agent wrote it against the
+// full page view (selectorView 'full'); everything else in the submitted rule is kept exactly.
+const written = r => ({ ...r, selectorView: 'full' });
 
 const prose = 'The article explains when to apply this procedure and how to interpret the result. '.repeat(10);
 const seed = () => ({ P0: { ok: true, html: '<main class="story"></main>' }, P1: { ok: false, html: '' } });
@@ -57,7 +60,7 @@ test('selection checks even the fresh extra-turn submit and keeps the earlier, g
     const result = await write(t, [preview(best), submit(rule()), submit(lost)]);
     assert.equal(result.accepted, true);
     assert.equal(result.gate.accepted, true);
-    assert.deepEqual(result.rule, best);
+    assert.deepEqual(result.rule, written(best));
     assert.equal(result.accounting.requests, 6);
     assert.equal(result.history.at(-3).outcome, 'unpreviewed-submit-returned');
     const last = result.history.at(-1);
@@ -75,14 +78,14 @@ test('selection favors equal, better and within-margin submissions and skips rej
     const best = rule(['.promo', '.tiny']), close = rule(['.promo']), worse = rule();
     for (const [first, final] of [[best, best], [worse, best], [best, close]]) {
         const result = await write(t, [submit(first), submit(final)]);
-        assert.deepEqual(result.rule, final);
+        assert.deepEqual(result.rule, written(final));
         assert.equal(result.history.at(-1).chosen, 'submitted');
         assert.equal(result.history.at(-1).turn, 2);
         assert.equal(result.history.at(-1).margin, Math.max(20, 3 * (prose.trim().length + detail.length) * 0.01));
     }
     const invalid = { ...best, name: '' };
     const result = await write(t, [preview(invalid), submit(worse), submit(worse)]);
-    assert.deepEqual(result.rule, worse);
+    assert.deepEqual(result.rule, written(worse));
     assert.deepEqual(result.history.at(-1).errors.earlier.map(e => e.turn), [2]);
     const rejected = await write(t, [submit(best), submit(invalid)]);
     assert.equal(rejected.accepted, false);
@@ -92,7 +95,7 @@ test('selection favors equal, better and within-margin submissions and skips rej
 test('a missing title or price on each page costs 10000 per field, even with the output-only gate', async t => {
     const result = await write(t, [submit(rule()), submit(rule(['h1', '.price', '.promo', '.tiny']))]);
     assert.equal(result.history.at(-1).errors.submitted, 60000);
-    assert.deepEqual(result.rule, rule());
+    assert.deepEqual(result.rule, written(rule()));
 });
 
 // The same partial tab-strip fixture used by self-check10.test.cjs.

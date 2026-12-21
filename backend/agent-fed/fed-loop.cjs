@@ -58,6 +58,11 @@ function parseAction(result, { lenient = false, onParse = () => {} } = {}) {
     if (Object.keys(action).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(action,k))) throw Error('invalid-action-fields');
     if (action.action === 'query' && typeof action.selector !== 'string') throw Error('invalid-query');
     if (['preview','submit'].includes(action.action) && (!action.rule || typeof action.rule !== 'object' || Array.isArray(action.rule))) throw Error('invalid-rule-action');
+    // Q18 B (owner 2026-12-20): the agent writes against the full page view; our code records that on a
+    // copy of the rule so the executor matches its selectors the same way (rules saved earlier keep the
+    // filtered view). A caller's rule object is never changed.
+    if (action.rule && typeof action.rule === 'object' && !Array.isArray(action.rule))
+        return { ...action, rule: { ...action.rule, selectorView: 'full' } };
     return action;
 }
 const canonical = value => JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)

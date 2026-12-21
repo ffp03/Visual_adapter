@@ -4,7 +4,7 @@
 
 - Done items for 16d nine attempts, cross3, self-check tool, recapture, selfcheck5-13, H1/H2 audits and the eval learning-page capture: history/state-done-16d-selfcheck-2026-12-17.md
 
-- [ ] 16d ACTIVE INVESTIGATION: hypotheses H1/H2 (owner 2026-12-16 'validate and make largely true'; targets owner Q2 A 2026-12-17). Neither established.
+- [ ] (shift 35: waiting on Q20) 16d ACTIVE INVESTIGATION: hypotheses H1/H2 (owner 2026-12-16 'validate and make largely true'; targets owner Q2 A 2026-12-17). Neither established.
   - H1 step-one input sufficient: target >= 80% of kept clutter separable with a clean selector. Audit 49% (+13% own block unseen): NOT met. Eval 2026-12-17: [SUPERSEDED 2026-12-19 by the widget probe: eval-26 clutter is on 5/5 learning pages, eval-10 on r1/r2; only eval-11-p3 truly unseen] 5 fail pages had clutter on no learning page; 4 had clutter the reading labelled content.
   - NEXT ACTIONABLE (Q16 A): systematic H2 audit over the saved eval turns: contradictions (Q2 target 0), advice correctness, uptake, outcome.
   - H2 agent reliably uses the self-check: final rules checked 100% (dev 22/22, eval 40/40: met); runs with fix findings left <= 10%: dev replay 2/30 estimate, EVAL 8/40 = 20% (worse, NOT met); content-loss advice >= 80% right: 1 of 4 (NOT met, bounded by reading labels); eval 0 content-loss findings at submit while 6 pages lost content/price. Open: advice correctness, uptake and changes caused by advice across saved eval turns (e.g. FastAPI reveal after a 'hidden-in-region' finding: causation not checked).
@@ -32,7 +32,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Running: none. Waiting for the owner on Q20. Check: `cat docs/revision/plan/running.json`
+Running: none (rechecked shift 35, 2026-12-21). Waiting for the owner on Q20; no work or spend before the answer. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 

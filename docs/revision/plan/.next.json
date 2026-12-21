@@ -1,6 +1,6 @@
 {
-  "step": "16d: await owner answer to Q21 (Replaces Q20: A M17 fresh capture of the 40 eval sites + blind references + saved rules, no API spend (rec); B paid full-view trial on the 10 new tuning sites cap $0.30 vs 26/30; C stop tuning). No spend or live capture before the answer.",
-  "at": "2026-12-21T01:09:03.110894+00:00",
-  "decision_digest": "2b542538aae0c7634994eab547187162229c1daf272c6784d803aa4af9b1d4f0",
+  "step": "16d Q21 B: check arms/caps in fed-run, free dry run of the full-view arm on the 10 new tuning sites, then paid run cap $0.30, score with hc-score vs selfcheck12 26/30, per-page diff, report",
+  "at": "2026-12-21T01:11:47.011567+00:00",
+  "decision_digest": "28fe28902fffc8349881caf2025c68eb112b0c0d1b6c39f418dff4ae89d7e7a2",
   "done": false
 }

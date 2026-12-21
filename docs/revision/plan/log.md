@@ -214,3 +214,4 @@
 - 2026-12-21T01:11:47.011567+00:00 Next: 16d Q21 B: check arms/caps in fed-run, free dry run of the full-view arm on the 10 new tuning sites, then paid run cap $0.30, score with hc-score vs selfcheck12 26/30, per-page diff, report
 - 2026-12-21T02:12:05.917855+00:00 done: 16d Q21 B: full-view trial on the 10 new tuning sites: 3 sites done 8/9 = 8/9, 7 cut by the $0.30 cap (peak price), $0.277
 - 2026-12-21T02:12:06.088364+00:00 Next: 16d: await owner answer to Q22 (A finish the 7 cut sites at off-peak, cap $0.25 (rec); B stop the trial; C B + ask M17 OK). No spend before the answer.
+- 2026-12-21T02:36:31.993911+00:00 Next: 16d: await owner answer to Q22 (A finish the 7 cut sites off-peak 16:30-00:30 UTC, cap $0.25, estimate at off-peak tier (rec); B stop the trial; C stop and approve M17 fresh live capture of the 40 test sites (C itself is the approval)). No spend before the answer.

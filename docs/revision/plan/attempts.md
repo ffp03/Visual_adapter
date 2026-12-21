@@ -140,3 +140,12 @@
 
 ## 2026-12-21 Q21 B full-view trial (shift 35)
 - selfcheck12 + full view on the 10 new tuning sites, cap $0.30: 3 sites done, 8/9 = selfcheck12 8/9 page for page; 7 sites cut by the cap. Cause of the cut: estimate from off-peak spend, run at peak price (2x). Lesson: estimate from the price tier of the planned run time; schedule paid runs at off-peak (16:30-00:30 UTC).
+
+## Review 35 recurrences recorded (2026-12-21, shift 35)
+- Dev-first departure: in shift 32 the redundant-exclude eval replay ran in parallel with the dev replay ("for speed"), before dev rejected the method (dev 81/90 vs 82/90). Its eval figure (88/120) stays exploratory. Run eval replays only after a dev verdict.
+- Waiting patterns: shift 32 tried a foreground sleep (blocked); shift 33 waited with `pgrep -f`, which matched its own command line and persisted into shift 34 (stopped there). Wait by ld job ID or PID only.
+- Command error: shift 34 again used `ld status <id>` (invalid; use `ld jobs`).
+- Reporting: successful job IDs appeared in owner updates (e.g. "Job 311022 finished cleanly"). IDs only for failures.
+- Codex accountability: no advance announcement (task, 5%-per-day threshold, GO) is evidenced for the shift 31 goal review and the shift 32 boundary audit; shift 34's first announcement omitted the threshold and the GO verdict. Effective models and usage for those jobs are in their logs where recorded (workspace/revision/analysis/2026-12-19-hardcoding/*.log, workspace/revision/review-q18b/run*.out); gaps stay noted here.
+- Read-backs: shifts 32, 33 and 35 wrote read-backs in their records; posting in conversation is evidenced only for shifts 34 and 35.
+- Shift 35 report errors: the owner report and journal 25 restated disproved failure explanations ("title placed differently than on the learning pages: 6", "clutter not present on the learning pages: 5") and called the dev-eval gap overfitting without noting that dev and eval used different versions (selfcheck12 vs selfcheck13) and that eval sites were examined. Corrected in a journal 25 correction and the owner message. Fresh pages of the same 40 sites are new page-level evidence, not evidence on unseen sites.

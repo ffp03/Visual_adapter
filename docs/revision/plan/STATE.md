@@ -32,7 +32,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Running: none. Waiting for the owner on Q20.
+Running: none. Waiting for the owner on Q20. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 

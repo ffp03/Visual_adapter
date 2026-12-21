@@ -1,6 +1,6 @@
 {
-  "step": "16d: await owner answer to Q20 (paid smallest trial of the Q18 B full view on the 10 new tuning sites, cap $0.30; rec A). On A: dry run first, then fed-run selfcheck13 arm on the 10 new tuning sites with the committed d118731 code, score with hc-score, compare with their last result; report. No spend before the answer.",
-  "at": "2026-12-21T00:52:29.349383+00:00",
-  "decision_digest": "1eaaa368481ab4a167f4e287f2b3903c3b02f982d5d77f38f4379b9ceb7b0901",
+  "step": "16d: await owner answer to Q21 (Replaces Q20: A M17 fresh capture of the 40 eval sites + blind references + saved rules, no API spend (rec); B paid full-view trial on the 10 new tuning sites cap $0.30 vs 26/30; C stop tuning). No spend or live capture before the answer.",
+  "at": "2026-12-21T01:09:03.110894+00:00",
+  "decision_digest": "2b542538aae0c7634994eab547187162229c1daf272c6784d803aa4af9b1d4f0",
   "done": false
 }

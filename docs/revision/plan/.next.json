@@ -1,6 +1,6 @@
 {
-  "step": "16d: await owner answer to Q22 (A finish the 7 cut sites off-peak 16:30-00:30 UTC, cap $0.25, estimate at off-peak tier (rec); B stop the trial; C stop and approve M17 fresh live capture of the 40 test sites (C itself is the approval)). No spend before the answer.",
-  "at": "2026-12-21T02:36:31.993911+00:00",
-  "decision_digest": "28fe28902fffc8349881caf2025c68eb112b0c0d1b6c39f418dff4ae89d7e7a2",
+  "step": "16d Q22 A: at 16:35 UTC (11:35 am Toronto, off-peak per ledger pricesAt) submit paid selfcheck12 + full view on dev-17,20,21,24,26,27,29 (out-fv10b, runner cap $13.82, --mem 14G), then m16d-after.sh 311xxx out-fv10b selfcheck12; combine with out-fv10's 3 sites; 10-site result vs selfcheck12 26/30, per page; report",
+  "at": "2026-12-21T06:12:25.121533+00:00",
+  "decision_digest": "49193d3b6feedaf9bff01422882dac88fec01474146059f27e342c311f6be6d4",
   "done": false
 }

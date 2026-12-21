@@ -47,6 +47,6 @@ test('fed ledger: caps are the approved ones and only induction pages may be sen
     const ledger = new FedLedger({ split: 'dev', siteId: 'dev-02', label: 'P4-fed', experiment: 'test', directory });
     assert.deepEqual(ledger.limits, { dollars: APPROVED.dollars, requests: APPROVED.requests, dev: APPROVED.dev });
     assert.equal(APPROVED.requests - 2057, 300 + 80 + 750 + 300 + 700 + 350 + 200 + 200 + 500 + 550 + 100); // 2026-12-21 Q21 B: +100 dev full-view trial; 2026-12-17 Q5 A: +550 eval selfcheck13; 2026-12-16 Q1 A: +500 reading12 + selfcheck12; 2026-12-14: reading-check trial, the owner's nine literature attempts; 2026-12-15: cross2 on the 40 eval sites; 2026-12-16: +350 selfcheck6 tuning run
-    assert.equal(APPROVED.dollars, 13.60); // 2026-12-21 Q21 B: $0.30 hard cap over $13.30 spent ($14 total cap unchanged)
+    assert.equal(APPROVED.dollars, 13.82); // 2026-12-21 Q22 A: $0.25 hard cap over $13.577 spent; Q21 B: $0.30 over $13.30 ($14 total cap unchanged)
     await assert.rejects(ledger.run({ provider: 'scripted', generate: async () => ({}) }, [], { pageIds: ['dev-02-p3'] }), /induction-scope/);
 });

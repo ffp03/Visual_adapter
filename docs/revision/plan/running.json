@@ -1,1 +1,11 @@
-[]
+[
+ {
+  "job": "311157",
+  "name": "m16d-fv10b",
+  "what": "Q22 A paid full-view trial (selfcheck12, full view) on dev-17,20,21,24,26,27,29; runner cap $13.82",
+  "submitted": "2026-12-21T16:36Z",
+  "expect": "30m",
+  "after": "m16d-after.sh 311157 out-fv10b selfcheck12 (background) -> stage/m16d-out-fv10b-P4-selfcheck12/ablate.csv",
+  "check": "ld jobs | grep 311157"
+ }
+]

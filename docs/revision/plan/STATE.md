@@ -45,7 +45,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Running: none yet; Q22 A paid run scheduled 16:35 UTC 2026-12-21 (11:35 am Toronto, off-peak), sites dev-17,20,21,24,26,27,29, out-fv10b, runner cap $13.82 (owner $0.25). Q21 B trial ATTEMPT done; the ten-site measurement is UNFINISHED (3/10 sites measured, 8/9 = 8/9; 7 sites cut by the $0.30 cap at peak price, no measurement). Next paid trial preparation: estimate at the price tier of the run time and run inside the off-peak window 16:30-00:30 UTC (11:30 am-7:30 pm Toronto) with enough time left for all sites. Waiting for the owner on Q22. Check: `cat docs/revision/plan/running.json`
+Running: Q22 A paid run SUBMITTED 16:36 UTC 2026-12-21 (11:36 am Toronto, off-peak verified by ledger pricesAt), sites dev-17,20,21,24,26,27,29, out-fv10b, runner cap $13.82 (owner $0.25); m16d-after.sh scores it into stage/m16d-out-fv10b-P4-selfcheck12. Q21 B trial ATTEMPT done; the ten-site measurement is UNFINISHED (3/10 sites measured, 8/9 = 8/9; 7 sites cut by the $0.30 cap at peak price, no measurement). Next paid trial preparation: estimate at the price tier of the run time and run inside the off-peak window 16:30-00:30 UTC (11:30 am-7:30 pm Toronto) with enough time left for all sites. Waiting for the owner on Q22. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 

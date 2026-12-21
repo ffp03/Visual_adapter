@@ -137,3 +137,6 @@
 
 ## 2026-12-21 shift 34
 - Q18 B port (free): full view for agent-written rules in the experiment loop; saved rules byte-identical (210/210); Codex readings found a form-text leak via detached footer copies and an <output> leak (fixed), product-loop stamp mismatch (product kept on reader view), rank 8 option labels ineffective (reverted). Not yet measured with model calls.
+
+## 2026-12-21 Q21 B full-view trial (shift 35)
+- selfcheck12 + full view on the 10 new tuning sites, cap $0.30: 3 sites done, 8/9 = selfcheck12 8/9 page for page; 7 sites cut by the cap. Cause of the cut: estimate from off-peak spend, run at peak price (2x). Lesson: estimate from the price tier of the planned run time; schedule paid runs at off-peak (16:30-00:30 UTC).

@@ -32,7 +32,7 @@ Branch main. Code backend/agent-fed/{fed-views,fed-loop,fed-run,layout-views}.cj
 
 ## Running
 
-Running: none. Q21 B trial done (see milestones 16d evidence Q21 B TRIAL): 3/10 sites completed, 8/9 = 8/9, 7 sites cut by the $0.30 cap (peak price). Waiting for the owner on Q22.
+Running: none. Q21 B trial done (see milestones 16d evidence Q21 B TRIAL): 3/10 sites completed, 8/9 = 8/9, 7 sites cut by the $0.30 cap (peak price). Waiting for the owner on Q22. Check: `cat docs/revision/plan/running.json`
 
 ## Open questions for the user
 

@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for the owner on Q23 (next step) and Q24 (post-run analysis standard); no runs, no spend",
-  "at": "2026-12-22T02:26:07.061877+00:00",
+  "step": "16d: wait for the owner on Q25 (post-run analysis standard) and Q26 (next step, rec A free script + free view replay); no spend",
+  "at": "2026-12-22T02:52:02.605895+00:00",
   "decision_digest": "f22e43dca15d5711eaec8d7b2540d8c07f37aa4be1017e573a09b1f285c6e5c0",
   "done": false
 }

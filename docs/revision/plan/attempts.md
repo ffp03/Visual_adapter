@@ -139,7 +139,7 @@
 - Q18 B port (free): full view for agent-written rules in the experiment loop; saved rules byte-identical (210/210); Codex readings found a form-text leak via detached footer copies and an <output> leak (fixed), product-loop stamp mismatch (product kept on reader view), rank 8 option labels ineffective (reverted). Not yet measured with model calls.
 
 ## 2026-12-21 Q21 B full-view trial (shift 35)
-- selfcheck12 + full view on the 10 new tuning sites, cap $0.30: 3 sites done, 8/9 = selfcheck12 8/9 page for page; 7 sites cut by the cap. Cause of the cut: estimate from off-peak spend, run at peak price (2x). Lesson: estimate from the price tier of the planned run time; schedule paid runs at off-peak (16:30-00:30 UTC).
+- selfcheck12 + full view on the 10 new tuning sites, cap $0.30: 3 sites done, 8/9 = selfcheck12 8/9 page for page; 7 sites cut by the cap. Cause of the cut: estimate from off-peak spend, run at peak price (2x). Lesson: estimate from the price tier of the planned run time; schedule paid runs at off-peak (CORRECTED review 36: per backend/agent/ledger.cjs pricesAt, peak = weekdays UTC hours 1-4 and 6-10, all other hours off-peak at half price; 16:30-00:30 UTC is only the owner-approved window inside off-peak).
 
 ## Review 35 recurrences recorded (2026-12-21, shift 35)
 - Dev-first departure: in shift 32 the redundant-exclude eval replay ran in parallel with the dev replay ("for speed"), before dev rejected the method (dev 81/90 vs 82/90). Its eval figure (88/120) stays exploratory. Run eval replays only after a dev verdict.
@@ -153,3 +153,10 @@
 
 ## 2026-12-21 Q22 A full-view trial finished (shift 35)
 - 7 remaining new tuning sites at off-peak price: 6 ran, dev-27 stopped by the dollar-cap guard (reservations at peak price, CONC=2, $0.25 headroom). 9-site result 20/27 vs selfcheck12 23/27: the agent wrote broader rules (dev-26 whole article, dev-29 lost the status-line exclude). Verdict: no-harm not passed; full view not adopted. Lessons: (1) a capped run needs headroom for concurrent peak-priced reservations, about CONC x $0.08 above expected spend, or the last site is cut; (2) a single run per site cannot separate a small agent-input change from run-to-run variation.
+
+## Review 36 recurrences recorded (2026-12-22)
+- Reservation headroom (repeat): Q22 A lost dev-27 to the dollar-cap guard although the risk was recorded on 2026-12-16 ("Worst-case per-request reservations (~$0.03) times concurrency can trip the runner cap below the real spend"). Before any paid trial: preflight calculation = expected spend + CONC x max per-request reservation (Q22: up to $0.077 at peak rates) <= cap headroom; otherwise lower CONC or ask for headroom.
+- Waiting by process name recurred (pgrep -f on m16d-after.sh, 2026-12-21) although its tracked task already notified; stopped at once. Wait on the tracked task or ld job ID only.
+- Heavy local search: a Python read of the whole 236 MB transcript to find the journal script was stopped by the claude-host 1.5 GB memory cap; recovered with byte grep and the script's own --help/header (workspace/revision/export/journal-doc.py). The path was already in the compaction summary's records (STATE journal line); read records before searching transcripts.
+- Reporting: a successful job ID appeared in an owner update ("Job 311158 was the scoring run"). IDs only for failures.
+- Analysis overreach (2026-12-22): version-to-version spread was presented as run-to-run variation and the 70-rule replay as proof that the view leaves fixed rules unchanged; the same-config cross2 repeat and the eval-03 counterexample were in the records. Before claiming noise or attribution, search the records for repeats and counterexamples.

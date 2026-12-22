@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for the owner on Q23 (A M17 fresh capture rec / B paid repeat trial / C stop tuning); no spend",
-  "at": "2026-12-21T16:57:03.508936+00:00",
-  "decision_digest": "49193d3b6feedaf9bff01422882dac88fec01474146059f27e342c311f6be6d4",
+  "step": "16d: wait for the owner on Q23 (next step) and Q24 (post-run analysis standard); no runs, no spend",
+  "at": "2026-12-22T02:26:07.061877+00:00",
+  "decision_digest": "f22e43dca15d5711eaec8d7b2540d8c07f37aa4be1017e573a09b1f285c6e5c0",
   "done": false
 }

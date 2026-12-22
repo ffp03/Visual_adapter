@@ -451,5 +451,16 @@
       "6 of 7 sites accepted; dev-27 stopped by the dollar-cap guard (reservations at peak price); 9-site result full 20/27 vs selfcheck12 23/27 (dev-26-p3, dev-29-p4, dev-29-p5 worse on clutter; none better); no-harm not passed; $0.157, ledger $13.734"
     ],
     "acknowledged": true
+  },
+  {
+    "what": "Q26 A free view replay (owner 2026-12-22): ld-pack-m16b/diag-in/q26-replay.sh -> diag-out-q26, scored with stage/hc-score.sh q26",
+    "check": "ls workspace/revision/analysis/2026-12-12-clutter/stage/data-hc-q26-scores/P4-fvF.csv",
+    "on_result": "recorded",
+    "result": [
+      "Q26 A replay",
+      "finished",
+      "controls exact (26/30, 20/27, byte-identical to the original outputs); view swap changes no visible text on 57/57 pages; drop is in the agent's rules"
+    ],
+    "acknowledged": true
   }
 ]

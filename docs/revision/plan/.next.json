@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for the owner on Q25 (post-run analysis standard) and Q26 (next step, rec A free script + free view replay); no spend",
-  "at": "2026-12-22T02:52:02.605895+00:00",
-  "decision_digest": "f22e43dca15d5711eaec8d7b2540d8c07f37aa4be1017e573a09b1f285c6e5c0",
+  "step": "16d: wait for the owner on Q27 (A fresh capture rec / B paid repeat trial with adoption rule / C stop tuning); no spend",
+  "at": "2026-12-22T03:12:00.088439+00:00",
+  "decision_digest": "7e6e0dd33d2f344db1387dee582a7f5f0730ecb489a3b6ba1d444bab026119a4",
   "done": false
 }

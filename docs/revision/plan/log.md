@@ -222,3 +222,6 @@
 - 2026-12-22T02:23:04.629993+00:00 Next: 16d: deeper analysis of existing results (owner 2026-12-22): full-view trial mechanisms per page, agent trajectories and self-check at submit, version-to-version variation on the same sites, eval failures by site; no runs, no spend
 - 2026-12-22T02:26:07.061877+00:00 Next: 16d: wait for the owner on Q23 (next step) and Q24 (post-run analysis standard); no runs, no spend
 - 2026-12-22T02:52:02.605895+00:00 Next: 16d: wait for the owner on Q25 (post-run analysis standard) and Q26 (next step, rec A free script + free view replay); no spend
+- 2026-12-22T02:57:22.562958+00:00 Next: 16d Q26 A: (1) post-run script (points 1-4) checked on the Q22 trial; (2) free ld replay: sc12 rules under full view, full-view rules under reader view, 10 new tuning sites; (3) recommendation with adoption criteria; (4) flowchart of the current system with ablation-testable steps (owner)
+- 2026-12-22T03:11:59.879206+00:00 done: 16d Q26 A: post-run script checked, free view replay (view neutral at execution, 57/57), flowchart; journal 29
+- 2026-12-22T03:12:00.088439+00:00 Next: 16d: wait for the owner on Q27 (A fresh capture rec / B paid repeat trial with adoption rule / C stop tuning); no spend

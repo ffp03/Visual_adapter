@@ -160,3 +160,10 @@
 - Heavy local search: a Python read of the whole 236 MB transcript to find the journal script was stopped by the claude-host 1.5 GB memory cap; recovered with byte grep and the script's own --help/header (workspace/revision/export/journal-doc.py). The path was already in the compaction summary's records (STATE journal line); read records before searching transcripts.
 - Reporting: a successful job ID appeared in an owner update ("Job 311158 was the scoring run"). IDs only for failures.
 - Analysis overreach (2026-12-22): version-to-version spread was presented as run-to-run variation and the 70-rule replay as proof that the view leaves fixed rules unchanged; the same-config cross2 repeat and the eval-03 counterexample were in the records. Before claiming noise or attribution, search the records for repeats and counterexamples.
+
+## Review 37 recurrences (2026-12-26)
+- Published the flowchart through Claude Artifacts (2026-12-22) despite the owned-route rule ("Keep, publish, host and share through owned git, Cloudflare, direct Workspace APIs..."); the owner's flowchart request authorized no exception. Recovered: rebuilt as a workplace Google Doc in Agent Docs/Visual_adapter (https://docs.google.com/document/d/1Ri-voP6qdkotTzOKkw30oNhk09XYv4IBXtnH3dVqFsg/edit); artifact delete awaits the owner (Q32). Use: results not readable in chat go to a workplace Doc via direct API.
+- Used the claude.ai Gmail connector once earlier in this task; the historical-email route is read-only `email-kb`.
+- Investigated Drive and tools before appending the owner's 2026-12-22 instruction to the Decision Log; append first.
+- Compacted again after promising a fresh conversation for the startup-size problem; the next handover starts a fresh conversation.
+- First Drive list call failed: a raw space in the orderBy URL parameter (http.client InvalidURL); fixed by encoding it as %20.

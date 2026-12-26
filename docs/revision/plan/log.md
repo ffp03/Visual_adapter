@@ -225,3 +225,4 @@
 - 2026-12-22T02:57:22.562958+00:00 Next: 16d Q26 A: (1) post-run script (points 1-4) checked on the Q22 trial; (2) free ld replay: sc12 rules under full view, full-view rules under reader view, 10 new tuning sites; (3) recommendation with adoption criteria; (4) flowchart of the current system with ablation-testable steps (owner)
 - 2026-12-22T03:11:59.879206+00:00 done: 16d Q26 A: post-run script checked, free view replay (view neutral at execution, 57/57), flowchart; journal 29
 - 2026-12-22T03:12:00.088439+00:00 Next: 16d: wait for the owner on Q27 (A fresh capture rec / B paid repeat trial with adoption rule / C stop tuning); no spend
+- 2026-12-26T14:00:13.864042+00:00 Next: 16d: owner hold on Q27 (flowchart review); Q32 artifact delete; then draft drive-docs skill and global rule for change-review; no spend

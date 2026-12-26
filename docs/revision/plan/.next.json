@@ -1,6 +1,6 @@
 {
-  "step": "16d: wait for the owner on Q27 (A fresh capture rec / B paid repeat trial with adoption rule / C stop tuning); no spend",
-  "at": "2026-12-22T03:12:00.088439+00:00",
-  "decision_digest": "7e6e0dd33d2f344db1387dee582a7f5f0730ecb489a3b6ba1d444bab026119a4",
+  "step": "16d: owner hold on Q27 (flowchart review); Q32 artifact delete; then draft drive-docs skill and global rule for change-review; no spend",
+  "at": "2026-12-26T14:00:13.864042+00:00",
+  "decision_digest": "6fab04cb2620d13e74a65ee747f46e2ffdc4cb97c2314baaa4ffe8d6fe111345",
   "done": false
 }
